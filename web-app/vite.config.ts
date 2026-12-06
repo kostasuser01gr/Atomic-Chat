@@ -144,9 +144,8 @@ export default defineConfig(({ mode }) => {
         env.VITE_MODEL_CATALOG_URL ||
           'https://raw.githubusercontent.com/AtomicBot-ai/atomic-chat-model-catalog/main/dist/catalog.json'
       ),
-      AUTO_UPDATER_DISABLED: JSON.stringify(
-        env.AUTO_UPDATER_DISABLED === 'true'
-      ),
+      // The fork has no approved update channel yet.
+      AUTO_UPDATER_DISABLED: JSON.stringify(true),
       FORCE_ONBOARDING: JSON.stringify(
         process.env.FORCE_ONBOARDING === 'true' ||
           env.FORCE_ONBOARDING === 'true'

@@ -13,6 +13,7 @@ use crate::core::state::AppState;
 use crate::core::webview_store::{webview_data_store, WebviewStorage};
 
 const PROFILE_DIR_ENV: &str = "ATOMIC_CHAT_PROFILE_DIR";
+const APP_DATA_NAMESPACE: &str = "io.jarvisultra.workspace";
 
 #[cfg(test)]
 thread_local! {
@@ -34,6 +35,7 @@ fn fallback_test_data_folder() -> PathBuf {
     })
 }
 
+#[cfg(test)]
 fn select_configuration_file_path(current_dir: &Path, legacy_dir: &Path) -> PathBuf {
     let parent = if legacy_dir.exists() {
         legacy_dir
@@ -164,31 +166,13 @@ pub fn resolve_config_file_path() -> PathBuf {
         return isolated_profile_config_path(&root);
     }
 
-    let package_name = env!("CARGO_PKG_NAME");
-
-    // On Linux, prefer the XDG config dir first (matches Tauri behaviour)
-    #[cfg(target_os = "linux")]
-    if let Some(config_dir) = dirs::config_dir() {
-        let path = config_dir.join(package_name);
-        if path.exists() {
-            return path.join(CONFIGURATION_FILE_NAME);
-        }
-    }
-
-    // Primary path: data_dir/Jan  (e.g. ~/Library/Application Support/Jan on macOS)
-    if let Some(data_dir) = dirs::data_dir() {
-        let path = data_dir.join(package_name);
-        if !path.exists() {
-            let _ = fs::create_dir_all(&path);
-        }
-        return path.join(CONFIGURATION_FILE_NAME);
-    }
-
-    // Last resort: home directory
-    let home = std::env::var("HOME")
-        .or_else(|_| std::env::var("USERPROFILE"))
-        .unwrap_or_default();
-    PathBuf::from(home).join(CONFIGURATION_FILE_NAME)
+    let base = dirs::data_dir().unwrap_or_else(|| {
+        let home = env::var_os("HOME")
+            .or_else(|| env::var_os("USERPROFILE"))
+            .expect("Could not resolve application data directory");
+        PathBuf::from(home)
+    });
+    base.join(APP_DATA_NAMESPACE).join(CONFIGURATION_FILE_NAME)
 }
 
 /// Resolve the Jan data folder path without an AppHandle (for CLI use).
@@ -206,14 +190,13 @@ pub fn resolve_jan_data_folder() -> PathBuf {
         &crate::core::e2e::default_data_folder(&crate::core::e2e::data_root()),
     );
 
-    let app_name = std::env::var("APP_NAME").unwrap_or_else(|_| "Atomic Chat".to_string());
     let data_dir = dirs::data_dir().unwrap_or_else(|| {
         let home = std::env::var("HOME")
             .or_else(|_| std::env::var("USERPROFILE"))
             .unwrap_or_default();
         PathBuf::from(home)
     });
-    let default_folder = build_default_data_folder(&data_dir, &app_name);
+    let default_folder = build_default_data_folder(&data_dir, APP_DATA_NAMESPACE);
     resolve_data_folder_from_config(&config_file, &default_folder)
 }
 
@@ -228,6 +211,8 @@ pub fn get_app_configurations<R: Runtime>(app_handle: tauri::AppHandle<R>) -> Ap
     let configuration_file = get_configuration_file_path(app_handle.clone());
 
     let default_data_folder = default_data_folder_path(app_handle.clone());
+    // Even malformed settings must fall back to the fork namespace, not ./data.
+    app_default_configuration.data_folder = default_data_folder.clone();
 
     if !configuration_file.exists() {
         log::info!("App config not found, creating default config at {configuration_file:?}");
@@ -331,30 +316,11 @@ pub fn get_configuration_file_path<R: Runtime>(app_handle: tauri::AppHandle<R>) 
         })
         .expect("Failed to determine the home directory");
 
-        PathBuf::from(home_dir)
+        PathBuf::from(home_dir).join(APP_DATA_NAMESPACE)
     });
 
-    let package_name = env!("CARGO_PKG_NAME");
-    #[cfg(target_os = "linux")]
-    let old_data_dir = {
-        if let Some(config_path) = dirs::config_dir() {
-            config_path.join(package_name)
-        } else {
-            log::debug!("Could not determine config directory");
-            app_path
-                .parent()
-                .unwrap_or(&app_path.join("../"))
-                .join(package_name)
-        }
-    };
-
-    #[cfg(not(target_os = "linux"))]
-    let old_data_dir = app_path
-        .parent()
-        .unwrap_or(&app_path.join("../"))
-        .join(package_name);
-
-    select_configuration_file_path(&app_path, &old_data_dir)
+    // Never auto-import legacy Atomic Chat/Jan settings into this fork.
+    app_path.join(CONFIGURATION_FILE_NAME)
 }
 
 #[tauri::command]
@@ -382,9 +348,7 @@ pub fn default_data_folder_path<R: Runtime>(app_handle: tauri::AppHandle<R>) -> 
         PathBuf::from(home)
     });
 
-    let app_name = std::env::var("APP_NAME")
-        .unwrap_or_else(|_| app_handle.config().product_name.clone().unwrap());
-    path = build_default_data_folder(&path, &app_name);
+    path = build_default_data_folder(&path, APP_DATA_NAMESPACE);
 
     let mut path_str = path.to_string_lossy().into_owned();
 
@@ -526,6 +490,15 @@ mod tests {
             select_configuration_file_path(&current, &legacy),
             legacy.join(CONFIGURATION_FILE_NAME)
         );
+    }
+
+    #[test]
+    fn fork_default_data_namespace_is_distinct() {
+        let root = tempdir().unwrap();
+        let fork = build_default_data_folder(root.path(), APP_DATA_NAMESPACE);
+        assert_eq!(fork, root.path().join("io.jarvisultra.workspace").join("data"));
+        assert_ne!(fork, build_default_data_folder(root.path(), "Atomic Chat"));
+        assert_ne!(fork, build_default_data_folder(root.path(), "Jan"));
     }
 
     #[test]

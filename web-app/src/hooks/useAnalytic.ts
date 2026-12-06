@@ -61,7 +61,7 @@ export const useProductAnalytic = create<ProductAnalyticState>()(
   persist(
     (set) => {
       const initialState = {
-        productAnalytic: true,
+        productAnalytic: false,
         setProductAnalytic: async (value: boolean) => {
           set(() => ({ productAnalytic: value }))
         },

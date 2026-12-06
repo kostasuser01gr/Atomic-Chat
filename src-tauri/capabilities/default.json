@@ -3,9 +3,6 @@
   "identifier": "default",
   "description": "enables the default permissions",
   "windows": ["main", "thread-*"],
-  "remote": {
-    "urls": ["http://*"]
-  },
   "permissions": [
     "core:default",
     "core:webview:allow-print",
@@ -33,8 +30,6 @@
     "llamacpp:default",
     "llamacpp-upstream:default",
     "atomic-audio:default",
-    "updater:default",
-    "updater:allow-check",
     "autostart:default",
     {
       "identifier": "http:default",

@@ -23,9 +23,8 @@ use sentry::{ClientInitGuard, ClientOptions};
 
 pub use scrub::scrub;
 
-/// Telemetry consent. Defaults ON to match the `productAnalytic` default; the
-/// frontend reconciles the real persisted value on startup and on every toggle.
-static TELEMETRY_ENABLED: AtomicBool = AtomicBool::new(true);
+/// Telemetry consent starts OFF; the frontend reconciles explicit preferences.
+static TELEMETRY_ENABLED: AtomicBool = AtomicBool::new(false);
 
 /// Absolute path to `app.log`, set once during Tauri `setup()` so `before_send`
 /// can attach a scrubbed tail to crash/error events.
