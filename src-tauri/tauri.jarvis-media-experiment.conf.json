@@ -1,0 +1,21 @@
+{
+  "app": {
+    "security": {
+      "assetProtocol": {
+        "enable": true,
+        "scope": {
+          "requireLiteralLeadingDot": true,
+          "allow": [
+            "$APPDATA/data/images/*.png",
+            "$APPDATA/data/images/*.jpg",
+            "$APPDATA/data/images/*.webp",
+            "$APPDATA/data/videos/*.webm",
+            "$APPDATA/data/videos/*.mp4",
+            "$APPDATA/data/videos/*.png",
+            "$APPDATA/data/audios/*.wav"
+          ]
+        }
+      }
+    }
+  }
+}
