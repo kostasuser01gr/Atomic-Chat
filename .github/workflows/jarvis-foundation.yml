@@ -1,0 +1,85 @@
+name: JARVIS Foundation Evidence
+
+on:
+  push:
+    branches: ['jarvis/v1000-foundation']
+    paths:
+      - '.github/workflows/jarvis-foundation.yml'
+      - 'scripts/jarvis-*.mjs'
+      - 'src-tauri/**'
+      - 'Makefile'
+      - 'package.json'
+      - 'yarn.lock'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jarvis-foundation-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  native-evidence:
+    if: github.repository == 'kostasuser01gr/Atomic-Chat' && github.event.repository.private == false && github.ref == 'refs/heads/jarvis/v1000-foundation'
+    runs-on: macos-26
+    timeout-minutes: 40
+    env:
+      CARGO_PROFILE_DEV_DEBUG: line-tables-only
+      CARGO_PROFILE_TEST_DEBUG: line-tables-only
+      CARGO_INCREMENTAL: '0'
+      SENTRY_DSN_DESKTOP: ''
+      SENTRY_ENVIRONMENT: development
+      TAURI_CONFIG: '{"bundle":{"icon":["icons/icon.png"]}}'
+    steps:
+      - name: Checkout pinned action without persistent credentials
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Verify source and host
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(uname -s)" = Darwin
+          test "$(uname -m)" = arm64
+          node --version
+          xcodebuild -version
+          shasum -a 256 src-tauri/Cargo.lock yarn.lock
+      - name: Static checker and media experiment tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/jarvis-foundation-preflight.mjs --self-test
+          node scripts/jarvis-media-scope-check.mjs --self-test
+          node scripts/jarvis-media-scope-check.mjs
+          # The real active configuration remains blocked; this is evidence,
+          # not a release gate waiver. Unexpected changes must be reviewed.
+          rc=0
+          node scripts/jarvis-foundation-preflight.mjs > "$RUNNER_TEMP/jarvis-preflight.json" || rc=$?
+          cat "$RUNNER_TEMP/jarvis-preflight.json"
+          test "$rc" = 2
+          node -e 'const r=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")); if(r.status!=="BLOCKED" || r.runtimeApproval!==false || JSON.stringify(r.checks.filter(c=>!c.passed).map(c=>c.id))!==JSON.stringify(["ASSET_PROTOCOL_DISABLED"])) process.exit(1)' "$RUNNER_TEMP/jarvis-preflight.json"
+      - name: Install exact upstream Rust toolchain in disposable runner
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.99.0 --profile minimal
+          rustup run 1.99.0 rustc --version
+          rustup run 1.99.0 cargo --version
+      - name: Compile test harness with inert bundled resources
+        shell: bash
+        run: |
+          set -euo pipefail
+          make stub-resources
+          mkdir -p web-app/dist
+          printf '<!doctype html>\n' > web-app/dist/index.html
+          rustup run 1.99.0 cargo test --locked --manifest-path src-tauri/Cargo.toml --lib --features test-tauri --no-run
+      - name: Execute isolated namespace regression
+        shell: bash
+        run: |
+          set -euo pipefail
+          rustup run 1.99.0 cargo test --locked --manifest-path src-tauri/Cargo.toml --lib --features test-tauri -- core::app::commands::tests::fork_default_data_namespace_is_distinct --exact --test-threads=1 | tee "$RUNNER_TEMP/jarvis-native-test.log"
+          grep -F 'test core::app::commands::tests::fork_default_data_namespace_is_distinct ... ok' "$RUNNER_TEMP/jarvis-native-test.log"
+          git diff --exit-code -- src-tauri/Cargo.lock yarn.lock
