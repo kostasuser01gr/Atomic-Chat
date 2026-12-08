@@ -501,6 +501,74 @@ mod tests {
         assert_ne!(fork, build_default_data_folder(root.path(), "Jan"));
     }
 
+    // Exercise the locked Tauri scope engine on real, synthetic filesystem
+    // fixtures, without starting the app or activating the experimental overlay.
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn jarvis_experimental_media_scope_native_matching() {
+        use tauri::scope::fs::Scope;
+        use tauri::utils::config::FsScope;
+
+        let root = tempdir().unwrap();
+        let base = root.path().canonicalize().unwrap();
+        let mut overlay: serde_json::Value = serde_json::from_str(include_str!(
+            "../../../tauri.jarvis-media-experiment.conf.json"
+        ))
+        .unwrap();
+        let scope = &mut overlay["app"]["security"]["assetProtocol"]["scope"];
+        let patterns = scope["allow"].as_array_mut().unwrap();
+        assert_eq!(patterns.len(), 7);
+        // Substitute only the app-data base with an isolated temp directory.
+        // This tests the real native matcher, not app-data variable expansion.
+        for pattern in patterns {
+            let raw = pattern.as_str().unwrap();
+            let relative = raw.strip_prefix("$APPDATA/").unwrap();
+            *pattern = serde_json::Value::String(
+                base.join(relative).to_str().unwrap().to_owned(),
+            );
+        }
+        let allowed = [
+            "data/images/fixture.png",
+            "data/images/fixture.jpg",
+            "data/images/fixture.webp",
+            "data/videos/fixture.webm",
+            "data/videos/fixture.mp4",
+            "data/videos/fixture.png",
+            "data/audios/fixture.wav",
+        ];
+        let denied = [
+            "data/images/.hidden.png",
+            "data/images/nested/fixture.png",
+            "data/images/fixture.js",
+            "data/images/fixture.json",
+            "data/videos/fixture.txt",
+            "data/audios/fixture.mp3",
+            "data/settings.json",
+            "outside/fixture.png",
+        ];
+        for relative in allowed.iter().chain(denied.iter()) {
+            let path = base.join(relative);
+            fs::create_dir_all(path.parent().unwrap()).unwrap();
+            fs::write(&path, b"synthetic fixture").unwrap();
+        }
+        let app = tauri::test::mock_app();
+        let config: FsScope = serde_json::from_value(scope.clone()).unwrap();
+        let native = Scope::new(&app, &config).unwrap();
+        for relative in allowed {
+            assert!(native.is_allowed(base.join(relative)), "denied expected media: {relative}");
+        }
+        for relative in denied {
+            assert!(!native.is_allowed(base.join(relative)), "allowed unexpected file: {relative}");
+        }
+        let link = base.join("data/images/escape.png");
+        std::os::unix::fs::symlink(base.join("outside/fixture.png"), &link).unwrap();
+        assert!(!native.is_allowed(&link), "allowed symlink outside media scope");
+        assert!(
+            !native.is_allowed(base.join("data/images/../../outside/fixture.png")),
+            "allowed traversal outside media scope"
+        );
+    }
+
     #[test]
     fn builds_the_active_default_data_folder() {
         let root = tempdir().unwrap();
