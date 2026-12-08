@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/jarvis-package.yml'
       - 'scripts/assemble-jarvis-package-resources.py'
+      - 'scripts/check-jarvis-local-core-lock.mjs'
       - 'docs/jarvis-macos-backend-pin.json'
       - 'src-tauri/tauri.jarvis-package-experiment.conf.json'
 
@@ -69,13 +70,24 @@ jobs:
           (cd src-tauri/plugins && corepack yarn install --immutable --mode=skip-build && corepack yarn workspaces foreach -Apt run build)
           (cd core && corepack yarn build && corepack yarn pack)
           mkdir -p pre-install
+          # Only the archive built from this checkout can legitimately change.
+          # Reconcile its 19 file: fingerprints in the disposable checkout;
+          # reject every other lockfile change before installing extensions.
+          git show HEAD:extensions/yarn.lock > "$RUNNER_TEMP/extensions-baseline.lock"
+          node scripts/check-jarvis-local-core-lock.mjs --self-test "$RUNNER_TEMP/extensions-baseline.lock"
+          shasum -a 256 core/package.tgz
+          (cd extensions && YARN_ENABLE_IMMUTABLE_INSTALLS=false corepack yarn install --mode=update-lockfile)
+          node scripts/check-jarvis-local-core-lock.mjs "$RUNNER_TEMP/extensions-baseline.lock" extensions/yarn.lock
+          cp extensions/yarn.lock "$RUNNER_TEMP/extensions-admitted.lock"
           (cd extensions && corepack yarn install --immutable --mode=skip-build)
+          cmp "$RUNNER_TEMP/extensions-admitted.lock" extensions/yarn.lock
           corepack yarn build:extensions:darwin
           test "$(find pre-install -maxdepth 1 -name '*.tgz' -type f | wc -l | tr -d ' ')" = 14
           corepack yarn copy:assets:tauri
           corepack yarn tauri icon src-tauri/icons/icon.png
           test -s src-tauri/icons/icon.icns
-          git diff --exit-code -- yarn.lock extensions/yarn.lock src-tauri/plugins/yarn.lock
+          cmp "$RUNNER_TEMP/extensions-admitted.lock" extensions/yarn.lock
+          git diff --exit-code -- yarn.lock src-tauri/plugins/yarn.lock
       - name: Prepare existing pinned Pi and Cloudflared resources, no service start
         shell: bash
         run: |
@@ -136,6 +148,8 @@ jobs:
           done
           test -s "$APP/Contents/Resources/resources/pi/pi"
           test -s "$APP/Contents/Resources/resources/llamacpp-backend-upstream/build/bin/llama-server"
-          git diff --exit-code -- src-tauri/Cargo.lock yarn.lock extensions/yarn.lock src-tauri/plugins/yarn.lock foundation-models-server/Package.resolved
+          cmp "$RUNNER_TEMP/extensions-admitted.lock" extensions/yarn.lock
+          node scripts/check-jarvis-local-core-lock.mjs "$RUNNER_TEMP/extensions-baseline.lock" extensions/yarn.lock
+          git diff --exit-code -- src-tauri/Cargo.lock yarn.lock src-tauri/plugins/yarn.lock foundation-models-server/Package.resolved
           du -sh "$APP"
           echo EPHEMERAL_ARM64_APP_PACKAGE_PASS
