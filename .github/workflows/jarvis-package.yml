@@ -97,8 +97,8 @@ jobs:
           node scripts/download-bin.mjs --only=pi
           node scripts/download-bin.mjs --only=cloudflared
           test -x src-tauri/resources/pi/pi
-          lipo -verify_arch arm64 x86_64 src-tauri/resources/pi/pi
-          lipo -verify_arch arm64 src-tauri/resources/bin/cloudflared-aarch64-apple-darwin
+          lipo src-tauri/resources/pi/pi -verify_arch arm64 x86_64
+          lipo src-tauri/resources/bin/cloudflared-aarch64-apple-darwin -verify_arch arm64
           test -s src-tauri/licenses/pi-LICENSE.txt
           test -s src-tauri/licenses/cloudflared-LICENSE.txt
       - name: Compile locked Swift server without running it
@@ -108,7 +108,7 @@ jobs:
           (cd foundation-models-server && swift build --disable-automatic-resolution -c release -j 2)
           test -s foundation-models-server/.build/release/foundation-models-server
           cp foundation-models-server/.build/release/foundation-models-server src-tauri/resources/bin/
-          lipo -verify_arch arm64 src-tauri/resources/bin/foundation-models-server
+          lipo src-tauri/resources/bin/foundation-models-server -verify_arch arm64
           git diff --exit-code -- foundation-models-server/Package.resolved
       - name: Build locked frontend
         shell: bash
@@ -137,14 +137,14 @@ jobs:
           test -d "$APP"
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Contents/Info.plist")" = io.jarvisultra.workspace
           BIN=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$APP/Contents/Info.plist")
-          lipo -verify_arch arm64 "$APP/Contents/MacOS/$BIN"
+          lipo "$APP/Contents/MacOS/$BIN" -verify_arch arm64
           for name in bun uv cloudflared; do
             test -s "$APP/Contents/MacOS/$name"
-            lipo -verify_arch arm64 "$APP/Contents/MacOS/$name"
+            lipo "$APP/Contents/MacOS/$name" -verify_arch arm64
           done
           for name in atomic-chat-core atomic-chat-app-core sqlite-vec.dylib foundation-models-server; do
             test -s "$APP/Contents/Resources/resources/bin/$name"
-            lipo -verify_arch arm64 "$APP/Contents/Resources/resources/bin/$name"
+            lipo "$APP/Contents/Resources/resources/bin/$name" -verify_arch arm64
           done
           test -s "$APP/Contents/Resources/resources/pi/pi"
           test -s "$APP/Contents/Resources/resources/llamacpp-backend-upstream/build/bin/llama-server"
