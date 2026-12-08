@@ -569,6 +569,83 @@ mod tests {
         );
     }
 
+    // Test the locked Tauri config parser and its managed scope, not a
+    // JavaScript approximation. The experimental overlay stays inactive.
+    #[cfg(target_os = "macos")]
+    #[test]
+    fn jarvis_experimental_media_effective_config() {
+        use tauri::utils::{config::{parse::read_from, Config}, platform::Target};
+
+        let source_root = Path::new(env!("CARGO_MANIFEST_DIR"));
+        let (platform_config, sources) = read_from(Target::MacOS, source_root).unwrap();
+        assert_eq!(sources.len(), 2);
+        assert!(sources.iter().any(|p| p.ends_with("tauri.macos.conf.json")));
+        assert_eq!(platform_config["identifier"], APP_DATA_NAMESPACE);
+        assert_eq!(
+            platform_config["app"]["security"]["assetProtocol"]["scope"]["allow"],
+            serde_json::json!(["**/*"])
+        );
+
+        // Tauri uses JSON Merge Patch for platform overrides. Apply the
+        // experimental patch as a second platform override in a temp tree,
+        // preserving the real base+macOS merge in the first pass.
+        let root = tempdir().unwrap();
+        fs::write(
+            root.path().join("tauri.conf.json"),
+            serde_json::to_vec(&platform_config).unwrap(),
+        ).unwrap();
+        let experiment = include_str!("../../../tauri.jarvis-media-experiment.conf.json");
+        fs::write(root.path().join("tauri.macos.conf.json"), experiment).unwrap();
+        let (effective, _) = read_from(Target::MacOS, root.path()).unwrap();
+        let patch: serde_json::Value = serde_json::from_str(experiment).unwrap();
+        let mut expected = platform_config.clone();
+        expected["app"]["security"]["assetProtocol"] =
+            patch["app"]["security"]["assetProtocol"].clone();
+        assert_eq!(effective, expected, "non-asset configuration changed");
+        assert_eq!(effective["identifier"], APP_DATA_NAMESPACE);
+        assert_eq!(effective["plugins"]["updater"]["endpoints"], serde_json::json!([]));
+
+        let parsed: Config = serde_json::from_value(effective).unwrap();
+        let asset = parsed.app.security.asset_protocol;
+        assert!(asset.enable);
+        assert_eq!(asset.scope.allowed_paths().len(), 7);
+
+        // A distinct synthetic identifier avoids the real app namespace.
+        // No real files are created or served in this test. The actual
+        // Tauri path resolver expands APPDATA inside the managed scope.
+        let id = format!("io.jarvisultra.scope-test-{}", uuid::Uuid::new_v4().simple());
+        let mut context = tauri::test::mock_context(tauri::test::noop_assets());
+        context.config_mut().identifier = id.clone();
+        context.config_mut().app.security.asset_protocol = asset;
+        let app = tauri::test::mock_builder().build(context).unwrap();
+        let app_data = app.path().app_data_dir().unwrap();
+        assert_eq!(app_data, dirs::data_dir().unwrap().join(&id));
+        let native = app.asset_protocol_scope();
+        for relative in [
+            "data/images/fixture.png",
+            "data/images/fixture.jpg",
+            "data/images/fixture.webp",
+            "data/videos/fixture.webm",
+            "data/videos/fixture.mp4",
+            "data/videos/fixture.png",
+            "data/audios/fixture.wav",
+        ] {
+            assert!(native.is_allowed(app_data.join(relative)), "expected allow: {relative}");
+        }
+        for relative in [
+            "data/images/.hidden.png",
+            "data/images/nested/fixture.png",
+            "data/images/fixture.js",
+            "data/images/fixture.json",
+            "data/settings.json",
+            "outside/fixture.png",
+        ] {
+            assert!(!native.is_allowed(app_data.join(relative)), "expected deny: {relative}");
+        }
+        let other_profile = app_data.parent().unwrap().join(format!("{id}-other"));
+        assert!(!native.is_allowed(other_profile.join("data/images/fixture.png")));
+    }
+
     #[test]
     fn builds_the_active_default_data_folder() {
         let root = tempdir().unwrap();
