@@ -87,12 +87,14 @@
       {
         "name": "catalog.json.gz",
         "size": 1889248,
-        "gitBlobSha1": "30b81bd6475654ea310fb58466ed168f871a64fd"
+        "gitBlobSha1": "30b81bd6475654ea310fb58466ed168f871a64fd",
+        "sha256": "9f8435212760f9586d13796753e938daa0ef058be09919d3edeb08e51c0d9c98"
       },
       {
         "name": "catalog.idx.json.gz",
         "size": 528457,
-        "gitBlobSha1": "40c9a58992d7ae9f951adbb28c39de3e99905c83"
+        "gitBlobSha1": "40c9a58992d7ae9f951adbb28c39de3e99905c83",
+        "sha256": "3e1045208295a00e849c1d87a7d37f93ad005f5f30cb7bc1c7ffa45df0beb8af"
       }
     ]
   }

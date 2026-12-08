@@ -65,7 +65,7 @@ jobs:
         run: |
           set -euo pipefail
           test "$(corepack yarn --version)" = 4.5.3
-          corepack yarn install --immutable --mode=skip-builds
+          corepack yarn install --immutable --mode=skip-build
           git diff --exit-code -- yarn.lock extensions/yarn.lock src-tauri/plugins/yarn.lock
       - name: Locked frontend typecheck and bundle with verified catalog
         shell: bash

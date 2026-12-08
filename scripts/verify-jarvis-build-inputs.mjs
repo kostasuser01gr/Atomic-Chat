@@ -30,7 +30,7 @@ function valid(m) {
   }
   for (const f of m.catalog.files) {
     if (!f || !['catalog.json.gz', 'catalog.idx.json.gz'].includes(f.name) ||
-        !boundedSize(f.size) || !/^[a-f0-9]{40}$/.test(f.gitBlobSha1) || names.has(f.name)) return false;
+        !boundedSize(f.size) || !/^[a-f0-9]{40}$/.test(f.gitBlobSha1) || !/^[a-f0-9]{64}$/.test(f.sha256) || names.has(f.name)) return false;
     names.add(f.name);
     total += f.size;
   }
@@ -60,6 +60,7 @@ function selfTest() {
     () => { const m=clone();m.catalog.commit='main';assert(!valid(m)); },
     () => { const m=clone();m.catalog.files[0].name='other.gz';assert(!valid(m)); },
     () => { const m=clone();m.catalog.files[1].name=m.catalog.files[0].name;assert(!valid(m)); },
+    () => { const m=clone();delete m.catalog.files[0].sha256;assert(!valid(m)); },
   ];
   for (const test of cases) test();
   console.log('BUILD_INPUT_SELF_TEST ' + cases.length + '/' + cases.length + ' PASS');
@@ -93,6 +94,7 @@ function run(destination) {
       const file = join(temp,f.name);
       const bytes = download('https://raw.githubusercontent.com/'+manifest.catalog.repo+'/'+manifest.catalog.commit+'/dist/'+f.name,file,f.size);
       assert(verify(bytes,f.size,f.gitBlobSha1,'gitBlobSha1'),'Git blob mismatch: '+f.name);
+      assert(verify(bytes,f.size,f.sha256,'sha256'),'Catalog SHA256 mismatch: '+f.name);
       console.log('VERIFIED_CATALOG '+f.name+' git='+f.gitBlobSha1+' sha256='+sha256(bytes)+' '+f.size);
     }
     // Only the two verified data files survive. Binary files are never executed.
