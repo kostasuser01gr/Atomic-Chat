@@ -1,0 +1,85 @@
+name: JARVIS Immutable Build Inputs
+
+on:
+  push:
+    branches: ['jarvis/v1000-foundation']
+    paths:
+      - '.github/workflows/jarvis-build-inputs.yml'
+      - 'docs/jarvis-build-inputs.json'
+      - 'scripts/verify-jarvis-build-inputs.mjs'
+      - 'yarn.lock'
+      - 'package.json'
+      - 'web-app/**'
+      - 'core/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jarvis-immutable-inputs-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  locked-frontend:
+    if: github.repository == 'kostasuser01gr/Atomic-Chat' && github.event.repository.private == false && github.ref == 'refs/heads/jarvis/v1000-foundation'
+    runs-on: macos-26
+    timeout-minutes: 35
+    env:
+      YARN_ENABLE_SCRIPTS: 'false'
+      HUSKY: '0'
+      SENTRY_AUTH_TOKEN: ''
+      SENTRY_DSN: ''
+      GA_MEASUREMENT_ID: ''
+      POSTHOG_KEY: ''
+    steps:
+      - name: Checkout without persistent credentials
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Set pinned Node runtime
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+      - name: Verify source and manifest tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(uname -s)" = Darwin
+          test "$(uname -m)" = arm64
+          test "$(node --version)" = v22.23.5
+          node --check scripts/verify-jarvis-build-inputs.mjs
+          node scripts/verify-jarvis-build-inputs.mjs --self-test
+      - name: Verify pinned external bytes without executing binaries
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/verify-jarvis-build-inputs.mjs --verify-and-stage-catalog "$RUNNER_TEMP/jarvis-verified-catalog"
+          test ! -e web-app/public/seed-catalog.json.gz
+          test ! -e web-app/public/seed-catalog.idx.json.gz
+          cp "$RUNNER_TEMP/jarvis-verified-catalog/"seed-catalog*.gz web-app/public/
+      - name: Immutable root dependency install without lifecycle scripts
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(corepack yarn --version)" = 4.5.3
+          corepack yarn install --immutable --mode=skip-builds
+          git diff --exit-code -- yarn.lock extensions/yarn.lock src-tauri/plugins/yarn.lock
+      - name: Locked frontend typecheck and bundle with verified catalog
+        shell: bash
+        env:
+          IS_TAURI: 'true'
+          TAURI_ENV_PLATFORM: darwin
+          TAURI_ENV_ARCH: aarch64
+        run: |
+          set -euo pipefail
+          # Bypass only the mutable seed downloader; the same tsc/vite build follows.
+          corepack yarn workspace @janhq/web-app run tsc -b
+          corepack yarn workspace @janhq/web-app run vite build
+          test -s web-app/dist/index.html
+          cmp web-app/dist/seed-catalog.json.gz "$RUNNER_TEMP/jarvis-verified-catalog/seed-catalog.json.gz"
+          cmp web-app/dist/seed-catalog.idx.json.gz "$RUNNER_TEMP/jarvis-verified-catalog/seed-catalog.idx.json.gz"
+          git diff --exit-code -- yarn.lock extensions/yarn.lock src-tauri/plugins/yarn.lock
+          echo LOCKED_FRONTEND_BUILD_PASS

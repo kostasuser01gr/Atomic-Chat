@@ -1,0 +1,99 @@
+{
+  "schemaVersion": 1,
+  "scope": "macOS build input verification candidate; not release authorization",
+  "assets": [
+    {
+      "repo": "AtomicBot-ai/atomic-chat-core",
+      "tag": "v0.24.16",
+      "name": "atomic-chat-core-0.24.16-aarch64-apple-darwin",
+      "size": 98753378,
+      "sha256": "4b5f0e0747c9e68e2ed6058fbc38aa186fa60e11d9e3f5be18a83b0b6b7c2634"
+    },
+    {
+      "repo": "AtomicBot-ai/atomic-chat-core",
+      "tag": "v0.24.16",
+      "name": "atomic-chat-app-core-0.24.16-aarch64-apple-darwin",
+      "size": 98274530,
+      "sha256": "de498186516ca6df6ce271d31a4754d73596add1be82ce8d53803fd66ea4c8fc"
+    },
+    {
+      "repo": "AtomicBot-ai/atomic-chat-core",
+      "tag": "v0.24.16",
+      "name": "atomic-chat-core-0.24.16-x86_64-apple-darwin",
+      "size": 107687392,
+      "sha256": "01168c23cdd4d800978e73408cc71723fbc0e1821a2843c54aebb15eb2d408b0"
+    },
+    {
+      "repo": "AtomicBot-ai/atomic-chat-core",
+      "tag": "v0.24.16",
+      "name": "atomic-chat-app-core-0.24.16-x86_64-apple-darwin",
+      "size": 107212256,
+      "sha256": "168c9ed99e6ef6ee82fa10b2db105151f9afd4dcc3d1d255eb7eec68bbeb2859"
+    },
+    {
+      "repo": "AtomicBot-ai/atomic-chat-core",
+      "tag": "v0.24.16",
+      "name": "SHA256SUMS",
+      "size": 2868,
+      "sha256": "26f2615a09c4e98ba618e45e5baecc20758f3e0b40dc9db141ec0c1439c72992"
+    },
+    {
+      "repo": "oven-sh/bun",
+      "tag": "bun-v1.4.5",
+      "name": "bun-darwin-aarch64.zip",
+      "size": 39827261,
+      "sha256": "b5d6bc2e13caf14e57c89661e89efd073ff16165b41bfe43882616410609cd10"
+    },
+    {
+      "repo": "oven-sh/bun",
+      "tag": "bun-v1.4.5",
+      "name": "bun-darwin-x64.zip",
+      "size": 43473769,
+      "sha256": "a4972e778cce4b6a194d7d289f326aa61576d71d80b7a53e9da2f3739566e5fd"
+    },
+    {
+      "repo": "astral-sh/uv",
+      "tag": "0.13.13",
+      "name": "uv-aarch64-apple-darwin.tar.gz",
+      "size": 14775736,
+      "sha256": "9e859ab62a9ad9a37ad8f33bb6982fd1529f1d6cd166355b77eb30fec703a5e5"
+    },
+    {
+      "repo": "astral-sh/uv",
+      "tag": "0.13.13",
+      "name": "uv-x86_64-apple-darwin.tar.gz",
+      "size": 17690728,
+      "sha256": "3d03adbdd9f943190a6cc21042396d084f5389a2f2fdeea947616ed8f39d90f5"
+    },
+    {
+      "repo": "asg017/sqlite-vec",
+      "tag": "v0.1.9",
+      "name": "sqlite-vec-0.1.9-loadable-macos-aarch64.tar.gz",
+      "size": 50836,
+      "sha256": "8282126333399ddfe98bbbcc7a1936e7252625aac49df056a98be602e46bfd29"
+    },
+    {
+      "repo": "asg017/sqlite-vec",
+      "tag": "v0.1.9",
+      "name": "sqlite-vec-0.1.9-loadable-macos-x86_64.tar.gz",
+      "size": 51404,
+      "sha256": "53ad76e400786515e2edcaed2f01271dda846316390b761fadbd2dcf56aa4713"
+    }
+  ],
+  "catalog": {
+    "repo": "AtomicBot-ai/atomic-chat-model-catalog",
+    "commit": "f4ce063dadba8578f6b328c0d25b9fc1680fdb86",
+    "files": [
+      {
+        "name": "catalog.json.gz",
+        "size": 1889248,
+        "gitBlobSha1": "30b81bd6475654ea310fb58466ed168f871a64fd"
+      },
+      {
+        "name": "catalog.idx.json.gz",
+        "size": 528457,
+        "gitBlobSha1": "40c9a58992d7ae9f951adbb28c39de3e99905c83"
+      }
+    ]
+  }
+}
