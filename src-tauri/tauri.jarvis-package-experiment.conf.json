@@ -1,0 +1,47 @@
+{
+  "app": {
+    "security": {
+      "assetProtocol": {
+        "enable": true,
+        "scope": {
+          "requireLiteralLeadingDot": true,
+          "allow": [
+            "$APPDATA/data/images/*.png",
+            "$APPDATA/data/images/*.jpg",
+            "$APPDATA/data/images/*.webp",
+            "$APPDATA/data/videos/*.webm",
+            "$APPDATA/data/videos/*.mp4",
+            "$APPDATA/data/videos/*.png",
+            "$APPDATA/data/audios/*.wav"
+          ]
+        }
+      }
+    }
+  },
+  "build": {
+    "beforeBuildCommand": "",
+    "beforeBundleCommand": ""
+  },
+  "bundle": {
+    "targets": [
+      "app"
+    ],
+    "createUpdaterArtifacts": false,
+    "icon": [
+      "icons/icon.icns"
+    ],
+    "resources": [
+      "resources/pre-install/**/*",
+      "resources/LICENSE",
+      "resources/agent-skills/**/*",
+      "resources/pi/**/*",
+      "licenses/pi-LICENSE.txt",
+      "resources/bin/foundation-models-server",
+      "resources/bin/atomic-chat-core",
+      "resources/bin/atomic-chat-app-core",
+      "resources/bin/sqlite-vec.dylib",
+      "resources/llamacpp-backend-upstream/",
+      "licenses/cloudflared-LICENSE.txt"
+    ]
+  }
+}
