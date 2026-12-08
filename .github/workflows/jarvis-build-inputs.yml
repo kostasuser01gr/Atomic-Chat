@@ -73,13 +73,43 @@ jobs:
           IS_TAURI: 'true'
           TAURI_ENV_PLATFORM: darwin
           TAURI_ENV_ARCH: aarch64
+          NODE_OPTIONS: '--max-old-space-size=4096'
+          JARVIS_LOCKED_CATALOG: '1'
         run: |
           set -euo pipefail
-          # Bypass only the mutable seed downloader; the same tsc/vite build follows.
-          corepack yarn workspace @janhq/web-app run tsc -b
-          corepack yarn workspace @janhq/web-app run vite build
+          # Fail closed on insufficient host RAM or an unexpected heap limit.
+          test "$(sysctl -n hw.memsize)" -ge 6442450944
+          node -e 'const h=require("v8").getHeapStatistics().heap_size_limit; console.log("V8_HEAP_LIMIT_BYTES",h); if(h<4*1024**3 || h>5*1024**3) process.exit(1)'
+          # Negative fixture: a missing seed must fail without using the network.
+          mv web-app/public/seed-catalog.idx.json.gz "$RUNNER_TEMP/jarvis-seed-negative.gz"
+          rc=0
+          node web-app/scripts/fetch-seed-catalog.mjs || rc=$?
+          mv "$RUNNER_TEMP/jarvis-seed-negative.gz" web-app/public/seed-catalog.idx.json.gz
+          test "$rc" -ne 0
+          echo LOCKED_CATALOG_MISSING_SEED_REJECTED
+          # Actual upstream build script, with locked seed mode.
+          corepack yarn build:web
           test -s web-app/dist/index.html
           cmp web-app/dist/seed-catalog.json.gz "$RUNNER_TEMP/jarvis-verified-catalog/seed-catalog.json.gz"
           cmp web-app/dist/seed-catalog.idx.json.gz "$RUNNER_TEMP/jarvis-verified-catalog/seed-catalog.idx.json.gz"
           git diff --exit-code -- yarn.lock extensions/yarn.lock src-tauri/plugins/yarn.lock
           echo LOCKED_FRONTEND_BUILD_PASS
+      - name: Compile non-test native executable with inert sidecars
+        shell: bash
+        env:
+          CARGO_PROFILE_DEV_DEBUG: line-tables-only
+          CARGO_INCREMENTAL: '0'
+          SENTRY_DSN_DESKTOP: ''
+          SENTRY_ENVIRONMENT: development
+          TAURI_CONFIG: '{"bundle":{"icon":["icons/icon.png"]}}'
+        run: |
+          set -euo pipefail
+          rustup toolchain install 1.99.0 --profile minimal
+          make stub-resources
+          test -s web-app/dist/index.html
+          # Compile only; never start the binary, sign or package it.
+          rustup run 1.99.0 cargo build --locked --manifest-path src-tauri/Cargo.toml --bin Atomic-Chat
+          test -s src-tauri/target/debug/Atomic-Chat
+          file src-tauri/target/debug/Atomic-Chat
+          git diff --exit-code -- src-tauri/Cargo.lock yarn.lock extensions/yarn.lock src-tauri/plugins/yarn.lock
+          echo NATIVE_EXECUTABLE_WITH_STUBS_PASS

@@ -21,7 +21,8 @@
  *   VITE_MODEL_CATALOG_INDEX_URL    → .json suffix is rewritten to .json.gz
  */
 
-import { mkdirSync, writeFileSync, renameSync, existsSync, statSync } from 'node:fs'
+import { mkdirSync, writeFileSync, renameSync, existsSync, statSync, readFileSync } from 'node:fs'
+import { createHash } from 'node:crypto'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -83,7 +84,38 @@ const summarizeExisting = (path) => {
   return `${st.size} bytes, mtime=${st.mtime.toISOString()}`
 }
 
+// An explicit locked build consumes already verified seed files. No download,
+// stale fallback, or alternate URL is permitted in this mode.
+const verifyLockedSeeds = () => {
+  const manifest = JSON.parse(readFileSync(new URL('../../docs/jarvis-build-inputs.json', import.meta.url), 'utf8'))
+  const files = manifest.catalog?.files
+  const expected = ['catalog.json.gz', 'catalog.idx.json.gz']
+  if (manifest.schemaVersion !== 1 || !Array.isArray(files) || files.length !== expected.length) {
+    throw new Error('Invalid locked catalog manifest')
+  }
+  for (const name of expected) {
+    const matches = files.filter(f => f?.name === name)
+    if (matches.length !== 1) throw new Error('Missing or duplicate locked catalog entry: ' + name)
+    const file = matches[0]
+    if (!Number.isSafeInteger(file.size) || file.size <= 0 || file.size > 8 * 1024 * 1024 ||
+        typeof file.sha256 !== 'string' || !/^[a-f0-9]{64}$/.test(file.sha256)) {
+      throw new Error('Invalid locked catalog digest or size: ' + name)
+    }
+    const path = join(PUBLIC_DIR, 'seed-' + name)
+    if (statSync(path).size !== file.size) throw new Error('Locked catalog size mismatch: ' + name)
+    const bytes = readFileSync(path)
+    if (bytes.length !== file.size || createHash('sha256').update(bytes).digest('hex') !== file.sha256) {
+      throw new Error('Locked catalog digest mismatch: ' + name)
+    }
+  }
+  console.log('LOCKED_CATALOG_SEEDS_PASS 2')
+}
+
 const main = async () => {
+  if (process.env.JARVIS_LOCKED_CATALOG === '1') {
+    verifyLockedSeeds()
+    return
+  }
   const targets = [
     {
       url: CATALOG_URL,
