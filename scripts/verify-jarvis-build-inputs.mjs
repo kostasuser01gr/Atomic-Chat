@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Verify only; never extract, chmod or execute downloaded release binaries.
-// Only stage verified seed data into a fresh caller-provided directory.
+// Stage verified seed data or unexecuted release inputs into a fresh directory.
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync, mkdtempSync, rmSync, statSync, copyFileSync, existsSync } from 'node:fs';
@@ -73,7 +73,7 @@ function download(url, target, size) {
   if (r.error || r.status !== 0 || statSync(target).size !== size) throw Error('Download rejected');
   return readFileSync(target);
 }
-function run(destination) {
+function run(destination, stageSidecars = false) {
   assert(valid(manifest), 'Invalid manifest');
   assert(!existsSync(destination), 'Destination must not exist');
   const temp = mkdtempSync(join(tmpdir(),'jarvis-inputs-'));
@@ -89,6 +89,12 @@ function run(destination) {
       const matching = sums.split(/\r?\n/).filter(l=>l.trim().replace(/\s+\*/,'  ').split(/\s+/).slice(1).join(' ')===a.name);
       assert.equal(matching.length,1,'Missing or duplicate checksum entry');
       assert.equal(matching[0].trim().split(/\s+/)[0],a.sha256,'Release checksum list mismatch');
+    }
+    if (stageSidecars) {
+      fsHelpers.mkdirSync(destination, {mode:0o700});
+      for (const a of manifest.assets) copyFileSync(join(temp,a.name),join(destination,a.name));
+      console.log('SIDECAR_INPUT_BYTES_PASS '+manifest.assets.length);
+      return;
     }
     for (const f of manifest.catalog.files) {
       const file = join(temp,f.name);
@@ -108,5 +114,6 @@ import * as fsHelpers from 'node:fs';
 try {
   if (process.argv.length===3 && process.argv[2]==='--self-test') selfTest();
   else if (process.argv.length===4 && process.argv[2]==='--verify-and-stage-catalog') run(resolve(process.argv[3]));
+  else if (process.argv.length===4 && process.argv[2]==='--verify-and-stage-sidecars') run(resolve(process.argv[3]), true);
   else throw Error('Unsupported invocation');
 } catch (e) { console.error('Build input validation failed:',e.message);process.exitCode=2; }

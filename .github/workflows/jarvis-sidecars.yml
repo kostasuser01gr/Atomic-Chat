@@ -1,0 +1,51 @@
+name: JARVIS Sidecar Resource Evidence
+
+on:
+  push:
+    branches: ['jarvis/v1000-foundation']
+    paths:
+      - '.github/workflows/jarvis-sidecars.yml'
+      - 'scripts/stage-jarvis-macos-sidecars.py'
+      - 'scripts/verify-jarvis-build-inputs.mjs'
+      - 'docs/jarvis-build-inputs.json'
+      - 'package.json'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: jarvis-sidecars-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  stage:
+    if: github.repository == 'kostasuser01gr/Atomic-Chat' && github.event.repository.private == false && github.ref == 'refs/heads/jarvis/v1000-foundation'
+    runs-on: macos-26
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+      - name: Validate source and offline regression fixtures
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test "$(uname -m)" = arm64
+          python3 --version
+          node scripts/verify-jarvis-build-inputs.mjs --self-test
+          python3 scripts/stage-jarvis-macos-sidecars.py --self-test
+      - name: Stage verified source archives without executing sidecars
+        shell: bash
+        run: |
+          set -euo pipefail
+          node scripts/verify-jarvis-build-inputs.mjs --verify-and-stage-sidecars "$RUNNER_TEMP/jarvis-sidecar-inputs"
+          python3 scripts/stage-jarvis-macos-sidecars.py --inputs "$RUNNER_TEMP/jarvis-sidecar-inputs" --output "$RUNNER_TEMP/jarvis-sidecar-bin"
+          test -s "$RUNNER_TEMP/jarvis-sidecar-bin/jarvis-stage-evidence.json"
+          test ! -x "$RUNNER_TEMP/jarvis-sidecar-bin/atomic-chat-core"
+          test ! -x "$RUNNER_TEMP/jarvis-sidecar-bin/bun-universal-apple-darwin"
+          git diff --exit-code -- src-tauri/Cargo.lock yarn.lock extensions/yarn.lock src-tauri/plugins/yarn.lock
