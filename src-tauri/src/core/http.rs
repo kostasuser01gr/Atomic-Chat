@@ -337,13 +337,13 @@ fn stream_cancels() -> &'static Mutex<HashMap<String, StreamCancel>> {
 }
 
 /// One stream's cancel token, registered under its request id for as long as the stream lives.
-struct CancelRegistration {
+pub(crate) struct CancelRegistration {
     id: Option<String>,
-    token: CancellationToken,
+    pub(crate) token: CancellationToken,
 }
 
 impl CancelRegistration {
-    fn register(id: Option<String>) -> Self {
+    pub(crate) fn register(id: Option<String>) -> Self {
         let token = match &id {
             Some(id) => {
                 let mut cancels = stream_cancels().lock().expect("stream cancels poisoned");

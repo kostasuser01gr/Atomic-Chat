@@ -1,0 +1,9 @@
+# P01 — Runtime-derived local context budget
+
+Parent defcaca6e4df5be10479b3cffb573d47696ed6d2. Scope: reconcile previous assistant-imposed native input/output caps using existing runtime contracts. No change to ordinary chat transport or model configuration.
+
+The provider-pinned local route reads the actual loaded context via /props (slot n_ctx first), renders the exact request messages via /apply-template, and counts the rendered tokens using /tokenize. These endpoints and response fields are already used by extensions/shared/loadedContext.ts and web-app/src/lib/model-factory.ts. It sets max_tokens to the remaining actual context; overfull prompts fail explicitly without generation, no selected data is omitted. Removed fixed 12,000 context bytes, 4,000 question bytes, 384 output tokens, 16,384 answer characters and 64 KiB response ceiling. No sampling override; the backend default applies.
+
+HTTP stays pinned to exact local session with no proxy, redirects or fallback. Reuses existing local chat inactivity budget (1800s) for headers/chunks rather than a fixed 90s total. Reuses race-safe native stream cancellation registry and the existing model hold lifecycle; cancellation drops the in-flight Rust future and closes the response. Frontend discards cancelled/stale answers. One-request guard and 8 GB actual single-file weight verification remain. No automatic context expansion, model loading or execution of tools. Response memory allocation can still fail; no claim that arbitrarily large requests fit physical RAM. Endpoint support and real inference remain target-runtime gates; synthetic loopback tests verify request contracts, not actual tokenization quality.
+
+Tests: existing native redirect refusal, new loaded-window cases, real local HTTP preflight sequence with output beyond the previous ceiling, early cancellation registry check, Node contract tests and frontend regression build. No new dependency or paid service.

@@ -6,6 +6,6 @@ function admitLocalTarget(providerName,provider,model){
 }
 function sameTarget(a,b){return !!a&&!!b&&a.provider===b.provider&&a.modelId===b.modelId&&a.sizeBytes===b.sizeBytes}
 function validAnswer(reply,target){
-  return !!reply&&reply.provider===target.provider&&reply.model_id===target.modelId&&typeof reply.text==="string"&&reply.text.trim().length>0&&reply.text.length<=16384&&["stop","length"].includes(reply.finish_reason);
+  return !!reply&&reply.provider===target.provider&&reply.model_id===target.modelId&&typeof reply.text==="string"&&reply.text.trim().length>0&&["stop","length"].includes(reply.finish_reason)&&Number.isSafeInteger(reply.prompt_tokens)&&reply.prompt_tokens>=0&&Number.isSafeInteger(reply.context_tokens)&&Number.isSafeInteger(reply.output_budget)&&reply.output_budget>0&&reply.context_tokens===reply.prompt_tokens+reply.output_budget;
 }
 export {admitLocalTarget,sameTarget,validAnswer};

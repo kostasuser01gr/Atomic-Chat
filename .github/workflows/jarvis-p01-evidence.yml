@@ -9,6 +9,7 @@ on:
       - 'web-app/src/containers/LocalContextPanel.tsx'
       - 'src-tauri/src/core/sessions/**'
       - 'src-tauri/src/lib.rs'
+      - 'src-tauri/src/core/http.rs'
       - 'web-app/src/containers/ProjectCheckpointPanel.tsx'
       - 'web-app/src/containers/RepositoryEvidencePanel.tsx'
       - 'web-app/src/containers/RepositoryGraphPanel.tsx'
@@ -115,5 +116,5 @@ jobs:
           mkdir -p web-app/dist
           printf '<!doctype html>\n' > web-app/dist/index.html
           rustup run 1.99.0 cargo test --locked --manifest-path src-tauri/Cargo.toml --lib --features test-tauri -- core::sessions::jarvis --test-threads=1 | tee "$RUNNER_TEMP/jarvis-context-tests.log"
-          grep -F 'test result: ok. 5 passed; 0 failed;' "$RUNNER_TEMP/jarvis-context-tests.log"
+          grep -F 'test result: ok. 8 passed; 0 failed;' "$RUNNER_TEMP/jarvis-context-tests.log"
           git diff --exit-code -- src-tauri/Cargo.lock yarn.lock
