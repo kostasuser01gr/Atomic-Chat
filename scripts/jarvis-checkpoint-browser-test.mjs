@@ -10,6 +10,7 @@ const page=`<!doctype html><meta charset="utf-8"><script type="module">
 import {readProjectMemory,writeProjectMemory,purgeProjectMemory} from '/memory.mjs';
 const phase=new URL(location.href).searchParams.get('phase');
 let n=0;const check=(condition,label)=>{if(!condition)throw Error(label);n++};
+const manifest={"schema":"jarvis.git-tree.v1","repository":"example/demo","commit":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","tree":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","totalEntries":1,"truncated":false,"entries":[{"path":"src/main.ts","oid":"cccccccccccccccccccccccccccccccccccccccc","mode":"100644","type":"blob"}]};
 const checkpoint={goal:'Synthetic goal',completed:'Unit tests',blockers:'',next:'Run integration',repository:'example/demo',commit:'a'.repeat(40),evidence:'CI 42',status:'active'};
 try{
  if(phase==='write'){
@@ -17,15 +18,17 @@ try{
   const note=await writeProjectMemory('recovery-a',0,{type:'add',kind:'fact',title:'Legacy',body:'Fixture'});
   const saved=await writeProjectMemory('recovery-a',1,{type:'save-checkpoint',checkpoint});
   check(saved.revision===2&&saved.notes[0].id===note.notes[0].id&&saved.checkpoint.source==='manual','atomic save');
+  const imported=await writeProjectMemory('recovery-a',2,{type:'import-repository',manifest});check(imported.revision===3&&imported.repositoryEvidence.commit===manifest.commit,'atomic manifest import');
  }else if(phase==='recover'){
   const recovered=await readProjectMemory('recovery-a');
-  check(recovered.revision===2&&recovered.checkpoint.goal===checkpoint.goal,'process restart recovery');
+  check(recovered.revision===3&&recovered.checkpoint.goal===checkpoint.goal,'process restart recovery');
   check(recovered.notes[0].title==='Legacy'&&recovered.checkpoint.commit===checkpoint.commit,'note and provenance retention');
+  check(recovered.repositoryEvidence.entries[0].oid===manifest.entries[0].oid&&recovered.repositoryEvidence.source==='imported-unverified','manifest restart retention');
   check((await readProjectMemory('recovery-b')).checkpoint===undefined,'project scope');
   let stale=false;try{await writeProjectMemory('recovery-a',1,{type:'save-checkpoint',checkpoint})}catch{stale=true}
   check(stale,'stale revision');
   await purgeProjectMemory('recovery-a');
-  const deleted=await readProjectMemory('recovery-a');check(deleted.deleted&&deleted.checkpoint===undefined&&deleted.notes.length===0,'purge checkpoint');
+  const deleted=await readProjectMemory('recovery-a');check(deleted.deleted&&deleted.checkpoint===undefined&&deleted.repositoryEvidence===undefined&&deleted.notes.length===0,'purge checkpoint');
  }else throw Error('Unknown phase');
  await fetch('/result?phase='+phase,{method:'POST',body:JSON.stringify({n})});
 }catch(error){await fetch('/result?phase='+phase,{method:'POST',body:JSON.stringify({error:String(error),n})})}
@@ -54,6 +57,6 @@ async function launch(phase,expected){
 }
 try{
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
- await launch('write',2);await launch('recover',5);
- console.log('Checkpoint process-restart acceptance: 7/7 passed');
+ await launch('write',3);await launch('recover',6);
+ console.log('Checkpoint and repository process-restart acceptance: 9/9 passed');
 }finally{server.close();await rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200})}

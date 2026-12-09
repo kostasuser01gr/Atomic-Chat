@@ -30,6 +30,27 @@ function validateCheckpoint(value){
   return value;
 }
 
+function validateRepoEvidence(input){
+  if(!input||typeof input!=="object"||Array.isArray(input)||input.schema!=="jarvis.git-tree.v1"||typeof input.repository!=="string"||input.repository.length>200||!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(input.repository)||typeof input.commit!=="string"||!/^[0-9a-f]{40}$/.test(input.commit)||typeof input.tree!=="string"||!/^[0-9a-f]{40}$/.test(input.tree)||!Array.isArray(input.entries)||input.entries.length>80||!Number.isSafeInteger(input.totalEntries)||input.totalEntries<input.entries.length||input.entries.length!==Math.min(input.totalEntries,80)||input.truncated!==(input.totalEntries>input.entries.length))throw Error("Invalid repository evidence manifest");
+  const paths=new Set();
+  const entries=input.entries.map(entry=>{
+    if(!entry||typeof entry.path!=="string"||!entry.path||entry.path.length>512||/[\u0000-\u001f\u007f\\]/.test(entry.path)||entry.path.split("/").some(part=>!part||part==="."||part==="..")||paths.has(entry.path)||typeof entry.oid!=="string"||!/^[0-9a-f]{40}$/.test(entry.oid)||!["100644","100755","120000","160000"].includes(entry.mode)||entry.type!==(entry.mode==="160000"?"commit":"blob"))throw Error("Invalid Git tree entry");
+    paths.add(entry.path);return {path:entry.path,oid:entry.oid,mode:entry.mode,type:entry.type};
+  });
+  return {schema:input.schema,repository:input.repository,commit:input.commit,tree:input.tree,totalEntries:input.totalEntries,truncated:input.truncated,entries};
+}
+
+function compileRepositoryContext(state,paths,budget=6000){
+  if(state.deleted||!state.repositoryEvidence||!Array.isArray(paths)||paths.length>80||!Number.isSafeInteger(budget)||budget<512||budget>12000)throw Error("Invalid repository context request");
+  const manifest=validateRepoEvidence(state.repositoryEvidence),selected=[...new Set(paths)];
+  if(selected.some(path=>!manifest.entries.some(entry=>entry.path===path)))throw Error("Unknown repository path");
+  const entries=[];
+  const encode=()=>JSON.stringify({type:"project-repository-evidence",trust:"imported-unverified",projectId:state.projectId,revision:state.revision,repository:manifest.repository,commit:manifest.commit,tree:manifest.tree,sourceTruncated:manifest.truncated,entries},null,2);
+  if(encode().length>budget)throw Error("Repository context budget too small");
+  for(const path of selected){entries.push(manifest.entries.find(entry=>entry.path===path));if(encode().length>budget)entries.pop()}
+  return {text:encode(),includedEntries:entries.length,omittedEntries:selected.length-entries.length};
+}
+
 function checkSnapshot(state,projectId){
   if(!state||state.projectId!==projectId||!Number.isSafeInteger(state.revision)||state.revision<0||typeof state.deleted!=="boolean"||!Array.isArray(state.notes)||!Array.isArray(state.links)||state.notes.length>MAX_NOTES||state.links.length>MAX_LINKS)throw Error("Invalid stored memory");
   const ids=new Set();
@@ -37,7 +58,8 @@ function checkSnapshot(state,projectId){
   const keys=new Set();
   for(const l of state.links){if(!l||!ids.has(l.from)||!ids.has(l.to)||l.from===l.to||!RELATIONS.includes(l.relation))throw Error("Invalid stored link");const k=JSON.stringify([l.from,l.relation,l.to]);if(keys.has(k))throw Error("Duplicate stored link");keys.add(k)}
   if(state.checkpoint!==undefined)validateCheckpoint(state.checkpoint);
-  if(state.deleted&&(state.notes.length||state.links.length||state.checkpoint!==undefined))throw Error("Invalid deleted memory");
+  if(state.repositoryEvidence!==undefined){validateRepoEvidence(state.repositoryEvidence);if(state.repositoryEvidence.source!=="imported-unverified"||!Number.isFinite(state.repositoryEvidence.importedAt))throw Error("Invalid repository evidence provenance")}
+  if(state.deleted&&(state.notes.length||state.links.length||state.checkpoint!==undefined||state.repositoryEvidence!==undefined))throw Error("Invalid deleted memory");
   return state
 }
 
@@ -46,6 +68,11 @@ function change(state,expected,action,now,newId){
   if(state.deleted)throw Error("Project memory was deleted");
   if(state.revision!==expected)throw Error("Memory changed in another window. Reload and retry.");
   if(!action||!Number.isFinite(now)||!Number.isSafeInteger(state.revision+1))throw Error("Invalid change");
+  if(action.type==="import-repository")return checkSnapshot({...state,revision:state.revision+1,repositoryEvidence:{...validateRepoEvidence(action.manifest),source:"imported-unverified",importedAt:now}},state.projectId);
+  if(action.type==="clear-repository"){
+    if(!state.repositoryEvidence)throw Error("No repository evidence to clear");
+    const next={...state,revision:state.revision+1};delete next.repositoryEvidence;return checkSnapshot(next,state.projectId);
+  }
   if(action.type==="save-checkpoint")return checkSnapshot({...state,revision:state.revision+1,checkpoint:checkpointRecord(action.checkpoint,now,state.checkpoint)},state.projectId);
   if(action.type==="clear-checkpoint"){
     if(!state.checkpoint)throw Error("No checkpoint to clear");
@@ -138,4 +165,4 @@ function purgeProjectMemory(projectId,factory=globalThis.indexedDB){
   if(!factory)return Promise.resolve();
   return transact(projectId,"readwrite",tombstone,factory).then(()=>undefined)
 }
-export {KINDS,RELATIONS,empty,checkSnapshot,change,tombstone,compileContext,readProjectMemory,writeProjectMemory,purgeProjectMemory};
+export {KINDS,RELATIONS,empty,checkSnapshot,change,tombstone,compileContext,readProjectMemory,writeProjectMemory,purgeProjectMemory,validateRepoEvidence,compileRepositoryContext};

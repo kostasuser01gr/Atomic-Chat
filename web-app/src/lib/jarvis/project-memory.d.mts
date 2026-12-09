@@ -4,8 +4,13 @@ export type MemoryNote={id:string;kind:MemoryKind;title:string;body:string;sourc
 export type MemoryLink={from:string;to:string;relation:MemoryRelation};
 export type CheckpointInput={goal:string;completed:string;blockers:string;next:string;repository:string;commit:string;evidence:string;status:'active'|'blocked'|'complete'};
 export type ProjectCheckpoint=CheckpointInput & {source:'manual';updatedAt:number};
-export type MemorySnapshot={projectId:string;revision:number;deleted:boolean;notes:MemoryNote[];links:MemoryLink[];checkpoint?:ProjectCheckpoint};
-export type MemoryAction={type:'add';kind:MemoryKind;title:string;body:string}|{type:'edit';id:string;kind:MemoryKind;title:string;body:string}|{type:'remove';id:string}|({type:'link'|'unlink'} & MemoryLink)|{type:'save-checkpoint';checkpoint:CheckpointInput}|{type:'clear-checkpoint'};
+export type RepositoryEntry={path:string;oid:string;mode:'100644'|'100755'|'120000'|'160000';type:'blob'|'commit'};
+export type RepositoryManifest={schema:'jarvis.git-tree.v1';repository:string;commit:string;tree:string;totalEntries:number;truncated:boolean;entries:RepositoryEntry[]};
+export type RepositoryEvidence=RepositoryManifest & {source:'imported-unverified';importedAt:number};
+export function validateRepoEvidence(input:unknown):RepositoryManifest;
+export function compileRepositoryContext(state:MemorySnapshot,paths:string[],budget?:number):{text:string;includedEntries:number;omittedEntries:number};
+export type MemorySnapshot={projectId:string;revision:number;deleted:boolean;notes:MemoryNote[];links:MemoryLink[];checkpoint?:ProjectCheckpoint;repositoryEvidence?:RepositoryEvidence};
+export type MemoryAction={type:'add';kind:MemoryKind;title:string;body:string}|{type:'edit';id:string;kind:MemoryKind;title:string;body:string}|{type:'remove';id:string}|({type:'link'|'unlink'} & MemoryLink)|{type:'save-checkpoint';checkpoint:CheckpointInput}|{type:'clear-checkpoint'}|{type:'import-repository';manifest:RepositoryManifest}|{type:'clear-repository'};
 export type ContextPreview={text:string;includedNotes:number;omittedNotes:number;omittedLinks:number};
 export const KINDS:readonly MemoryKind[];
 export const RELATIONS:readonly MemoryRelation[];

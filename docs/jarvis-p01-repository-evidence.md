@@ -1,0 +1,9 @@
+# P01 — Repository provenance and locked frontend build
+
+Parent: 375b1f7060c2f52fbe0f90772ac1a77c2dbe0144. CI 48241028924 completed successfully before this candidate.
+
+Local metadata exporter (Node + Git, macOS/Linux): run `node scripts/jarvis-export-repository-evidence.mjs --root "$(git rev-parse --show-toplevel)" --repository owner/name --commit "$(git rev-parse HEAD)"` from the selected repository only after reviewing the target. The owner/name is a user-supplied label, not a verified remote identity. It reads a SHA-1 commit/tree and up to 80 tracked path/object entries (including mode), no blob contents, no worktree writes, no hooks, no intended network. Git protocol access is disabled and the process is time/output bounded. The command fails rather than silently accepting invalid paths, wrong object format or excessive output. Larger trees disclose the count and truncation. No source extraction or automatic graph construction.
+
+Paste exported JSON into the project's Repository evidence panel. Schema validation, revision-controlled save, explicit replacement, explicit deletion and selected context preview. Imported manifests are labelled imported-unverified; there is no cryptographic attestation of the imported JSON. No automatic external submission. Clipboard copies can survive deletion; review filenames and avoid sensitive paths. Old snapshots remain readable; project purge removes repository evidence. No new dependency or storage system.
+
+Tests use synthetic Git repositories and two Chrome process launches in a disposable profile. Locked frontend build uses existing pinned catalog staging; no native package/deployment. Actual native M4 inference, UI integration across real WebViews, native isolation and OS-wide resource scheduling remain open. No user repository content is included in tests or public commits.

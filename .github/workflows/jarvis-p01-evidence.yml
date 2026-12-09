@@ -7,6 +7,9 @@ on:
       - 'web-app/src/containers/ProjectEvidencePanel.tsx'
       - 'web-app/src/containers/ProjectMemoryPanel.tsx'
       - 'web-app/src/containers/ProjectCheckpointPanel.tsx'
+      - 'web-app/src/containers/RepositoryEvidencePanel.tsx'
+      - 'scripts/jarvis-export-repository-evidence.mjs'
+      - 'scripts/jarvis-repository-export.test.mjs'
       - 'web-app/src/containers/__tests__/ProjectCheckpointPanel.test.tsx'
       - 'scripts/jarvis-checkpoint-browser-test.mjs'
       - 'web-app/src/containers/KnowledgeRetrievalPanel.tsx'
@@ -26,7 +29,7 @@ jobs:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
         with:
           persist-credentials: false
-      - run: node --test web-app/src/lib/jarvis/*.test.mjs
+      - run: node --test web-app/src/lib/jarvis/*.test.mjs scripts/jarvis-repository-export.test.mjs
       - run: node scripts/jarvis-memory-browser-test.mjs
       - run: node scripts/jarvis-checkpoint-browser-test.mjs
 
@@ -57,3 +60,22 @@ jobs:
         run: corepack yarn workspace @janhq/web-app exec vitest run src/containers/__tests__/KnowledgeRetrievalPanel.test.tsx src/containers/__tests__/ProjectCheckpointPanel.test.tsx
       - name: Typecheck frontend
         run: corepack yarn workspace @janhq/web-app exec tsc -b
+      - name: Build frontend with verified locked catalog (no package or deployment)
+        env:
+          JARVIS_LOCKED_CATALOG: '1'
+          IS_TAURI: 'true'
+          TAURI_ENV_PLATFORM: darwin
+          TAURI_ENV_ARCH: aarch64
+          SENTRY_AUTH_TOKEN: ''
+          SENTRY_DSN: ''
+          GA_MEASUREMENT_ID: ''
+          POSTHOG_KEY: ''
+        run: |
+          set -euo pipefail
+          node scripts/verify-jarvis-build-inputs.mjs --verify-and-stage-catalog "$RUNNER_TEMP/catalog"
+          cp "$RUNNER_TEMP/catalog/"seed-catalog*.gz web-app/public/
+          corepack yarn build:web
+          test -s web-app/dist/index.html
+          cmp web-app/dist/seed-catalog.json.gz "$RUNNER_TEMP/catalog/seed-catalog.json.gz"
+          cmp web-app/dist/seed-catalog.idx.json.gz "$RUNNER_TEMP/catalog/seed-catalog.idx.json.gz"
+          git diff --exit-code -- yarn.lock src-tauri/plugins/yarn.lock extensions/yarn.lock

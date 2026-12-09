@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import KnowledgeRetrievalPanel from '@/containers/KnowledgeRetrievalPanel'
 import ProjectCheckpointPanel from '@/containers/ProjectCheckpointPanel'
+import RepositoryEvidencePanel from '@/containers/RepositoryEvidencePanel'
 import { getServiceHub } from '@/hooks/useServiceHub'
-import { KINDS, RELATIONS, compileContext, readProjectMemory, writeProjectMemory, type MemoryAction, type MemoryKind, type MemoryRelation, type MemorySnapshot } from '@/lib/jarvis/project-memory.mjs'
+import { KINDS, RELATIONS, compileContext, compileRepositoryContext, readProjectMemory, writeProjectMemory, type MemoryAction, type MemoryKind, type MemoryRelation, type MemorySnapshot } from '@/lib/jarvis/project-memory.mjs'
 
 async function verifyOrdinaryProject(projectId: string) {
   const policies = await getServiceHub().chatExec().secureEnvironments()
@@ -107,6 +108,12 @@ export default function ProjectMemoryPanel({ projectId }: { projectId: string })
     {snapshot?.deleted && <p role="status">Project memory has been deleted.</p>}
     {snapshot && !snapshot.deleted && <>
       <ProjectCheckpointPanel key={snapshot.revision} checkpoint={snapshot.checkpoint} busy={busy} onChange={action=>void mutate(action)} />
+      <RepositoryEvidencePanel key={'repository:'+snapshot.revision} snapshot={snapshot} busy={busy} onChange={action=>void mutate(action)} onCopy={async paths=>{
+        await verifyOrdinaryProject(projectId)
+        const current=await readProjectMemory(projectId)
+        if(!mounted.current||current.deleted||current.revision!==snapshot.revision)throw Error('Stale repository context')
+        await navigator.clipboard.writeText(compileRepositoryContext(current,paths).text)
+      }} />
       <p className="text-xs text-muted-foreground">Revision {snapshot.revision} · {snapshot.notes.length}/100 notes · {snapshot.links.length}/200 links</p>
       <form className="space-y-2" onSubmit={event => {
         event.preventDefault()
