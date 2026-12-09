@@ -31,7 +31,7 @@ jobs:
       SENTRY_DSN_DESKTOP: ''
       GA_MEASUREMENT_ID: ''
       POSTHOG_KEY: ''
-      APPLE_SIGNING_IDENTITY: ''
+      APPLE_SIGNING_IDENTITY: '-'
       CARGO_PROFILE_DEV_DEBUG: line-tables-only
       CARGO_INCREMENTAL: '0'
     steps:
@@ -135,6 +135,7 @@ jobs:
           corepack yarn tauri build --debug --target aarch64-apple-darwin --bundles app --config src-tauri/tauri.jarvis-package-experiment.conf.json -- --locked
           APP="src-tauri/target/aarch64-apple-darwin/debug/bundle/macos/JARVIS ULTRA.app"
           test -d "$APP"
+          /usr/bin/codesign --verify --deep --strict --verbose=2 "$APP"
           test "$(/usr/libexec/PlistBuddy -c 'Print CFBundleIdentifier' "$APP/Contents/Info.plist")" = io.jarvisultra.workspace
           BIN=$(/usr/libexec/PlistBuddy -c 'Print CFBundleExecutable' "$APP/Contents/Info.plist")
           lipo "$APP/Contents/MacOS/$BIN" -verify_arch arm64
