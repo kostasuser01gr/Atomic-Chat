@@ -6,6 +6,9 @@ on:
       - 'web-app/src/lib/jarvis/**'
       - 'web-app/src/containers/ProjectEvidencePanel.tsx'
       - 'web-app/src/containers/ProjectMemoryPanel.tsx'
+      - 'web-app/src/containers/ProjectCheckpointPanel.tsx'
+      - 'web-app/src/containers/__tests__/ProjectCheckpointPanel.test.tsx'
+      - 'scripts/jarvis-checkpoint-browser-test.mjs'
       - 'web-app/src/containers/KnowledgeRetrievalPanel.tsx'
       - 'web-app/src/containers/__tests__/KnowledgeRetrievalPanel.test.tsx'
       - 'web-app/src/hooks/useThreadManagement.ts'
@@ -25,6 +28,7 @@ jobs:
           persist-credentials: false
       - run: node --test web-app/src/lib/jarvis/*.test.mjs
       - run: node scripts/jarvis-memory-browser-test.mjs
+      - run: node scripts/jarvis-checkpoint-browser-test.mjs
 
   frontend:
     if: github.repository == 'kostasuser01gr/Atomic-Chat' && github.event.repository.private == false
@@ -50,6 +54,6 @@ jobs:
           (cd core && corepack yarn build)
           git diff --exit-code -- yarn.lock src-tauri/plugins/yarn.lock extensions/yarn.lock
       - name: Verify React integration against mocked service boundaries
-        run: corepack yarn workspace @janhq/web-app exec vitest run src/containers/__tests__/KnowledgeRetrievalPanel.test.tsx
+        run: corepack yarn workspace @janhq/web-app exec vitest run src/containers/__tests__/KnowledgeRetrievalPanel.test.tsx src/containers/__tests__/ProjectCheckpointPanel.test.tsx
       - name: Typecheck frontend
         run: corepack yarn workspace @janhq/web-app exec tsc -b

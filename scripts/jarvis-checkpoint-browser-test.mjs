@@ -1,0 +1,59 @@
+import {createServer} from 'node:http';
+import {readFile,mkdtemp,rm} from 'node:fs/promises';
+import {spawn} from 'node:child_process';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import assert from 'node:assert/strict';
+const profile=await mkdtemp(join(tmpdir(),'jarvis-recovery-'));
+const module=await readFile(new URL('../web-app/src/lib/jarvis/project-memory.mjs',import.meta.url));
+const page=`<!doctype html><meta charset="utf-8"><script type="module">
+import {readProjectMemory,writeProjectMemory,purgeProjectMemory} from '/memory.mjs';
+const phase=new URL(location.href).searchParams.get('phase');
+let n=0;const check=(condition,label)=>{if(!condition)throw Error(label);n++};
+const checkpoint={goal:'Synthetic goal',completed:'Unit tests',blockers:'',next:'Run integration',repository:'example/demo',commit:'a'.repeat(40),evidence:'CI 42',status:'active'};
+try{
+ if(phase==='write'){
+  const initial=await readProjectMemory('recovery-a');check(initial.revision===0,'initial');
+  const note=await writeProjectMemory('recovery-a',0,{type:'add',kind:'fact',title:'Legacy',body:'Fixture'});
+  const saved=await writeProjectMemory('recovery-a',1,{type:'save-checkpoint',checkpoint});
+  check(saved.revision===2&&saved.notes[0].id===note.notes[0].id&&saved.checkpoint.source==='manual','atomic save');
+ }else if(phase==='recover'){
+  const recovered=await readProjectMemory('recovery-a');
+  check(recovered.revision===2&&recovered.checkpoint.goal===checkpoint.goal,'process restart recovery');
+  check(recovered.notes[0].title==='Legacy'&&recovered.checkpoint.commit===checkpoint.commit,'note and provenance retention');
+  check((await readProjectMemory('recovery-b')).checkpoint===undefined,'project scope');
+  let stale=false;try{await writeProjectMemory('recovery-a',1,{type:'save-checkpoint',checkpoint})}catch{stale=true}
+  check(stale,'stale revision');
+  await purgeProjectMemory('recovery-a');
+  const deleted=await readProjectMemory('recovery-a');check(deleted.deleted&&deleted.checkpoint===undefined&&deleted.notes.length===0,'purge checkpoint');
+ }else throw Error('Unknown phase');
+ await fetch('/result?phase='+phase,{method:'POST',body:JSON.stringify({n})});
+}catch(error){await fetch('/result?phase='+phase,{method:'POST',body:JSON.stringify({error:String(error),n})})}
+</script>`;
+let pending;
+const server=createServer((req,res)=>{
+ if(req.url==='/memory.mjs'){res.setHeader('content-type','text/javascript');res.end(module)}
+ else if(req.url==='/result?phase='+pending?.phase&&req.method==='POST'){
+  let body='';req.on('data',chunk=>{body+=chunk;if(body.length>4096)req.destroy()});req.on('end',()=>{res.end('ok');try{pending.resolve(JSON.parse(body))}catch{pending.resolve({error:'Invalid result'})}})
+ }else{res.setHeader('content-type','text/html');res.end(page)}
+});
+async function launch(phase,expected){
+ let finish,timer;
+ const outcome=new Promise(resolve=>{finish=resolve});pending={phase,resolve:finish};
+ const child=spawn(process.env.JARVIS_CHROME||'google-chrome',['--headless','--no-sandbox','--disable-gpu','--disable-background-networking','--no-first-run','--disable-sync','--user-data-dir='+profile,'http://127.0.0.1:'+server.address().port+'/?phase='+phase],{stdio:'ignore'});
+ const exited=new Promise(resolve=>{child.once('exit',resolve);child.once('error',error=>{finish({error:String(error)});resolve(null)})});
+ child.once('exit',code=>finish({error:'Browser exited '+code}));
+ try{
+  const result=await Promise.race([outcome,new Promise(resolve=>{timer=setTimeout(()=>resolve({error:'Browser timeout'}),30000)})]);
+  assert.equal(result.error,undefined,result.error);assert.equal(result.n,expected);
+ }finally{
+  clearTimeout(timer);
+  if(child.exitCode===null&&child.signalCode===null)child.kill('SIGTERM');
+  let exitTimer;try{await Promise.race([exited,new Promise((_,reject)=>{exitTimer=setTimeout(()=>reject(Error('Browser did not exit')),10000)})])}finally{clearTimeout(exitTimer)}
+ }
+}
+try{
+ await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
+ await launch('write',2);await launch('recover',5);
+ console.log('Checkpoint process-restart acceptance: 7/7 passed');
+}finally{server.close();await rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200})}

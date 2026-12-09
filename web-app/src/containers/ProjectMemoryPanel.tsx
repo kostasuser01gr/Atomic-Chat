@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import KnowledgeRetrievalPanel from '@/containers/KnowledgeRetrievalPanel'
+import ProjectCheckpointPanel from '@/containers/ProjectCheckpointPanel'
 import { getServiceHub } from '@/hooks/useServiceHub'
 import { KINDS, RELATIONS, compileContext, readProjectMemory, writeProjectMemory, type MemoryAction, type MemoryKind, type MemoryRelation, type MemorySnapshot } from '@/lib/jarvis/project-memory.mjs'
 
@@ -105,6 +106,7 @@ export default function ProjectMemoryPanel({ projectId }: { projectId: string })
     {busy && <p role="status" className="text-sm">Working…</p>}
     {snapshot?.deleted && <p role="status">Project memory has been deleted.</p>}
     {snapshot && !snapshot.deleted && <>
+      <ProjectCheckpointPanel key={snapshot.revision} checkpoint={snapshot.checkpoint} busy={busy} onChange={action=>void mutate(action)} />
       <p className="text-xs text-muted-foreground">Revision {snapshot.revision} · {snapshot.notes.length}/100 notes · {snapshot.links.length}/200 links</p>
       <form className="space-y-2" onSubmit={event => {
         event.preventDefault()

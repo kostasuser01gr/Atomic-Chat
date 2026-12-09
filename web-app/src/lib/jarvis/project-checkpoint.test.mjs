@@ -1,0 +1,21 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {empty,change,checkSnapshot,tombstone,compileContext} from './project-memory.mjs';
+const input={"goal":"Release candidate","completed":"Unit tests","blockers":"","next":"Run integration","repository":"example/demo","commit":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","evidence":"CI run 42","status":"active"};
+const save=(state,checkpoint=input,expected=state.revision,now=100)=>change(state,expected,{type:'save-checkpoint',checkpoint},now,'unused');
+test('checkpoint state, provenance and lifecycle',()=>{
+ const old=empty('p');const saved=save(old);
+ assert.equal(old.checkpoint,undefined);assert.equal(saved.revision,1);assert.equal(saved.checkpoint.source,'manual');assert.equal(saved.checkpoint.commit,input.commit);
+ assert.equal(save(saved,input,1,50).checkpoint.updatedAt,100);
+ assert.throws(()=>save(saved,input,0),/changed/);
+ for(const invalid of [{next:''},{status:'blocked'},{status:'complete'},{status:'complete',next:'',evidence:''},{commit:'abc'},{commit:''},{goal:'x'.repeat(301)}])assert.throws(()=>save(saved,{...input,...invalid}));
+ assert.equal(save(saved,{...input,status:'complete',next:''}).checkpoint.status,'complete');
+ assert.throws(()=>checkSnapshot({...saved,checkpoint:{...saved.checkpoint,source:'verified'}},'p'));
+ assert.throws(()=>checkSnapshot(saved,'q'));
+ const withNote=change(saved,1,{type:'add',kind:'fact',title:'Fixture',body:'Synthetic'},101,'n');
+ assert.equal(withNote.checkpoint.goal,input.goal);
+ assert.equal(JSON.parse(compileContext(withNote,['n']).text).checkpoint,undefined);
+ const cleared=change(withNote,2,{type:'clear-checkpoint'},102,'unused');
+ assert.equal(cleared.checkpoint,undefined);assert.equal(cleared.notes.length,1);
+ const deleted=tombstone(withNote);assert.equal(deleted.checkpoint,undefined);assert.throws(()=>save(deleted));
+});

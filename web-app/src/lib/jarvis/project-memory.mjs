@@ -6,13 +6,38 @@ function clean(value,max,label){if(typeof value!=="string"||!value.trim()||value
 
 function empty(projectId){return {projectId:scope(projectId),revision:0,deleted:false,notes:[],links:[]}}
 
+function normalizeCheckpoint(value){
+  if(!value||typeof value!=="object"||Array.isArray(value))throw Error("Invalid checkpoint");
+  const required=(key,max)=>{const v=value[key];if(typeof v!=="string"||!v.trim()||v.length>max)throw Error("Invalid "+key);return v.trim()};
+  const optional=(key,max)=>{const v=value[key];if(typeof v!=="string"||v.length>max)throw Error("Invalid "+key);return v.trim()};
+  const goal=required("goal",300),completed=optional("completed",1200),blockers=optional("blockers",600),next=optional("next",600),repository=optional("repository",200),commit=optional("commit",64),evidence=optional("evidence",400);
+  if(!["active","blocked","complete"].includes(value.status))throw Error("Invalid checkpoint status");
+  if(value.status!=="complete"&&!next)throw Error("Next action is required");
+  if(value.status==="blocked"&&!blockers)throw Error("Blocker is required");
+  if(value.status==="complete"&&(!completed||!evidence||blockers||next))throw Error("Completion requires evidence reference, completed work and no remaining actions");
+  if(Boolean(repository)!==Boolean(commit)||repository&&!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repository)||commit&&!/^[0-9a-f]{40}$/i.test(commit))throw Error("Use repository owner/name and full 40-character commit SHA together");
+  return {goal,completed,blockers,next,repository,commit:commit.toLowerCase(),evidence,status:value.status};
+}
+
+function checkpointRecord(value,now,previous){
+  if(!Number.isFinite(now))throw Error("Invalid timestamp");
+  return {...normalizeCheckpoint(value),source:"manual",updatedAt:Math.max(now,previous?.updatedAt??0)};
+}
+
+function validateCheckpoint(value){
+  const normalized=normalizeCheckpoint(value);
+  if(value.source!=="manual"||!Number.isFinite(value.updatedAt)||Object.keys(normalized).some(key=>value[key]!==normalized[key]))throw Error("Invalid stored checkpoint");
+  return value;
+}
+
 function checkSnapshot(state,projectId){
   if(!state||state.projectId!==projectId||!Number.isSafeInteger(state.revision)||state.revision<0||typeof state.deleted!=="boolean"||!Array.isArray(state.notes)||!Array.isArray(state.links)||state.notes.length>MAX_NOTES||state.links.length>MAX_LINKS)throw Error("Invalid stored memory");
   const ids=new Set();
   for(const n of state.notes){if(!n||typeof n.id!=="string"||!n.id||n.id.length>200||ids.has(n.id)||!KINDS.includes(n.kind)||typeof n.title!=="string"||!n.title.trim()||n.title.length>120||typeof n.body!=="string"||!n.body.trim()||n.body.length>1200||!Number.isFinite(n.createdAt)||!Number.isFinite(n.updatedAt)||n.updatedAt<n.createdAt||n.source!=="manual")throw Error("Invalid stored note");ids.add(n.id)}
   const keys=new Set();
   for(const l of state.links){if(!l||!ids.has(l.from)||!ids.has(l.to)||l.from===l.to||!RELATIONS.includes(l.relation))throw Error("Invalid stored link");const k=JSON.stringify([l.from,l.relation,l.to]);if(keys.has(k))throw Error("Duplicate stored link");keys.add(k)}
-  if(state.deleted&&(state.notes.length||state.links.length))throw Error("Invalid deleted memory");
+  if(state.checkpoint!==undefined)validateCheckpoint(state.checkpoint);
+  if(state.deleted&&(state.notes.length||state.links.length||state.checkpoint!==undefined))throw Error("Invalid deleted memory");
   return state
 }
 
@@ -21,6 +46,11 @@ function change(state,expected,action,now,newId){
   if(state.deleted)throw Error("Project memory was deleted");
   if(state.revision!==expected)throw Error("Memory changed in another window. Reload and retry.");
   if(!action||!Number.isFinite(now)||!Number.isSafeInteger(state.revision+1))throw Error("Invalid change");
+  if(action.type==="save-checkpoint")return checkSnapshot({...state,revision:state.revision+1,checkpoint:checkpointRecord(action.checkpoint,now,state.checkpoint)},state.projectId);
+  if(action.type==="clear-checkpoint"){
+    if(!state.checkpoint)throw Error("No checkpoint to clear");
+    const next={...state,revision:state.revision+1};delete next.checkpoint;return checkSnapshot(next,state.projectId);
+  }
   let notes=state.notes.slice(),links=state.links.slice();
   const index=notes.findIndex(n=>n.id===action.id);
   if(action.type==="add"||action.type==="edit"){
