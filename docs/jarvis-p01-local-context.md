@@ -1,0 +1,9 @@
+# P01 — Provider-bound project context
+
+Parent: 22a7932f59477db987f6de38f9c69dbaef69f460. Scope: ordinary project memory, explicit one-shot local text inference, no package or deployment.
+
+New desktop command accepts only an allowed local llama.cpp provider, exact model ID, declared known byte size, question and compiled selected-note JSON. It resolves the named active core session, verifies exact provider/model, PID, native execution, loopback port and nonempty session key, checks the single GGUF file's actual size and rejects projector/shard layouts. It never loads a model, follows redirects, configures tools, uses a proxy, or retries. Request limit 384 output tokens, 90 seconds total timeout, 64 KiB response, one in-flight request across native command calls. The request returns only validated plain text and finish reason. Session equality rechecked after completion. No credentials in UI inputs, logs, or returned answer.
+
+Frontend checks ordinary-project policy and memory revision before and after the request, selected provider/model identity, known file bytes and existing RAM/CPU admission. No composer, deferred queue, provider switching, or saved output. This is not a native authorization boundary for other IPC callers; the current frontend policy check and TOCTOU race remain. Resource admission is not a system-wide scheduler. The route is intentionally limited to single-file text-only llama.cpp GGUF models; MLX, unknown-size, multi-file and multimodal weights are not silently admitted. Normal existing chat is unchanged.
+
+Tests: Node target admission, macOS ARM64 native Rust tests using synthetic loopback HTTP fixture (no model or external endpoint), existing browser and frontend regression checks and locked frontend build. Native test harness uses inert resources only for compile/test; no production artifact generated. Real inference on a physical Mac and target WebView remain separate gates.

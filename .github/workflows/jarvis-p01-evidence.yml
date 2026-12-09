@@ -6,6 +6,9 @@ on:
       - 'web-app/src/lib/jarvis/**'
       - 'web-app/src/containers/ProjectEvidencePanel.tsx'
       - 'web-app/src/containers/ProjectMemoryPanel.tsx'
+      - 'web-app/src/containers/LocalContextPanel.tsx'
+      - 'src-tauri/src/core/sessions/**'
+      - 'src-tauri/src/lib.rs'
       - 'web-app/src/containers/ProjectCheckpointPanel.tsx'
       - 'web-app/src/containers/RepositoryEvidencePanel.tsx'
       - 'scripts/jarvis-export-repository-evidence.mjs'
@@ -79,3 +82,31 @@ jobs:
           cmp web-app/dist/seed-catalog.json.gz "$RUNNER_TEMP/catalog/seed-catalog.json.gz"
           cmp web-app/dist/seed-catalog.idx.json.gz "$RUNNER_TEMP/catalog/seed-catalog.idx.json.gz"
           git diff --exit-code -- yarn.lock src-tauri/plugins/yarn.lock extensions/yarn.lock
+
+  native-context:
+    if: github.repository == 'kostasuser01gr/Atomic-Chat' && github.event.repository.private == false
+    runs-on: macos-26
+    timeout-minutes: 40
+    env:
+      CARGO_PROFILE_DEV_DEBUG: line-tables-only
+      CARGO_PROFILE_TEST_DEBUG: line-tables-only
+      CARGO_INCREMENTAL: '0'
+      SENTRY_DSN_DESKTOP: ''
+      SENTRY_ENVIRONMENT: development
+      TAURI_CONFIG: '{"bundle":{"icon":["icons/icon.png"]}}'
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - name: Compile and execute isolated native context tests
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = arm64
+          rustup toolchain install 1.99.0 --profile minimal
+          make stub-resources
+          mkdir -p web-app/dist
+          printf '<!doctype html>\n' > web-app/dist/index.html
+          rustup run 1.99.0 cargo test --locked --manifest-path src-tauri/Cargo.toml --lib --features test-tauri -- core::sessions::jarvis::tests:: --test-threads=1 | tee "$RUNNER_TEMP/jarvis-context-tests.log"
+          grep -F 'test result: ok. 3 passed; 0 failed;' "$RUNNER_TEMP/jarvis-context-tests.log"
+          git diff --exit-code -- src-tauri/Cargo.lock yarn.lock

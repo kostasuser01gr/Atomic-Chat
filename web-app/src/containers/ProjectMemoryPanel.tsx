@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import KnowledgeRetrievalPanel from '@/containers/KnowledgeRetrievalPanel'
+import LocalContextPanel from '@/containers/LocalContextPanel'
 import ProjectCheckpointPanel from '@/containers/ProjectCheckpointPanel'
 import RepositoryEvidencePanel from '@/containers/RepositoryEvidencePanel'
 import { getServiceHub } from '@/hooks/useServiceHub'
@@ -167,6 +168,7 @@ export default function ProjectMemoryPanel({ projectId }: { projectId: string })
         <Button size="sm" variant="outline" disabled={busy} onClick={()=>void copyPreview()}>Copy selected context</Button>
         <p className="text-xs text-muted-foreground">Clipboard is shared with the operating system. Pasting and sending this data to a model is a separate user action.</p>
         {copyStatus && <p role="status" className="text-xs">{copyStatus}</p>}
+        <LocalContextPanel key={JSON.stringify([snapshot.revision,selected])} snapshot={snapshot} selected={selected} disabled={busy} />
       </div>}
     </>}
   </section>
