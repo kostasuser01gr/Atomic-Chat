@@ -50,4 +50,33 @@ mod tests {
         let result=analyze_source("broken.ts","function broken( {").unwrap().unwrap();
         assert!(result.facts.syntax_errors);
     }
+
+    #[test]
+    fn imports_are_ast_declarations_not_prose_or_inferred_calls() {
+        let ts="import { run } from './run.ts';\nexport { run } from './run';\n// import bad from './fake';\nconst prose = \"import bad from './fake'\";\nexport const local = 1;";
+        let parsed=analyze_source("src/main.ts",ts).unwrap().unwrap();
+        assert_eq!(parsed.facts.imports.len(),2);
+        assert_eq!(parsed.facts.imports[0].specifier.as_deref(),Some("./run.ts"));
+        assert_eq!(parsed.facts.imports[1].kind,"js-reexport");
+        assert_eq!(parsed.facts.imports[1].line,2);
+        let py=analyze_source("main.py","from .pkg import run\nimport os\n# import fake").unwrap().unwrap();
+        assert_eq!(py.facts.imports.len(),2);
+        assert!(py.facts.imports.iter().all(|fact|fact.kind=="python-import"));
+        let rs=analyze_source("main.rs","mod helper;\nuse crate::helper::run;\nmod inline { fn f() {} }").unwrap().unwrap();
+        assert_eq!(rs.facts.imports.len(),2);
+        assert_eq!(rs.facts.imports[0].kind,"rust-module");
+    }
+
+    #[test]
+    fn source_facts_cross_real_tauri_ipc_serialization() {
+        use crate::test_support::IpcTestHarness;
+        use serde_json::{json,Value};
+        let harness=IpcTestHarness::new(|builder| builder.invoke_handler(tauri::generate_handler![jarvis_source_facts]));
+        let result:Value=harness.invoke("jarvis_source_facts",json!({"path":"src/main.ts","text":"import { run } from './run.ts';\nrun();"})).unwrap();
+        assert_eq!(result["language"],"typescript");
+        assert_eq!(result["imports"][0]["specifier"],"./run.ts");
+        assert!(result["occurrences"].as_array().unwrap().iter().any(|row|row["name"]=="run"&&row["line"]==2));
+        let unsupported:Value=harness.invoke("jarvis_source_facts",json!({"path":"README.md","text":"fixture"})).unwrap();
+        assert!(unsupported.is_null());
+    }
 }

@@ -96,7 +96,17 @@ function validateRepositoryGraph(manifest,input){
         return definitions?{name:row.name,line:row.line,kind:row.kind}:{name:row.name,line:row.line};
       });
     };
-    return {path:file.path,oid:file.oid,facts:{language:facts.language,syntax_errors:facts.syntax_errors,definitions:normalize(facts.definitions,true),occurrences:normalize(facts.occurrences,false)}};
+    const normalized={language:facts.language,syntax_errors:facts.syntax_errors,definitions:normalize(facts.definitions,true),occurrences:normalize(facts.occurrences,false)};
+    if(facts.imports!==undefined){
+      if(!Array.isArray(facts.imports))throw Error("Invalid import facts");
+      const seenImports=new Set();
+      normalized.imports=facts.imports.map(row=>{
+        if(!row||!["js-import","js-reexport","python-import","rust-use","rust-module"].includes(row.kind)||typeof row.text!=="string"||!row.text.trim()||!Number.isSafeInteger(row.line)||!Number.isSafeInteger(row.end_line)||row.line<1||row.end_line<row.line||row.end_line>lines.length||!lines.slice(row.line-1,row.end_line).join("\n").includes(row.text)||!(row.specifier===null||typeof row.specifier==="string"&&row.specifier.length>0&&row.text.includes(row.specifier)))throw Error("Invalid import fact location");
+        const key=JSON.stringify([row.kind,row.text,row.line,row.end_line]);if(seenImports.has(key))throw Error("Duplicate import fact");seenImports.add(key);
+        return {kind:row.kind,text:row.text,specifier:row.specifier,line:row.line,end_line:row.end_line};
+      });
+    }
+    return {path:file.path,oid:file.oid,facts:normalized};
   });
   return {schema:input.schema,repository:input.repository,commit:input.commit,tree:input.tree,files};
 }

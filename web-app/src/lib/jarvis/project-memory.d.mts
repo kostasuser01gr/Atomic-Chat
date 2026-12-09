@@ -12,7 +12,8 @@ export function verifySourceBlobs(manifest:unknown,subtle?:SubtleCrypto):Promise
 export function compileRepositoryContext(state:MemorySnapshot,paths:string[],budget?:number):{text:string;includedEntries:number;omittedEntries:number};
 export type SourceDefinition={name:string;line:number;kind:'class'|'struct'|'enum'|'trait'|'interface'|'method'|'function'|'macro'|'type'|'module'|'constant'};
 export type SourceOccurrence={name:string;line:number};
-export type SourceFacts={language:'rust'|'typescript'|'tsx'|'javascript'|'python';syntax_errors:boolean;definitions:SourceDefinition[];occurrences:SourceOccurrence[]};
+export type ImportFact={kind:'js-import'|'js-reexport'|'python-import'|'rust-use'|'rust-module';text:string;specifier:string|null;line:number;end_line:number};
+export type SourceFacts={language:'rust'|'typescript'|'tsx'|'javascript'|'python';syntax_errors:boolean;definitions:SourceDefinition[];occurrences:SourceOccurrence[];imports?:ImportFact[]};
 export type RepositoryGraph={schema:'jarvis.repository-graph.v1';repository:string;commit:string;tree:string;files:{path:string;oid:string;facts:SourceFacts|null}[]};
 export type StoredRepositoryGraph=RepositoryGraph & {source:'local-derived';builtAt:number};
 export function validateRepositoryGraph(manifest:RepositoryManifest,input:unknown):RepositoryGraph;

@@ -222,13 +222,54 @@ pub struct IdentifierOccurrence {
 }
 
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct ImportFact {
+    pub kind: String,
+    pub text: String,
+    pub specifier: Option<String>,
+    pub line: u32,
+    pub end_line: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SourceFacts {
     pub syntax_errors: bool,
     pub definitions: Vec<Symbol>,
     pub occurrences: Vec<IdentifierOccurrence>,
+    pub imports: Vec<ImportFact>,
 }
 
-/// Extract definitions and named identifier leaves from one parse.
+fn static_import_fact(language: Language, node: tree_sitter::Node<'_>, source: &str) -> Option<ImportFact> {
+    let kind = node.kind();
+    let bytes = source.as_bytes();
+    let (label, specifier) = match language {
+        Language::TypeScript | Language::Tsx | Language::JavaScript
+            if matches!(kind, "import_statement" | "export_statement") => {
+            // Only literal static sources. Dynamic expressions and local exports
+            // are not asserted as dependency declarations by this extractor.
+            let literal = node.child_by_field_name("source")?;
+            if literal.kind() != "string" { return None; }
+            let raw = literal.utf8_text(bytes).ok()?;
+            let quote = raw.chars().next()?;
+            if !matches!(quote, '\'' | '"') || !raw.ends_with(quote) || raw.len() < 2 { return None; }
+            let inner = &raw[1..raw.len()-1];
+            let literal_path = (!inner.contains('\\') && !inner.is_empty()).then(||inner.to_owned());
+            (if kind=="import_statement" {"js-import"} else {"js-reexport"}, literal_path)
+        }
+        Language::Python if matches!(kind,"import_statement"|"import_from_statement"|"future_import_statement") => ("python-import",None),
+        Language::Rust if kind=="use_declaration" => ("rust-use",None),
+        Language::Rust if kind=="mod_item" && node.child_by_field_name("body").is_none() => ("rust-module",None),
+        _ => return None,
+    };
+    Some(ImportFact {
+        kind: label.to_owned(),
+        text: node.utf8_text(bytes).ok()?.to_owned(),
+        specifier,
+        line: node.start_position().row as u32 + 1,
+        end_line: node.end_position().row as u32 + 1,
+    })
+}
+
+/// Extract definitions, static import declarations and named identifier leaves from one parse.
 /// Occurrences include declarations and same-named identifiers; no name
 /// resolution or dependency claim is made. Syntax recovery is explicit.
 pub fn source_facts(language: Language, source: &str) -> Option<SourceFacts> {
@@ -239,11 +280,13 @@ pub fn source_facts(language: Language, source: &str) -> Option<SourceFacts> {
     let root = tree.root_node();
     let mut stack = vec![root];
     let mut occurrences = Vec::new();
+    let mut imports = Vec::new();
     while let Some(node) = stack.pop() {
         let kind = node.kind();
         if kind.contains("comment") {
             continue;
         }
+        if let Some(fact)=static_import_fact(language,node,source){imports.push(fact);}
         if node.child_count() > 0 {
             for index in 0..node.child_count() {
                 if let Some(child) = node.child(index) {
@@ -261,10 +304,13 @@ pub fn source_facts(language: Language, source: &str) -> Option<SourceFacts> {
     }
     occurrences.sort_by(|a,b| a.line.cmp(&b.line).then_with(|| a.name.cmp(&b.name)));
     occurrences.dedup();
+    imports.sort_by(|a,b| a.line.cmp(&b.line).then_with(|| a.text.cmp(&b.text)));
+    imports.dedup();
     Some(SourceFacts {
         syntax_errors: root.has_error(),
         definitions: symbols_from_tree(support, &tree, source),
         occurrences,
+        imports,
     })
 }
 

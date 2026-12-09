@@ -1,0 +1,7 @@
+# P01 — Static dependency evidence and Tauri IPC acceptance
+
+Parent b3acb55f349a958a77a5d0a30f90b72fd4ba75ea. Scope: continue the existing repository graph and integration acceptance; no new dependencies or external service.
+
+Tree-sitter now extracts actual static import/re-export declarations for JS/TS/TSX, Python import statements, and Rust use/external mod declarations. Source spans and optional literal specifiers are persisted with the existing graph and commit/blob identity. Older graphs without imports remain readable. The graph derives relative JS/TS literal-path matches and explicit candidate/ambiguity edges from the immutable tracked manifest, including common extension/index alternatives; it never chooses an ambiguous target or claims compiler name resolution. Python/Rust declarations, alias/package imports, dynamic and escaped specifiers are not resolved by this mechanism. Syntax-recovered facts remain labelled. UI exposes every declaration and its source lines via presentation pagination.
+
+Native tests exercise actual syntax extraction and the existing Tauri IPC harness (MockRuntime) for source facts and provider/session error paths. This verifies command argument/response serialization, not actual installed WKWebView or a real model. No user data, automatic code execution, package, deployment or new product capacity limit. Full compiler-level name resolution and cross-repository graph remain unverified. 

@@ -323,4 +323,18 @@ mod tests {
         let registration=CancelRegistration::register(Some(id));
         assert!(registration.token.is_cancelled());
     }
+
+    #[test]
+    fn project_completion_ipc_rejects_unknown_sessions_and_invalid_provider() {
+        use crate::test_support::IpcTestHarness;
+        use serde_json::Value;
+        let harness=IpcTestHarness::new(|builder|builder.manage(AppState::default())
+            .invoke_handler(tauri::generate_handler![jarvis_project_completion]));
+        let mut args=json!({"provider":"llamacpp-upstream","modelId":"fixture","sizeBytes":1024,"question":"Question","context":context(),"requestId":uuid::Uuid::new_v4().to_string()});
+        let err=harness.invoke::<Value>("jarvis_project_completion",args.clone()).unwrap_err();
+        assert_eq!(err,Value::String("Local model is not running".into()));
+        args["provider"]=json!("openai");
+        let err=harness.invoke::<Value>("jarvis_project_completion",args).unwrap_err();
+        assert!(err.to_string().contains("local GGUF model"));
+    }
 }

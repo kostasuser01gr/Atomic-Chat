@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {empty,change,tombstone,validateRepositoryGraph} from './project-memory.mjs';
-import {buildProjectGraph,searchGraphSymbols} from './repository-graph.mjs';
+import {buildProjectGraph,searchGraphSymbols,repositoryDependencies} from './repository-graph.mjs';
 const blob=text=>createHash('sha1').update('blob '+Buffer.byteLength(text)+'\0').update(text).digest('hex');
 const sources=[{path:'src/main.ts',text:'export function restore() {};\nrestore();\n'},{path:'README.md',text:'restore is documented'}].map(s=>({...s,oid:blob(s.text)}));
 const manifest={schema:'jarvis.git-tree.v1',repository:'example/demo',commit:'a'.repeat(40),tree:'b'.repeat(40),totalEntries:2,truncated:false,entries:sources.map(({path,oid})=>({path,oid,mode:'100644',type:'blob'})),sources};
@@ -30,4 +30,23 @@ test('commit-bound graph coverage, ambiguous occurrences and unified project edg
  assert.equal(change(state,3,{type:'import-repository',manifest},4,'unused').repositoryGraph,undefined);
  assert.equal(change(state,3,{type:'clear-repository'},4,'unused').repositoryGraph,undefined);
  assert.equal(tombstone(state).repositoryGraph,undefined);
+});
+
+test('static import evidence links exact paths without pretending compiler resolution',()=>{
+ const source={path:'src/main.ts',text:"import { run } from './run.ts';\nimport { other } from './other';\nimport pkg from 'package';\nimport nope from '../../outside';\n"};
+ source.oid=blob(source.text);
+ const entries=[{path:source.path,oid:source.oid,mode:'100644',type:'blob'},...['src/run.ts','src/other.ts','src/other/index.ts','src/other.js'].map(path=>({path,oid:blob(path),mode:'100644',type:'blob'}))];
+ const m={...manifest,totalEntries:entries.length,entries,sources:[source]};
+ const imports=source.text.trimEnd().split('\n').map((text,index)=>({kind:'js-import',text,specifier:text.match(/'([^']+)'/)[1],line:index+1,end_line:index+1}));
+ const g={...graph,files:[{path:source.path,oid:source.oid,facts:{language:'typescript',syntax_errors:false,definitions:[],occurrences:[],imports}}]};
+ let s=change(empty('p'),0,{type:'import-repository',manifest:m},1,'unused');
+ s=change(s,1,{type:'save-repository-graph',graph:g},2,'unused');
+ const deps=repositoryDependencies(s);
+ assert.deepEqual(deps.map(d=>d.status),['literal-path-match','ambiguous','external-or-alias','unresolved']);
+ assert.deepEqual(deps[0].targets.map(t=>t.path),['src/run.ts']);
+ assert.equal(deps[1].targets.length,3);
+ const unified=buildProjectGraph(s);
+ assert.equal(unified.edges.filter(e=>e.relation==='literal-path-match').length,1);
+ assert.equal(unified.edges.filter(e=>e.relation==='module-candidate').length,3);
+ assert.throws(()=>validateRepositoryGraph(m,{...g,files:[{...g.files[0],facts:{...g.files[0].facts,imports:[{...imports[0],text:'fake import'}]}}]}));
 });

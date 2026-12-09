@@ -1,6 +1,57 @@
 // Unified project graph from persisted evidence, with explicit ambiguity.
 import {validateRepositoryGraph} from './project-memory.mjs';
 const id=(...parts)=>JSON.stringify(parts);
+
+const JS_EXTENSIONS=['.ts','.tsx','.js','.jsx','.mts','.cts','.mjs','.cjs','.json'];
+function relativeLiteralPath(from,specifier){
+  if(typeof specifier!=='string'||(!specifier.startsWith('./')&&!specifier.startsWith('../'))||/[\\?#\u0000-\u001f]/.test(specifier))return null;
+  const stack=from.split('/').slice(0,-1);
+  for(const part of specifier.split('/')){
+    if(!part||part==='.')continue;
+    if(part==='..'){if(!stack.length)return null;stack.pop()}else stack.push(part);
+  }
+  return stack.join('/');
+}
+function dependenciesFor(manifest,graph){
+  const files=new Map(manifest.entries.filter(entry=>['100644','100755'].includes(entry.mode)).map(entry=>[entry.path,entry]));
+  const rows=[];
+  for(const file of graph.files){
+    for(const fact of file.facts?.imports??[]){
+      let status='unresolved-language',targets=[];
+      if(fact.kind==='js-import'||fact.kind==='js-reexport'){
+        const spec=fact.specifier;
+        if(!spec)status='nonliteral';
+        else if(!spec.startsWith('./')&&!spec.startsWith('../'))status='external-or-alias';
+        else {
+          const path=relativeLiteralPath(file.path,spec);
+          if(path===null)status='unresolved';
+          else {
+            // Exact tracked paths are evidence, not compiler resolution. Collect
+            // extension/index and TS substitution alternatives without picking
+            // a winner based on unimported tsconfig or package metadata.
+            const candidates=new Set([path]);
+            if(!/\.[^/]+$/.test(path)){
+              for(const ext of JS_EXTENSIONS){candidates.add(path+ext);candidates.add(path+'/index'+ext)}
+            }else{
+              const alternatives=path.endsWith('.js')?['.ts','.tsx']:path.endsWith('.mjs')?['.mts']:path.endsWith('.cjs')?['.cts']:[];
+              for(const ext of alternatives)candidates.add(path.slice(0,path.lastIndexOf('.'))+ext);
+            }
+            targets=[...candidates].filter(p=>files.has(p)).map(p=>({path:p,oid:files.get(p).oid}));
+            status=targets.length>1?'ambiguous':targets.length===1?targets[0].path===path?'literal-path-match':'candidate':'unresolved';
+          }
+        }
+      }
+      rows.push({path:file.path,oid:file.oid,...fact,status,targets,syntaxErrors:file.facts.syntax_errors});
+    }
+  }
+  return rows;
+}
+export function repositoryDependencies(state){
+  if(!state.repositoryGraph||!state.repositoryEvidence)return [];
+  const graph=validateRepositoryGraph(state.repositoryEvidence,state.repositoryGraph);
+  return dependenciesFor(state.repositoryEvidence,graph);
+}
+
 export function buildProjectGraph(state){
   if(state.deleted)throw Error('Project memory was deleted');
   const nodes=new Map(),edges=new Map();
@@ -18,6 +69,12 @@ export function buildProjectGraph(state){
     }
     if(state.repositoryGraph){
       const graph=validateRepositoryGraph(manifest,state.repositoryGraph);
+      for(const dependency of dependenciesFor(manifest,graph)){
+        const parent=id('file',dependency.path,dependency.oid);
+        const node=add({id:id('import',dependency.path,dependency.oid,dependency.kind,dependency.line,dependency.text),type:'import',label:dependency.specifier??dependency.text,path:dependency.path,oid:dependency.oid,line:dependency.line,kind:dependency.kind,trust:dependency.status});
+        link(parent,node,'declares-import');
+        for(const target of dependency.targets)link(node,id('file',target.path,target.oid),dependency.status==='literal-path-match'?'literal-path-match':'module-candidate');
+      }
       for(const file of graph.files){
         if(!file.facts)continue;
         const parent=id('file',file.path,file.oid);
