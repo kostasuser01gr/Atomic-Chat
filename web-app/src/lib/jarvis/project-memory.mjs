@@ -1,0 +1,110 @@
+// Local, explicitly curated project memory. No network or model calls.
+const KINDS=["fact","decision","procedure","failure","goal"], RELATIONS=["supports","depends_on","supersedes","contradicts"], MAX_NOTES=100, MAX_LINKS=200;
+function scope(value){if(typeof value!=="string"||!value.trim()||value.length>200)throw Error("Invalid project ID");return value}
+
+function clean(value,max,label){if(typeof value!=="string"||!value.trim()||value.length>max)throw Error("Invalid "+label);return value.trim()}
+
+function empty(projectId){return {projectId:scope(projectId),revision:0,deleted:false,notes:[],links:[]}}
+
+function checkSnapshot(state,projectId){
+  if(!state||state.projectId!==projectId||!Number.isSafeInteger(state.revision)||state.revision<0||typeof state.deleted!=="boolean"||!Array.isArray(state.notes)||!Array.isArray(state.links)||state.notes.length>MAX_NOTES||state.links.length>MAX_LINKS)throw Error("Invalid stored memory");
+  const ids=new Set();
+  for(const n of state.notes){if(!n||typeof n.id!=="string"||!n.id||n.id.length>200||ids.has(n.id)||!KINDS.includes(n.kind)||typeof n.title!=="string"||!n.title.trim()||n.title.length>120||typeof n.body!=="string"||!n.body.trim()||n.body.length>1200||!Number.isFinite(n.createdAt)||!Number.isFinite(n.updatedAt)||n.updatedAt<n.createdAt||n.source!=="manual")throw Error("Invalid stored note");ids.add(n.id)}
+  const keys=new Set();
+  for(const l of state.links){if(!l||!ids.has(l.from)||!ids.has(l.to)||l.from===l.to||!RELATIONS.includes(l.relation))throw Error("Invalid stored link");const k=JSON.stringify([l.from,l.relation,l.to]);if(keys.has(k))throw Error("Duplicate stored link");keys.add(k)}
+  if(state.deleted&&(state.notes.length||state.links.length))throw Error("Invalid deleted memory");
+  return state
+}
+
+function change(state,expected,action,now,newId){
+  checkSnapshot(state,state.projectId);
+  if(state.deleted)throw Error("Project memory was deleted");
+  if(state.revision!==expected)throw Error("Memory changed in another window. Reload and retry.");
+  if(!action||!Number.isFinite(now)||!Number.isSafeInteger(state.revision+1))throw Error("Invalid change");
+  let notes=state.notes.slice(),links=state.links.slice();
+  const index=notes.findIndex(n=>n.id===action.id);
+  if(action.type==="add"||action.type==="edit"){
+    if(!KINDS.includes(action.kind))throw Error("Invalid memory category");
+    const title=clean(action.title,120,"title"),body=clean(action.body,1200,"note");
+    if(action.type==="add"){
+      if(notes.length>=MAX_NOTES)throw Error("Project memory is full");
+      const id=clean(newId,200,"note ID");if(notes.some(n=>n.id===id))throw Error("Duplicate note ID");
+      notes.push({id,kind:action.kind,title,body,source:"manual",createdAt:now,updatedAt:now});
+    }else{
+      if(index<0)throw Error("Note not found");
+      notes[index]={...notes[index],kind:action.kind,title,body,updatedAt:Math.max(now,notes[index].updatedAt)};
+    }
+  }else if(action.type==="remove"){
+    if(index<0)throw Error("Note not found");
+    notes.splice(index,1);links=links.filter(l=>l.from!==action.id&&l.to!==action.id);
+  }else if(action.type==="link"||action.type==="unlink"){
+    const {from,to,relation}=action;
+    if(from===to||!notes.some(n=>n.id===from)||!notes.some(n=>n.id===to)||!RELATIONS.includes(relation))throw Error("Invalid memory relationship");
+    const i=links.findIndex(l=>l.from===from&&l.to===to&&l.relation===relation);
+    if(action.type==="link"){if(i>=0)throw Error("Relationship already exists");if(links.length>=MAX_LINKS)throw Error("Relationship limit reached");links.push({from,to,relation})}
+    else{if(i<0)throw Error("Relationship not found");links.splice(i,1)}
+  }else throw Error("Unknown memory change");
+  return checkSnapshot({...state,revision:state.revision+1,notes,links},state.projectId)
+}
+
+function tombstone(state){
+  checkSnapshot(state,state.projectId);if(state.deleted)return state;
+  if(!Number.isSafeInteger(state.revision+1))throw Error("Memory revision limit reached");
+  return {...empty(state.projectId),revision:state.revision+1,deleted:true}
+}
+
+function compileContext(state,selectedIds,budget=6000){
+  checkSnapshot(state,state.projectId);
+  if(state.deleted||!Array.isArray(selectedIds)||selectedIds.length>MAX_NOTES||!Number.isSafeInteger(budget)||budget<256||budget>12000)throw Error("Invalid preview request");
+  const requested=new Set(selectedIds);if([...requested].some(id=>!state.notes.some(n=>n.id===id)))throw Error("Unknown selected note");
+  const notes=[],links=[];
+  const encode=()=>JSON.stringify({type:"project-memory-data",projectId:state.projectId,revision:state.revision,notes,links},null,2);
+  if(encode().length>budget)throw Error("Preview budget too small");
+  for(const note of state.notes.filter(n=>requested.has(n.id))){
+    notes.push(note);if(encode().length>budget)notes.pop();
+  }
+  const included=new Set(notes.map(n=>n.id));
+  const eligible=state.links.filter(l=>included.has(l.from)&&included.has(l.to));
+  for(const link of eligible){links.push(link);if(encode().length>budget)links.pop()}
+  return {text:encode(),includedNotes:notes.length,omittedNotes:requested.size-notes.length,omittedLinks:eligible.length-links.length}
+}
+
+function openMemoryDb(factory=globalThis.indexedDB){
+  return new Promise((resolve,reject)=>{
+    if(!factory){reject(Error("Local memory storage unavailable"));return}
+    const request=factory.open("jarvis-project-memory-v1",1);let abandoned=false;
+    request.onupgradeneeded=()=>{request.result.createObjectStore("projects",{keyPath:"projectId"})};
+    request.onblocked=()=>{abandoned=true;reject(Error("Memory storage is blocked by another window"))};
+    request.onerror=()=>reject(request.error??Error("Memory storage unavailable"));
+    request.onsuccess=()=>{const db=request.result;if(abandoned){db.close();return}db.onversionchange=()=>db.close();resolve(db)};
+  })
+}
+
+async function transact(projectId,mode,operation,factory){
+  scope(projectId);
+  const db=await openMemoryDb(factory);
+  try{return await new Promise((resolve,reject)=>{
+    const tx=db.transaction("projects",mode);const store=tx.objectStore("projects");let result,failure;
+    tx.oncomplete=()=>resolve(result);
+    tx.onabort=()=>reject(failure??tx.error??Error("Memory transaction aborted"));
+    tx.onerror=()=>{failure??=tx.error};
+    const request=store.get(projectId);
+    request.onsuccess=()=>{
+      try{
+        const previous=request.result===undefined?empty(projectId):checkSnapshot(request.result,projectId);
+        result=operation(previous);
+        if(mode==="readwrite")store.put(result);
+      }catch(error){failure=error;tx.abort()}
+    };
+  })}finally{db.close()}
+}
+
+function readProjectMemory(projectId,factory){return transact(projectId,"readonly",state=>state,factory)}
+
+function writeProjectMemory(projectId,expected,action,factory){return transact(projectId,"readwrite",state=>change(state,expected,action,Date.now(),globalThis.crypto.randomUUID()),factory)}
+
+function purgeProjectMemory(projectId,factory=globalThis.indexedDB){
+  if(!factory)return Promise.resolve();
+  return transact(projectId,"readwrite",tombstone,factory).then(()=>undefined)
+}
+export {KINDS,RELATIONS,empty,checkSnapshot,change,tombstone,compileContext,readProjectMemory,writeProjectMemory,purgeProjectMemory};

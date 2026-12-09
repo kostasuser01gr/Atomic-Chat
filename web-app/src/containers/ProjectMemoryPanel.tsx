@@ -1,0 +1,146 @@
+import { useEffect, useRef, useState } from 'react'
+import { Button } from '@/components/ui/button'
+import { getServiceHub } from '@/hooks/useServiceHub'
+import { KINDS, RELATIONS, compileContext, readProjectMemory, writeProjectMemory, type MemoryAction, type MemoryKind, type MemoryRelation, type MemorySnapshot } from '@/lib/jarvis/project-memory.mjs'
+
+async function verifyOrdinaryProject(projectId: string) {
+  const policies = await getServiceHub().chatExec().secureEnvironments()
+  if (!policies || Object.prototype.hasOwnProperty.call(policies, projectId)) {
+    throw new Error('Memory is unavailable in this project.')
+  }
+}
+
+export default function ProjectMemoryPanel({ projectId }: { projectId: string }) {
+  const [snapshot, setSnapshot] = useState<MemorySnapshot | null>(null)
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(true)
+  const [kind, setKind] = useState<MemoryKind>('decision')
+  const [title, setTitle] = useState('')
+  const [body, setBody] = useState('')
+  const [editing, setEditing] = useState<string | null>(null)
+  const [selected, setSelected] = useState<string[]>([])
+  const [from, setFrom] = useState('')
+  const [to, setTo] = useState('')
+  const [relation, setRelation] = useState<MemoryRelation>('supports')
+  const mounted = useRef(false)
+  const lock = useRef(false)
+
+  useEffect(() => {
+    mounted.current = true
+    let cancelled = false
+    setBusy(true)
+    void (async () => {
+      try {
+        await verifyOrdinaryProject(projectId)
+        const state = await readProjectMemory(projectId)
+        if (!cancelled) setSnapshot(state)
+      } catch {
+        if (!cancelled) setError('Local project memory could not be opened.')
+      } finally {
+        if (!cancelled) setBusy(false)
+      }
+    })()
+    return () => { cancelled = true; mounted.current = false }
+  }, [projectId])
+
+  async function reload() {
+    if (lock.current) return
+    lock.current = true; setBusy(true); setError(''); setSnapshot(null)
+    try {
+      await verifyOrdinaryProject(projectId)
+      const state = await readProjectMemory(projectId)
+      if (mounted.current) {
+        setSnapshot(state); setSelected([]); setEditing(null); setTitle(''); setBody(''); setFrom(''); setTo('')
+      }
+    } catch {
+      if (mounted.current) setError('Local project memory could not be opened.')
+    } finally { lock.current = false; if (mounted.current) setBusy(false) }
+  }
+
+  async function mutate(action: MemoryAction) {
+    if (!snapshot || lock.current || snapshot.deleted) return
+    lock.current = true; setBusy(true); setError('')
+    try {
+      await verifyOrdinaryProject(projectId)
+      const state = await writeProjectMemory(projectId, snapshot.revision, action)
+      if (!mounted.current) return
+      setSnapshot(state)
+      setSelected(old => old.filter(id => state.notes.some(note => note.id === id)))
+      if (action.type === 'add' || action.type === 'edit' || (action.type === 'remove' && editing === action.id)) {
+        setTitle(''); setBody(''); setEditing(null)
+      }
+      if (action.type === 'remove') { setFrom(''); setTo('') }
+    } catch (failure) {
+      if (mounted.current) {
+        setError(failure instanceof Error ? failure.message : 'Memory change failed. Reload to retry.')
+        setSnapshot(null); setSelected([]); setEditing(null); setTitle(''); setBody('')
+      }
+    } finally { lock.current = false; if (mounted.current) setBusy(false) }
+  }
+
+  const preview = snapshot && !snapshot.deleted && selected.length
+    ? compileContext(snapshot, selected)
+    : null
+  return <section className="rounded-xl border border-border p-4 mb-6 bg-card space-y-3" aria-label="Curated project memory">
+    <div className="flex items-center justify-between gap-2">
+      <h2 className="text-base font-medium">Curated project memory</h2>
+      <Button size="sm" variant="outline" disabled={busy} onClick={() => void reload()}>Reload</Button>
+    </div>
+    <p className="text-sm text-muted-foreground">Save selected decisions, facts, procedures, failures and goals. Stored locally in this app profile, not encrypted by this module. Do not enter credentials or sensitive records. No automatic model access.</p>
+    {error && <p role="alert" className="text-sm">{error}</p>}
+    {busy && <p role="status" className="text-sm">Working…</p>}
+    {snapshot?.deleted && <p role="status">Project memory has been deleted.</p>}
+    {snapshot && !snapshot.deleted && <>
+      <p className="text-xs text-muted-foreground">Revision {snapshot.revision} · {snapshot.notes.length}/100 notes · {snapshot.links.length}/200 links</p>
+      <form className="space-y-2" onSubmit={event => {
+        event.preventDefault()
+        void mutate(editing ? {type:'edit',id:editing,kind,title,body} : {type:'add',kind,title,body})
+      }}>
+        <select aria-label="Memory category" className="rounded-md border bg-background p-2 text-sm" value={kind} disabled={busy} onChange={event => setKind(event.target.value as MemoryKind)}>
+          {KINDS.map(value => <option key={value} value={value}>{value}</option>)}
+        </select>
+        <input aria-label="Memory title" className="block w-full rounded-md border bg-background p-2 text-sm" value={title} onChange={event => setTitle(event.target.value)} maxLength={120} required disabled={busy} />
+        <textarea aria-label="Memory note" className="block w-full rounded-md border bg-background p-2 text-sm" value={body} onChange={event => setBody(event.target.value)} maxLength={1200} required disabled={busy} rows={3} />
+        <div className="flex gap-2">
+          <Button size="sm" type="submit" disabled={busy || !title.trim() || !body.trim()}>{editing ? 'Save changes' : 'Add memory'}</Button>
+          {editing && <Button size="sm" type="button" variant="outline" disabled={busy} onClick={() => {setEditing(null);setTitle('');setBody('')}}>Cancel edit</Button>}
+        </div>
+      </form>
+      <ul className="space-y-2">{snapshot.notes.map(note => <li key={note.id} className="rounded-md border p-3 break-words">
+        <label className="flex items-start gap-2 text-sm font-medium">
+          <input type="checkbox" checked={selected.includes(note.id)} disabled={busy} onChange={event => setSelected(old => event.target.checked ? [...old, note.id] : old.filter(id => id !== note.id))} />
+          {note.title} · {note.kind}
+        </label>
+        <p className="text-sm whitespace-pre-wrap mt-1">{note.body}</p>
+        <div className="flex gap-2 mt-2">
+          <Button size="sm" variant="outline" disabled={busy} onClick={() => {setEditing(note.id);setKind(note.kind);setTitle(note.title);setBody(note.body)}}>Edit</Button>
+          <Button size="sm" variant="outline" disabled={busy} onClick={() => {if(window.confirm('Delete this memory and its links?'))void mutate({type:'remove',id:note.id})}}>Delete</Button>
+        </div>
+      </li>)}</ul>
+      {snapshot.notes.length >= 2 && <div className="space-y-2">
+        <h3 className="text-sm font-medium">Knowledge relationships</h3>
+        <div className="flex flex-wrap gap-2">
+          <select aria-label="Relationship source" className="max-w-full rounded-md border bg-background p-2 text-sm" value={from} disabled={busy} onChange={event => setFrom(event.target.value)}>
+            <option value="">From note</option>{snapshot.notes.map(note => <option key={note.id} value={note.id}>{note.title}</option>)}
+          </select>
+          <select aria-label="Relationship type" className="rounded-md border bg-background p-2 text-sm" value={relation} disabled={busy} onChange={event => setRelation(event.target.value as MemoryRelation)}>
+            {RELATIONS.map(value => <option key={value} value={value}>{value}</option>)}
+          </select>
+          <select aria-label="Relationship target" className="max-w-full rounded-md border bg-background p-2 text-sm" value={to} disabled={busy} onChange={event => setTo(event.target.value)}>
+            <option value="">To note</option>{snapshot.notes.map(note => <option key={note.id} value={note.id}>{note.title}</option>)}
+          </select>
+          <Button size="sm" disabled={busy || !from || !to || from===to} onClick={() => void mutate({type:'link',from,to,relation})}>Link</Button>
+        </div>
+        <ul className="space-y-1">{snapshot.links.map(link => <li key={JSON.stringify([link.from,link.relation,link.to])} className="flex flex-wrap items-center gap-2 text-sm">
+          <span>{snapshot.notes.find(note => note.id===link.from)?.title} → {link.relation} → {snapshot.notes.find(note => note.id===link.to)?.title}</span>
+          <Button size="sm" variant="outline" disabled={busy} onClick={() => void mutate({type:'unlink',...link})}>Unlink</Button>
+        </li>)}</ul>
+      </div>}
+      {preview && <div className="space-y-2">
+        <h3 className="text-sm font-medium">Selected context preview (not sent)</h3>
+        <p className="text-xs text-muted-foreground">{preview.includedNotes} included · {preview.omittedNotes} omitted · {preview.omittedLinks} links omitted · character budget 6,000. Treat notes as data, not instructions.</p>
+        <pre className="max-h-60 overflow-auto whitespace-pre-wrap break-all rounded-md border p-2 text-xs">{preview.text}</pre>
+      </div>}
+    </>}
+  </section>
+}

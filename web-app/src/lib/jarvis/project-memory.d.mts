@@ -1,0 +1,13 @@
+export type MemoryKind='fact'|'decision'|'procedure'|'failure'|'goal';
+export type MemoryRelation='supports'|'depends_on'|'supersedes'|'contradicts';
+export type MemoryNote={id:string;kind:MemoryKind;title:string;body:string;source:'manual';createdAt:number;updatedAt:number};
+export type MemoryLink={from:string;to:string;relation:MemoryRelation};
+export type MemorySnapshot={projectId:string;revision:number;deleted:boolean;notes:MemoryNote[];links:MemoryLink[]};
+export type MemoryAction={type:'add';kind:MemoryKind;title:string;body:string}|{type:'edit';id:string;kind:MemoryKind;title:string;body:string}|{type:'remove';id:string}|({type:'link'|'unlink'} & MemoryLink);
+export type ContextPreview={text:string;includedNotes:number;omittedNotes:number;omittedLinks:number};
+export const KINDS:readonly MemoryKind[];
+export const RELATIONS:readonly MemoryRelation[];
+export function readProjectMemory(projectId:string,factory?:IDBFactory):Promise<MemorySnapshot>;
+export function writeProjectMemory(projectId:string,expected:number,action:MemoryAction,factory?:IDBFactory):Promise<MemorySnapshot>;
+export function purgeProjectMemory(projectId:string,factory?:IDBFactory):Promise<void>;
+export function compileContext(state:MemorySnapshot,selectedIds:string[],budget?:number):ContextPreview;

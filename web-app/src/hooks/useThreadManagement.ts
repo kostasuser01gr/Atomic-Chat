@@ -6,6 +6,7 @@ import { useThreads } from '@/hooks/useThreads'
 import type { ThreadFolder } from '@/services/projects/types'
 import { useEffect } from 'react'
 import { saveSecureEnvironment } from '@/hooks/useSecureEnvironments'
+import { purgeProjectMemory } from '@/lib/jarvis/project-memory.mjs'
 
 type ThreadManagementState = {
   folders: ThreadFolder[]
@@ -68,6 +69,7 @@ export const useThreadManagementStore = create<ThreadManagementState>()((set, ge
   },
 
   deleteFolder: async (id) => {
+    await purgeProjectMemory(id)
     // Remove project metadata from all threads that belong to this project
     const threadsState = useThreads.getState()
     const threadsToUpdate = Object.values(threadsState.threads).filter(
@@ -92,6 +94,7 @@ export const useThreadManagementStore = create<ThreadManagementState>()((set, ge
   },
 
   deleteFolderWithThreads: async (id) => {
+    await purgeProjectMemory(id)
     // Get all threads that belong to this project
     const threadsState = useThreads.getState()
     const projectThreads = Object.values(threadsState.threads).filter(

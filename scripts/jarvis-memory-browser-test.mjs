@@ -1,0 +1,43 @@
+import {createServer} from 'node:http';
+import {readFile} from 'node:fs/promises';
+import {spawn} from 'node:child_process';
+import {mkdtemp,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+import assert from 'node:assert/strict';
+const profile=await mkdtemp(join(tmpdir(),'jarvis-memory-test-'));
+const module=await readFile(new URL('../web-app/src/lib/jarvis/project-memory.mjs',import.meta.url));
+const page=`<!doctype html><meta charset="utf-8"><script type="module">
+import {readProjectMemory,writeProjectMemory,purgeProjectMemory,compileContext} from '/memory.mjs';
+let n=0;const check=(condition,label)=>{if(!condition)throw Error(label);n++};
+try{
+ const a=await readProjectMemory('synthetic-a');check(a.revision===0&&a.notes.length===0,'empty');
+ const first=await writeProjectMemory('synthetic-a',0,{type:'add',kind:'decision',title:'Fixture',body:'Synthetic only'});
+ const again=await readProjectMemory('synthetic-a');check(again.notes[0].id===first.notes[0].id&&again.revision===1,'reopen persistence');
+ const other=await readProjectMemory('synthetic-b');check(other.notes.length===0,'isolation');
+ const contenders=await Promise.allSettled(['One','Two'].map(title=>writeProjectMemory('synthetic-a',1,{type:'add',kind:'fact',title,body:'Fixture'})));
+ check(contenders.filter(x=>x.status==='fulfilled').length===1&&contenders.filter(x=>x.status==='rejected').length===1,'transaction conflict');
+ const current=await readProjectMemory('synthetic-a');check(current.notes.length===2&&current.revision===2,'no lost update');
+ const linked=await writeProjectMemory('synthetic-a',2,{type:'link',from:current.notes[0].id,to:current.notes[1].id,relation:'supports'});
+ check(JSON.parse(compileContext(linked,current.notes.map(x=>x.id)).text).links.length===1,'persisted graph');
+ await purgeProjectMemory('synthetic-a');const deleted=await readProjectMemory('synthetic-a');check(deleted.deleted&&deleted.notes.length===0&&deleted.links.length===0,'purge');
+ let rejected=false;try{await writeProjectMemory('synthetic-a',deleted.revision,{type:'add',kind:'fact',title:'Stale',body:'Fixture'})}catch{rejected=true}
+ check(rejected,'no stale resurrection');
+ check((await readProjectMemory('synthetic-b')).deleted===false,'purge isolation');
+ await fetch('/result',{method:'POST',body:JSON.stringify({n})});
+}catch(error){await fetch('/result',{method:'POST',body:JSON.stringify({error:String(error),n})})}
+</script>`;
+let done;const outcome=new Promise(resolve=>{done=resolve});
+const server=createServer((req,res)=>{
+ if(req.url==='/memory.mjs'){res.setHeader('content-type','text/javascript');res.end(module)}
+ else if(req.url==='/result'&&req.method==='POST'){let body='';req.on('data',chunk=>{body+=chunk;if(body.length>4096)req.destroy()});req.on('end',()=>{res.end('ok');try{done(JSON.parse(body))}catch{done({error:'Invalid result'})}})}
+ else{res.setHeader('content-type','text/html');res.end(page)}
+});
+let chrome,timer;
+try{
+ await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
+ chrome=spawn(process.env.JARVIS_CHROME||'google-chrome',['--headless','--no-sandbox','--disable-gpu','--disable-background-networking','--no-first-run','--disable-sync','--user-data-dir='+profile,'http://127.0.0.1:'+server.address().port],{stdio:'ignore'});
+ chrome.once('error',error=>done({error:String(error)}));chrome.once('exit',code=>done({error:'Chrome exited '+code}));
+ const result=await Promise.race([outcome,new Promise(resolve=>{timer=setTimeout(()=>resolve({error:'Browser test timed out'}),30000)})]);
+ assert.equal(result.error,undefined,result.error);assert.equal(result.n,9);console.log('IndexedDB browser acceptance: '+result.n+'/9 passed');
+}finally{clearTimeout(timer);if(chrome&&chrome.exitCode===null){chrome.kill();await Promise.race([new Promise(resolve=>chrome.once('exit',resolve)),new Promise(resolve=>setTimeout(resolve,2000))])}server.close();await rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200})}

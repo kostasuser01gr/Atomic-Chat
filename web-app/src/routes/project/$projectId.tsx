@@ -27,6 +27,7 @@ import {
 import { ProjectWorkingDirectory } from '@/containers/TaskWorkspacePicker'
 import ProjectFiles from '@/containers/ProjectFiles'
 import ProjectEvidencePanel from '@/containers/ProjectEvidencePanel'
+import ProjectMemoryPanel from '@/containers/ProjectMemoryPanel'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -193,6 +194,7 @@ function ProjectPageContent() {
             )}
           </div>
 
+          {!secure && <ProjectMemoryPanel key={projectId} projectId={projectId} />}
           {!secure && <ProjectEvidencePanel key={projectId} projectId={projectId} threads={projectThreads} />}
 
           {/* Conversation Section */}
