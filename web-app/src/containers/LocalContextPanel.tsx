@@ -38,8 +38,8 @@ export default function LocalContextPanel({snapshot,selected,disabled}:{snapshot
     try{
       const current=await fresh(snapshot)
       const compiled=compileContext(current,selected)
-      if(!compiled.includedNotes)throw Error('No selected notes fit the context budget')
-      if(new TextEncoder().encode(compiled.text).length>12000)throw Error('Selected context exceeds 12,000 bytes')
+      if(!compiled.includedNotes)throw Error('Select project notes first')
+      if(new TextEncoder().encode(compiled.text).length>12000)throw Error('The current native inference route accepts up to 12,000 context bytes. Select fewer notes; no data was sent.')
       const admission=admitEmbeddingUsage(await getServiceHub().hardware().getSystemUsage())
       if(!admission.allowed)throw Error('Resource admission: '+admission.reason)
       await fresh(snapshot)

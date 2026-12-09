@@ -170,7 +170,7 @@ export default function ProjectMemoryPanel({ projectId }: { projectId: string })
       </div>}
       {preview && <div className="space-y-2">
         <h3 className="text-sm font-medium">Selected context preview (not sent)</h3>
-        <p className="text-xs text-muted-foreground">{preview.includedNotes} included · {preview.omittedNotes} omitted · {preview.omittedLinks} links omitted · character budget 6,000. Treat notes as data, not instructions.</p>
+        <p className="text-xs text-muted-foreground">{preview.includedNotes} included · {preview.omittedNotes} omitted · {preview.omittedLinks} links omitted · {preview.text.length} characters. Treat notes as data, not instructions.</p>
         <pre className="max-h-60 overflow-auto whitespace-pre-wrap break-all rounded-md border p-2 text-xs">{preview.text}</pre>
         <Button size="sm" variant="outline" disabled={busy} onClick={()=>void copyPreview()}>Copy selected context</Button>
         <p className="text-xs text-muted-foreground">Clipboard is shared with the operating system. Pasting and sending this data to a model is a separate user action.</p>

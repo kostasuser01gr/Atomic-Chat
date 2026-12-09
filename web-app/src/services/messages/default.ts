@@ -12,18 +12,20 @@ import { TEMPORARY_CHAT_ID } from '@/constants/chat'
 import type { MessagesService } from './types'
 
 export class DefaultMessagesService implements MessagesService {
-  async fetchMessages(threadId: string): Promise<ThreadMessage[]> {
+  async fetchMessages(threadId: string, options?: { strict?: boolean }): Promise<ThreadMessage[]> {
     // Don't fetch messages from server for temporary chat - it's local only
     if (threadId === TEMPORARY_CHAT_ID) {
       return []
     }
 
-    return (
-      ExtensionManager.getInstance()
-        .get<ConversationalExtension>(ExtensionTypeEnum.Conversational)
-        ?.listMessages(threadId)
-        ?.catch(() => []) ?? []
-    )
+    const extension = ExtensionManager.getInstance().get<ConversationalExtension>(ExtensionTypeEnum.Conversational)
+    if (options?.strict) {
+      if (!extension) throw new Error('Conversation storage unavailable')
+      const messages = await extension.listMessages(threadId)
+      if (!Array.isArray(messages)) throw new Error('Invalid conversation storage response')
+      return messages
+    }
+    return extension?.listMessages(threadId)?.catch(() => []) ?? []
   }
 
   async createMessage(message: ThreadMessage): Promise<ThreadMessage> {

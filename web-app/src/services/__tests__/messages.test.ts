@@ -70,6 +70,15 @@ describe('DefaultMessagesService', () => {
       expect(result).toEqual([])
     })
 
+    it('strict evidence reads expose storage failures rather than empty results', async () => {
+      mockExtension.listMessages.mockRejectedValueOnce(new Error('read failed'))
+      await expect(messagesService.fetchMessages('thread-123', { strict: true })).rejects.toThrow('read failed')
+      mockExtension.listMessages.mockResolvedValueOnce(undefined)
+      await expect(messagesService.fetchMessages('thread-123', { strict: true })).rejects.toThrow('Invalid conversation storage response')
+      mockExtensionManager.get.mockReturnValueOnce(null)
+      await expect(messagesService.fetchMessages('thread-123', { strict: true })).rejects.toThrow('Conversation storage unavailable')
+    })
+
     it('should handle undefined listMessages response', async () => {
       const threadId = 'thread-123'
       mockExtension.listMessages.mockReturnValue(undefined)

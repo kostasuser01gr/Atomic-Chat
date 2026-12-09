@@ -1,0 +1,6 @@
+# P01 — Complete project history and context review
+
+Parent c312fc1c00145bc58163a08316531378dd09618d; CI 48260838669 passed including native AST tests (5/5).
+History search now covers all eligible project threads, returned messages and text parts, with all matches accessible via pages. It reports examined messages, failed/empty reads and progress. Existing ordinary chat fetch semantics are unchanged; strict evidence reads distinguish extension errors from empty arrays. The native underlying storage may itself omit corrupt rows; no exhaustive storage guarantee is claimed. Unicode-normalized matching maps the excerpt back to original source. No automatic transfer to a model.
+
+Default memory and repository context preview/copy now includes all explicitly selected entries; explicit caller-supplied finite budgets remain available and disclose omissions. The existing native inference contract still has a 12,000-byte context ceiling and rejects oversize selections instead of silently sending a subset. Its model-specific input/output admission and cancellation remain separate open work. No new dependency, provider, data migration, paid service or release. Pagination is display-only, not a result cap. Large history/selected context can consume real device resources; target-device calibration remains pending.

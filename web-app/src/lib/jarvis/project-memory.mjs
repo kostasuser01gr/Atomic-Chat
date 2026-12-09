@@ -64,14 +64,14 @@ async function verifySourceBlobs(manifest, subtle=globalThis.crypto?.subtle){
   return valid;
 }
 
-function compileRepositoryContext(state,paths,budget=6000){
-  if(state.deleted||!state.repositoryEvidence||!Array.isArray(paths)||!Number.isSafeInteger(budget)||budget<512||budget>12000)throw Error("Invalid repository context request");
-  const manifest=validateRepoEvidence(state.repositoryEvidence),selected=[...new Set(paths)];
-  if(selected.some(path=>!manifest.entries.some(entry=>entry.path===path)))throw Error("Unknown repository path");
+function compileRepositoryContext(state,paths,budget=Infinity){
+  if(state.deleted||!state.repositoryEvidence||!Array.isArray(paths)||(budget!==Infinity&&(!Number.isSafeInteger(budget)||budget<1)))throw Error("Invalid repository context request");
+  const manifest=validateRepoEvidence(state.repositoryEvidence),selected=[...new Set(paths)],byPath=new Map(manifest.entries.map(entry=>[entry.path,entry]));
+  if(selected.some(path=>!byPath.has(path)))throw Error("Unknown repository path");
   const entries=[];
   const encode=()=>JSON.stringify({type:"project-repository-evidence",trust:"imported-unverified",projectId:state.projectId,revision:state.revision,repository:manifest.repository,commit:manifest.commit,tree:manifest.tree,sourceTruncated:manifest.truncated,entries},null,2);
   if(encode().length>budget)throw Error("Repository context budget too small");
-  for(const path of selected){entries.push(manifest.entries.find(entry=>entry.path===path));if(encode().length>budget)entries.pop()}
+  for(const path of selected){entries.push(byPath.get(path));if(budget!==Infinity&&encode().length>budget)entries.pop()}
   return {text:encode(),includedEntries:entries.length,omittedEntries:selected.length-entries.length};
 }
 
@@ -167,21 +167,20 @@ function tombstone(state){
   return {...empty(state.projectId),revision:state.revision+1,deleted:true}
 }
 
-function compileContext(state,selectedIds,budget=6000){
+function compileContext(state,selectedIds,budget=Infinity){
   checkSnapshot(state,state.projectId);
-  if(state.deleted||!Array.isArray(selectedIds)||!Number.isSafeInteger(budget)||budget<256||budget>12000)throw Error("Invalid preview request");
-  const requested=new Set(selectedIds);if([...requested].some(id=>!state.notes.some(n=>n.id===id)))throw Error("Unknown selected note");
+  if(state.deleted||!Array.isArray(selectedIds)||(budget!==Infinity&&(!Number.isSafeInteger(budget)||budget<1)))throw Error("Invalid preview request");
+  const requested=new Set(selectedIds),byId=new Map(state.notes.map(note=>[note.id,note]));if([...requested].some(id=>!byId.has(id)))throw Error("Unknown selected note");
   const notes=[],links=[];
   const encode=()=>JSON.stringify({type:"project-memory-data",projectId:state.projectId,revision:state.revision,notes,links},null,2);
   if(encode().length>budget)throw Error("Preview budget too small");
-  const byId=new Map(state.notes.map(note=>[note.id,note]));
   for(const id of requested){
     const note=byId.get(id);
-    notes.push(note);if(encode().length>budget)notes.pop();
+    notes.push(note);if(budget!==Infinity&&encode().length>budget)notes.pop();
   }
   const included=new Set(notes.map(n=>n.id));
   const eligible=state.links.filter(l=>included.has(l.from)&&included.has(l.to));
-  for(const link of eligible){links.push(link);if(encode().length>budget)links.pop()}
+  for(const link of eligible){links.push(link);if(budget!==Infinity&&encode().length>budget)links.pop()}
   return {text:encode(),includedNotes:notes.length,omittedNotes:requested.size-notes.length,omittedLinks:eligible.length-links.length}
 }
 

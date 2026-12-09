@@ -17,3 +17,5 @@ test('repository manifest scope, provenance, context and deletion',()=>{
  assert.equal(tombstone(state).repositoryEvidence,undefined);
  assert.equal(change(state,1,{type:'clear-repository'},101,'unused').repositoryEvidence,undefined);
 });
+
+test('complete selected repository context has no fixed preview cap',()=>{const entries=Array.from({length:120},(_,i)=>({...manifest.entries[0],path:'src/'+i+'.ts'}));const s=change(empty('p'),0,{type:'import-repository',manifest:{...manifest,entries,totalEntries:entries.length}},1,'unused');const context=compileRepositoryContext(s,entries.map(e=>e.path));assert.equal(context.includedEntries,120);assert.equal(context.omittedEntries,0);assert.ok(context.text.length>12000)});
