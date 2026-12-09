@@ -6,7 +6,6 @@ import { useThreads } from '@/hooks/useThreads'
 import type { ThreadFolder } from '@/services/projects/types'
 import { useEffect } from 'react'
 import { saveSecureEnvironment } from '@/hooks/useSecureEnvironments'
-import { purgeProjectMemory } from '@/lib/jarvis/project-memory.mjs'
 
 type ThreadManagementState = {
   folders: ThreadFolder[]
@@ -53,7 +52,9 @@ export const useThreadManagementStore = create<ThreadManagementState>()((set, ge
 
   reorderFolders: async (activeId, overId) => {
     if (activeId === overId) return
-    const { folders } = get()
+    // Reorder the persisted project list, not a possibly stale window snapshot.
+    const projectsService = getServiceHub().projects()
+    const folders = await projectsService.getProjects()
     const oldIndex = folders.findIndex((f) => f.id === activeId)
     const newIndex = folders.findIndex((f) => f.id === overId)
     if (oldIndex === -1 || newIndex === -1) return
@@ -62,14 +63,11 @@ export const useThreadManagementStore = create<ThreadManagementState>()((set, ge
     const [moved] = reordered.splice(oldIndex, 1)
     reordered.splice(newIndex, 0, moved)
 
-    // Optimistically update the UI, then persist the new order
-    set({ folders: reordered })
-    const projectsService = getServiceHub().projects()
     await projectsService.setProjects(reordered)
+    set({ folders: reordered })
   },
 
   deleteFolder: async (id) => {
-    await purgeProjectMemory(id)
     // Remove project metadata from all threads that belong to this project
     const threadsState = useThreads.getState()
     const threadsToUpdate = Object.values(threadsState.threads).filter(
@@ -94,7 +92,6 @@ export const useThreadManagementStore = create<ThreadManagementState>()((set, ge
   },
 
   deleteFolderWithThreads: async (id) => {
-    await purgeProjectMemory(id)
     // Get all threads that belong to this project
     const threadsState = useThreads.getState()
     const projectThreads = Object.values(threadsState.threads).filter(

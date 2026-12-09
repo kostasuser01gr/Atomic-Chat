@@ -18,6 +18,7 @@ on:
       - 'web-app/src/containers/KnowledgeRetrievalPanel.tsx'
       - 'web-app/src/containers/__tests__/KnowledgeRetrievalPanel.test.tsx'
       - 'web-app/src/hooks/useThreadManagement.ts'
+      - 'web-app/src/services/projects/**'
       - 'scripts/jarvis-memory-browser-test.mjs'
       - 'web-app/src/routes/project/**'
       - '.github/workflows/jarvis-p01-evidence.yml'
@@ -60,7 +61,7 @@ jobs:
           (cd core && corepack yarn build)
           git diff --exit-code -- yarn.lock src-tauri/plugins/yarn.lock extensions/yarn.lock
       - name: Verify React integration against mocked service boundaries
-        run: corepack yarn workspace @janhq/web-app exec vitest run src/containers/__tests__/KnowledgeRetrievalPanel.test.tsx src/containers/__tests__/ProjectCheckpointPanel.test.tsx
+        run: corepack yarn workspace @janhq/web-app exec vitest run src/containers/__tests__/KnowledgeRetrievalPanel.test.tsx src/containers/__tests__/ProjectCheckpointPanel.test.tsx src/services/projects/__tests__/deletion-recovery.test.ts src/hooks/__tests__/useThreadManagement.test.ts
       - name: Typecheck frontend
         run: corepack yarn workspace @janhq/web-app exec tsc -b
       - name: Build frontend with verified locked catalog (no package or deployment)

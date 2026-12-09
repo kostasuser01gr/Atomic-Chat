@@ -1,0 +1,32 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readProjectState,replaceProjectFolders,commitProjectDeletion,recoverProjectDeletion} from './project-storage.mjs';
+async function cases(check){
+  const key="fixture";
+  const initial={state:{folders:[{id:"a",name:"A",updated_at:1},{id:"b",name:"B",updated_at:2}],extra:"preserved"},version:0};
+  let value=JSON.stringify(initial),failWrite=false,purged=[];
+  const storage={getItem:()=>value,setItem:(_,raw)=>{if(failWrite)throw Error("quota");value=raw}};
+  const purge=async id=>{purged.push(id)};
+  const reject=async fn=>{try{await fn();return false}catch{return true}};
+  check("legacy storage remains readable",readProjectState(storage,key).state.pendingMemoryPurges.length===0);
+  failWrite=true;
+  check("failed project write does not create deletion journal",await reject(async()=>commitProjectDeletion(storage,key,"a"))&&readProjectState(storage,key).state.folders.length===2);
+  check("failed project write never purges memory",!await recoverProjectDeletion(storage,key,"a",purge)&&purged.length===0);
+  failWrite=false;
+  check("deletion and journal share one verified write",commitProjectDeletion(storage,key,"a")&&readProjectState(storage,key).state.folders.map(f=>f.id).join()==="b"&&readProjectState(storage,key).state.pendingMemoryPurges.join()==="a");
+  check("unrelated state preserved",readProjectState(storage,key).state.extra==="preserved");
+  check("purge failure retains recovery intent",await reject(()=>recoverProjectDeletion(storage,key,"a",async()=>{throw Error("idb unavailable")}))&&readProjectState(storage,key).state.pendingMemoryPurges.join()==="a");
+  check("other project updates retain journal",(()=>{replaceProjectFolders(storage,key,[{id:"b",name:"B2",updated_at:3}]);return readProjectState(storage,key).state.pendingMemoryPurges.join()==="a"})());
+  check("stale snapshot cannot reinsert pending project",await reject(async()=>replaceProjectFolders(storage,key,initial.state.folders)));
+  check("successful recovery purges only intended project",await recoverProjectDeletion(storage,key,"a",purge)&&purged.join()==="a");
+  check("successful cleanup clears journal",readProjectState(storage,key).state.pendingMemoryPurges.length===0);
+  check("recovery is idempotent",!await recoverProjectDeletion(storage,key,"a",purge)&&purged.length===1);
+  check("unknown missing project is not a deletion",!commitProjectDeletion(storage,key,"unknown")&&!await recoverProjectDeletion(storage,key,"unknown",purge));
+  value="{bad";check("corrupt read cannot trigger purge",await reject(()=>recoverProjectDeletion(storage,key,"b",purge))&&purged.length===1);
+  value=JSON.stringify({...initial,state:{...initial.state,pendingMemoryPurges:["a"]}});
+  check("active project plus deletion marker fails closed",await reject(()=>recoverProjectDeletion(storage,key,"a",purge))&&purged.length===1);
+  value=JSON.stringify(initial);commitProjectDeletion(storage,key,"a");
+  failWrite=true;check("cleanup commit failure retains retry journal",await reject(()=>recoverProjectDeletion(storage,key,"a",purge))&&readProjectState(storage,key).state.pendingMemoryPurges.join()==="a");
+  failWrite=false;check("cleanup can safely resume after acknowledgement failure",await recoverProjectDeletion(storage,key,"a",purge)&&readProjectState(storage,key).state.pendingMemoryPurges.length===0);
+}
+test('project storage deletion and recoverable memory cleanup',async()=>{let n=0;await cases((name,ok)=>{assert.ok(ok,name);n++});assert.equal(n,16)});

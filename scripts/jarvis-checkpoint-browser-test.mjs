@@ -6,8 +6,10 @@ import {join} from 'node:path';
 import assert from 'node:assert/strict';
 const profile=await mkdtemp(join(tmpdir(),'jarvis-recovery-'));
 const module=await readFile(new URL('../web-app/src/lib/jarvis/project-memory.mjs',import.meta.url));
+const storageModule=await readFile(new URL('../web-app/src/lib/jarvis/project-storage.mjs',import.meta.url));
 const page=`<!doctype html><meta charset="utf-8"><script type="module">
 import {readProjectMemory,writeProjectMemory,purgeProjectMemory} from '/memory.mjs';
+import {readProjectState,commitProjectDeletion,recoverProjectDeletion} from '/storage.mjs';
 const phase=new URL(location.href).searchParams.get('phase');
 let n=0;const check=(condition,label)=>{if(!condition)throw Error(label);n++};
 const manifest={"schema":"jarvis.git-tree.v1","repository":"example/demo","commit":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","tree":"bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","totalEntries":1,"truncated":false,"entries":[{"path":"src/main.ts","oid":"cccccccccccccccccccccccccccccccccccccccc","mode":"100644","type":"blob"}]};
@@ -19,6 +21,16 @@ try{
   const saved=await writeProjectMemory('recovery-a',1,{type:'save-checkpoint',checkpoint});
   check(saved.revision===2&&saved.notes[0].id===note.notes[0].id&&saved.checkpoint.source==='manual','atomic save');
   const imported=await writeProjectMemory('recovery-a',2,{type:'import-repository',manifest});check(imported.revision===3&&imported.repositoryEvidence.commit===manifest.commit,'atomic manifest import');
+  const stored={state:{folders:[{id:'deletion-a',name:'Synthetic',updated_at:1},{id:'deletion-b',name:'Unrelated',updated_at:1}]},version:0};
+  localStorage.setItem('deletion-fixture',JSON.stringify(stored));
+  await writeProjectMemory('deletion-a',0,{type:'add',kind:'fact',title:'Retain until committed',body:'Synthetic'});
+  await writeProjectMemory('deletion-b',0,{type:'add',kind:'fact',title:'Other project',body:'Synthetic'});
+  const failing={getItem:key=>localStorage.getItem(key),setItem:()=>{throw Error('Synthetic storage failure')}};
+  let rejected=false;try{commitProjectDeletion(failing,'deletion-fixture','deletion-a')}catch{rejected=true}
+  check(rejected&&(await readProjectMemory('deletion-a')).notes.length===1&&readProjectState(localStorage,'deletion-fixture').state.folders.length===2,'failed deletion preserves actual memory');
+  check(commitProjectDeletion(localStorage,'deletion-fixture','deletion-a')&&readProjectState(localStorage,'deletion-fixture').state.pendingMemoryPurges[0]==='deletion-a','durable removal journal');
+  // Simulate process exit after project storage commit, before IndexedDB purge.
+  check((await readProjectMemory('deletion-a')).notes.length===1,'memory preserved until recovery');
  }else if(phase==='recover'){
   const recovered=await readProjectMemory('recovery-a');
   check(recovered.revision===3&&recovered.checkpoint.goal===checkpoint.goal,'process restart recovery');
@@ -29,6 +41,10 @@ try{
   check(stale,'stale revision');
   await purgeProjectMemory('recovery-a');
   const deleted=await readProjectMemory('recovery-a');check(deleted.deleted&&deleted.checkpoint===undefined&&deleted.repositoryEvidence===undefined&&deleted.notes.length===0,'purge checkpoint');
+  check(readProjectState(localStorage,'deletion-fixture').state.pendingMemoryPurges.join()==='deletion-a','journal survives process restart');
+  check(await recoverProjectDeletion(localStorage,'deletion-fixture','deletion-a',purgeProjectMemory),'restart cleanup executed');
+  check((await readProjectMemory('deletion-a')).deleted&&readProjectState(localStorage,'deletion-fixture').state.pendingMemoryPurges.length===0,'purge and acknowledgement');
+  check((await readProjectMemory('deletion-b')).notes.length===1,'unrelated memory preserved');
  }else throw Error('Unknown phase');
  await fetch('/result?phase='+phase,{method:'POST',body:JSON.stringify({n})});
 }catch(error){await fetch('/result?phase='+phase,{method:'POST',body:JSON.stringify({error:String(error),n})})}
@@ -36,6 +52,7 @@ try{
 let pending;
 const server=createServer((req,res)=>{
  if(req.url==='/memory.mjs'){res.setHeader('content-type','text/javascript');res.end(module)}
+ else if(req.url==='/storage.mjs'){res.setHeader('content-type','text/javascript');res.end(storageModule)}
  else if(req.url==='/result?phase='+pending?.phase&&req.method==='POST'){
   let body='';req.on('data',chunk=>{body+=chunk;if(body.length>4096)req.destroy()});req.on('end',()=>{res.end('ok');try{pending.resolve(JSON.parse(body))}catch{pending.resolve({error:'Invalid result'})}})
  }else{res.setHeader('content-type','text/html');res.end(page)}
@@ -57,6 +74,6 @@ async function launch(phase,expected){
 }
 try{
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
- await launch('write',3);await launch('recover',6);
- console.log('Checkpoint and repository process-restart acceptance: 9/9 passed');
+ await launch('write',6);await launch('recover',10);
+ console.log('Checkpoint, repository and deletion process-restart acceptance: 16/16 passed');
 }finally{server.close();await rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200})}
