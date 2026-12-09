@@ -7,6 +7,7 @@ on:
       - 'web-app/src/containers/ProjectEvidencePanel.tsx'
       - 'web-app/src/containers/ProjectMemoryPanel.tsx'
       - 'web-app/src/containers/KnowledgeRetrievalPanel.tsx'
+      - 'web-app/src/containers/__tests__/KnowledgeRetrievalPanel.test.tsx'
       - 'web-app/src/hooks/useThreadManagement.ts'
       - 'scripts/jarvis-memory-browser-test.mjs'
       - 'web-app/src/routes/project/**'
@@ -24,3 +25,31 @@ jobs:
           persist-credentials: false
       - run: node --test web-app/src/lib/jarvis/*.test.mjs
       - run: node scripts/jarvis-memory-browser-test.mjs
+
+  frontend:
+    if: github.repository == 'kostasuser01gr/Atomic-Chat' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      YARN_ENABLE_SCRIPTS: 'false'
+      npm_config_ignore_scripts: 'true'
+      HUSKY: '0'
+      NODE_OPTIONS: '--max-old-space-size=4096'
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22.23.5'
+      - name: Install existing immutable workspaces
+        run: |
+          corepack enable
+          corepack yarn install --immutable --mode=skip-build
+          (cd src-tauri/plugins && corepack yarn install --immutable --mode=skip-build && corepack yarn workspaces foreach -Apt run build)
+          (cd core && corepack yarn build)
+          git diff --exit-code -- yarn.lock src-tauri/plugins/yarn.lock extensions/yarn.lock
+      - name: Verify React integration against mocked service boundaries
+        run: corepack yarn workspace @janhq/web-app exec vitest run src/containers/__tests__/KnowledgeRetrievalPanel.test.tsx
+      - name: Typecheck frontend
+        run: corepack yarn workspace @janhq/web-app exec tsc -b

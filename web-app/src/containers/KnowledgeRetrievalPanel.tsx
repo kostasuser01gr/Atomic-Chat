@@ -3,6 +3,7 @@ import { Button } from '@/components/ui/button'
 import { getServiceHub } from '@/hooks/useServiceHub'
 import { getBaselineEmbeddingCatalog } from '@/services/embedding-catalog-registry'
 import { readProjectMemory, type MemorySnapshot } from '@/lib/jarvis/project-memory.mjs'
+import { admitEmbeddingUsage } from '@/lib/jarvis/resource-admission.mjs'
 import { rankNotes, graphExpand, combineSemantic, readyEmbedding, sameEmbedding, buildEmbeddingInput, type RankedNote } from '@/lib/jarvis/knowledge-retrieval.mjs'
 
 // One embedding request per frontend runtime, including across project navigation.
@@ -46,7 +47,10 @@ export default function KnowledgeRetrievalPanel({ snapshot, disabled, onSelect }
             const catalog = getBaselineEmbeddingCatalog().models
             const ready = readyEmbedding(await service.getStatus(), catalog)
             if (!ready) throw Error('No eligible ready model')
+            const admission = admitEmbeddingUsage(await getServiceHub().hardware().getSystemUsage())
+            if (!admission.allowed) throw Error('Resource admission: ' + admission.reason)
             await freshOrdinary(snapshot)
+            if (!sameEmbedding(ready, readyEmbedding(await service.getStatus(), catalog))) throw Error('Embedding generation changed before execution')
             if (!mounted.current) return
             // Explicit user action only; no load(), config change, download or cloud endpoint.
             const reply = await service.embed(buildEmbeddingInput(current, query, ready))
@@ -55,8 +59,9 @@ export default function KnowledgeRetrievalPanel({ snapshot, disabled, onSelect }
             const hybrid = combineSemantic(current, query, reply, ready.dims)
             rows = hybrid.results
             message = 'Hybrid local search · ' + hybrid.embeddedNotes + '/' + hybrid.eligibleNotes + ' notes embedded · ' + ready.modelId
-          } catch {
-            message = 'Local embedding search did not complete. Showing lexical + graph results.'
+          } catch (error) {
+            const reason = error instanceof Error && error.message.startsWith('Resource admission: ') ? error.message : 'Local embedding search did not complete.'
+            message = reason + ' Showing lexical + graph results.'
           } finally { embeddingInFlight = false }
         }
       }
@@ -76,7 +81,7 @@ export default function KnowledgeRetrievalPanel({ snapshot, disabled, onSelect }
 
   return <section className="space-y-2 border rounded-md p-3" aria-label="Knowledge retrieval">
     <h3 className="text-sm font-medium">Knowledge retrieval</h3>
-    <p className="text-xs text-muted-foreground">Search your curated notes and their direct links. Optional local embeddings use a ready catalog model only (up to 12 candidate notes; declared model files up to 8 GB). No model is explicitly started by this feature.</p>
+    <p className="text-xs text-muted-foreground">Search your curated notes and their direct links. Optional local embeddings use a ready catalog model only (up to 12 candidate notes; declared model files up to 8 GB). A fresh host usage check requires at least 2 GiB or 20% memory headroom (whichever is larger), and CPU below 80%. No model is explicitly started by this feature.</p>
     <form className="flex flex-wrap gap-2" onSubmit={event => {event.preventDefault();void search(false)}}>
       <input className="min-w-0 flex-1 rounded-md border bg-background p-2 text-sm" aria-label="Search memory" value={query} maxLength={200} disabled={disabled || busy} onChange={event => {setQuery(event.target.value);setResults([]);setStatus('')}} />
       <Button size="sm" type="submit" disabled={disabled || busy || !query.trim()}>Search</Button>

@@ -80,6 +80,7 @@ export default function ProjectMemoryPanel({ projectId }: { projectId: string })
   }
 
   const [copyStatus, setCopyStatus] = useState('')
+  useEffect(() => { setCopyStatus('') }, [snapshot?.revision, selected])
   async function copyPreview() {
     if (!snapshot || busy || !selected.length) return
     try {

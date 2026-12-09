@@ -16,10 +16,17 @@ export default function ProjectEvidencePanel({projectId, threads}: {projectId:st
     active.current=controller
     setBusy(true);setError('');setReport(null)
     try {
-      const result=await searchProjectEvidence(projectId,threads,query,id=>getServiceHub().messages().fetchMessages(id),controller.signal)
+      const checkScope=async()=>{
+        const policies=await getServiceHub().chatExec().secureEnvironments()
+        if(!policies || Object.prototype.hasOwnProperty.call(policies,projectId))throw Error('Project evidence is unavailable')
+        if(controller.signal.aborted)throw Error('Search cancelled')
+      }
+      await checkScope()
+      const result=await searchProjectEvidence(projectId,threads,query,async id=>{await checkScope();return getServiceHub().messages().fetchMessages(id)},controller.signal)
+      await checkScope()
       if(active.current===controller && !controller.signal.aborted)setReport(result)
     } catch {
-      if(active.current===controller && !controller.signal.aborted)setError('Search could not complete. Try a shorter query.')
+      if(active.current===controller && !controller.signal.aborted)setError('Search could not complete. Check the project policy or query and retry.')
     } finally {
       if(active.current===controller){active.current=null;setBusy(false)}
     }
