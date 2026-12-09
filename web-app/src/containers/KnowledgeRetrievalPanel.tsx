@@ -4,11 +4,7 @@ import { getServiceHub } from '@/hooks/useServiceHub'
 import { getBaselineEmbeddingCatalog } from '@/services/embedding-catalog-registry'
 import { readProjectMemory, type MemorySnapshot } from '@/lib/jarvis/project-memory.mjs'
 import { admitEmbeddingUsage } from '@/lib/jarvis/resource-admission.mjs'
-import { rankNotes, graphExpand, combineSemantic, readyEmbedding, sameEmbedding, buildEmbeddingInput, type RankedNote } from '@/lib/jarvis/knowledge-retrieval.mjs'
-
-// One embedding request per frontend runtime, including across project navigation.
-// This is not a process-wide or OS-level resource lock.
-let embeddingInFlight = false
+import { rankNotes, graphExpand, combineSemantic, readyEmbedding, sameEmbedding, buildEmbeddingInput, acquireEmbeddingLease, type RankedNote } from '@/lib/jarvis/knowledge-retrieval.mjs'
 
 async function freshOrdinary(snapshot: MemorySnapshot) {
   const policies = await getServiceHub().chatExec().secureEnvironments()
@@ -39,10 +35,10 @@ export default function KnowledgeRetrievalPanel({ snapshot, disabled, onSelect }
       let message = 'Lexical + one-hop graph search · no model used.'
       if (semantic && current.notes.length) {
         const service = getServiceHub().embedding()
-        if (embeddingInFlight || !service.isSupported()) {
+        const release = service.isSupported() ? acquireEmbeddingLease() : null
+        if (!release) {
           message = 'Local embeddings unavailable or busy. Showing lexical + graph results.'
         } else {
-          embeddingInFlight = true
           try {
             const catalog = getBaselineEmbeddingCatalog().models
             const ready = readyEmbedding(await service.getStatus(), catalog)
@@ -62,7 +58,7 @@ export default function KnowledgeRetrievalPanel({ snapshot, disabled, onSelect }
           } catch (error) {
             const reason = error instanceof Error && error.message.startsWith('Resource admission: ') ? error.message : 'Local embedding search did not complete.'
             message = reason + ' Showing lexical + graph results.'
-          } finally { embeddingInFlight = false }
+          } finally { release() }
         }
       }
       await freshOrdinary(snapshot)

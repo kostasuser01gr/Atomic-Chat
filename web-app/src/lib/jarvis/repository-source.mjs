@@ -1,5 +1,6 @@
 // Immutable Git blob verification and source retrieval; no network, execution or new dependency.
 import {validateRepoEvidence} from './project-memory.mjs';
+import {vectorsFromReply} from './knowledge-retrieval.mjs';
 
 export async function verifySourceBlobs(manifest, subtle=globalThis.crypto?.subtle){
   const valid=validateRepoEvidence(manifest);
@@ -48,4 +49,59 @@ export function compileSourceContext(state,selections){
     entries.push({path:source.path,oid:source.oid,line:selection.line,text:lines[selection.line-1]});
   }
   return JSON.stringify({type:'project-source-evidence',trust:'imported-unverified-tree',projectId:state.projectId,revision:state.revision,repository:manifest.repository,commit:manifest.commit,tree:manifest.tree,sourceCoverage:{included:manifest.sources?.length??0,totalTracked:manifest.totalEntries},entries},null,2);
+}
+
+/** Each nonempty source line is scored; long lines are segmented, never truncated.
+ * Batch size matches the existing vector response contract; it is not a result cap. */
+function* sourceSegments(manifest){
+  for(const source of manifest.sources??[]){
+    const lines=source.text.split('\n');
+    for(let i=0;i<lines.length;i++){
+      const text=lines[i];if(!text.trim())continue;
+      let segment='';
+      for(const char of text){
+        if(segment.length+char.length>1000){
+          yield {path:source.path,oid:source.oid,line:i+1,text,segment};segment='';
+        }
+        segment+=char;
+      }
+      if(segment)yield {path:source.path,oid:source.oid,line:i+1,text,segment};
+    }
+  }
+}
+
+export async function semanticSourceSearch(manifest,query,ready,embed,{signal,onProgress}={}){
+  if(typeof query!=='string'||!query.trim())throw Error('Enter a semantic source query');
+  if(typeof embed!=='function'||!ready||!Number.isSafeInteger(ready.dims)||ready.dims<1)throw Error('Local embedding model unavailable');
+  const assertActive=()=>{if(signal?.aborted)throw Error('Source search cancelled')};
+  assertActive();
+  const valid=await verifySourceBlobs(manifest);
+  assertActive();
+  const ranked=new Map();
+  let batches=0,segments=0;
+  let pending=[];
+  async function flush(){
+    if(!pending.length)return;
+    assertActive();
+    const batch=pending;pending=[];
+    const input=[ready.queryPrefix+query,...batch.map(row=>ready.documentPrefix+row.segment)];
+    const reply=await embed({model:ready.modelId,input,encoding_format:'float'});
+    assertActive();
+    const vectors=vectorsFromReply(reply,input.length,ready.dims);
+    for(let i=0;i<batch.length;i++){
+      const {path,oid,line,text}=batch[i];
+      const score=Math.max(-1,Math.min(1,vectors[0].reduce((sum,x,j)=>sum+x*vectors[i+1][j],0)));
+      const key=JSON.stringify([path,line]),old=ranked.get(key);
+      if(!old||score>old.score)ranked.set(key,{path,oid,line,text,score});
+    }
+    batches++;segments+=batch.length;
+    onProgress?.({batches,segments,lines:ranked.size});
+  }
+  for(const segment of sourceSegments(valid)){
+    assertActive();pending.push(segment);
+    if(pending.length===12)await flush();
+  }
+  await flush();assertActive();
+  const results=[...ranked.values()].sort((a,b)=>b.score-a.score||(a.path<b.path?-1:a.path>b.path?1:0)||a.line-b.line);
+  return {results,batches,segments,lines:ranked.size};
 }

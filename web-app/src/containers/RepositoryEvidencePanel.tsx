@@ -1,7 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { verifySourceBlobs, searchRepositorySources, compileSourceContext, type SourceHit, type SourceSelection } from '@/lib/jarvis/repository-source.mjs'
-import { compileRepositoryContext, validateRepoEvidence, type MemoryAction, type MemorySnapshot } from '@/lib/jarvis/project-memory.mjs'
+import { getServiceHub } from '@/hooks/useServiceHub'
+import { getBaselineEmbeddingCatalog } from '@/services/embedding-catalog-registry'
+import { acquireEmbeddingLease, readyEmbedding, sameEmbedding } from '@/lib/jarvis/knowledge-retrieval.mjs'
+import { admitEmbeddingUsage } from '@/lib/jarvis/resource-admission.mjs'
+import { verifySourceBlobs, searchRepositorySources, semanticSourceSearch, compileSourceContext, type SourceHit, type SourceSelection } from '@/lib/jarvis/repository-source.mjs'
+import { compileRepositoryContext, validateRepoEvidence, readProjectMemory, type MemoryAction, type MemorySnapshot } from '@/lib/jarvis/project-memory.mjs'
 
 export default function RepositoryEvidencePanel({ snapshot, busy, onChange, onCopy, onCopySource }: {
   snapshot: MemorySnapshot; busy: boolean; onChange: (action: MemoryAction)=>void; onCopy: (paths:string[])=>Promise<void>; onCopySource:(selections:SourceSelection[])=>Promise<void>
@@ -17,7 +21,54 @@ export default function RepositoryEvidencePanel({ snapshot, busy, onChange, onCo
   const [sourceSelected,setSourceSelected]=useState<SourceSelection[]>([])
   const [sourcePage,setSourcePage]=useState(0)
   const [pathPage,setPathPage]=useState(0)
+  const [semanticBusy,setSemanticBusy]=useState(false)
+  const [sourceStatus,setSourceStatus]=useState('')
+  const [sourceMode,setSourceMode]=useState<'lexical'|'semantic'>('lexical')
+  const semanticAbort=useRef<AbortController|null>(null)
+  const mounted=useRef(false)
+  useEffect(()=>{mounted.current=true;return()=>{mounted.current=false;semanticAbort.current?.abort()}},[])
   const manifest=snapshot.repositoryEvidence
+  async function searchSemantic() {
+    if(!manifest||busy||semanticAbort.current||!sourceQuery.trim())return
+    const hub=getServiceHub(),service=hub.embedding()
+    const release=service.isSupported()?acquireEmbeddingLease():null
+    if(!release){setError('Local embedding service unavailable or busy.');return}
+    const controller=new AbortController();semanticAbort.current=controller
+    setSemanticBusy(true);setError('');setSourceStatus('');setSourceHits([]);setSourceSelected([]);setSourcePage(0);setSourceMode('semantic')
+    const fresh=async()=>{
+      if(controller.signal.aborted)throw Error('Source search cancelled')
+      const policies=await hub.chatExec().secureEnvironments()
+      if(!policies||Object.prototype.hasOwnProperty.call(policies,snapshot.projectId))throw Error('Project memory unavailable')
+      const current=await readProjectMemory(snapshot.projectId)
+      if(current.deleted||current.revision!==snapshot.revision)throw Error('Project memory changed. Reload before searching.')
+      if(controller.signal.aborted)throw Error('Source search cancelled')
+    }
+    try{
+      await fresh()
+      const catalog=getBaselineEmbeddingCatalog().models
+      const ready=readyEmbedding(await service.getStatus(),catalog)
+      if(!ready)throw Error('No eligible ready local embedding model')
+      const result=await semanticSourceSearch(manifest,sourceQuery,ready,async request=>{
+        await fresh()
+        const admission=admitEmbeddingUsage(await hub.hardware().getSystemUsage())
+        if(!admission.allowed)throw Error('Resource admission: '+admission.reason)
+        if(!sameEmbedding(ready,readyEmbedding(await service.getStatus(),catalog)))throw Error('Local embedding session changed')
+        if(controller.signal.aborted)throw Error('Source search cancelled')
+        const reply=await service.embed(request)
+        if(!sameEmbedding(ready,readyEmbedding(await service.getStatus(),catalog)))throw Error('Local embedding session changed')
+        return reply
+      },{signal:controller.signal,onProgress:progress=>{
+        if(mounted.current)setSourceStatus(progress.lines+' lines ranked · '+progress.segments+' segments processed')
+      }})
+      await fresh()
+      if(mounted.current){setSourceHits(result.results);setSourceStatus('Complete local semantic search · '+result.lines+' lines · '+result.segments+' segments · '+ready.modelId)}
+    }catch(error){
+      if(mounted.current){setSourceHits([]);setSourceStatus('');setError(error instanceof Error?error.message:'Semantic source search did not complete')}
+    }finally{
+      release();semanticAbort.current=null
+      if(mounted.current)setSemanticBusy(false)
+    }
+  }
   const rows=manifest?.entries.filter(entry=>entry.path.toLowerCase().includes(query.toLowerCase()))??[]
   const preview=manifest&&selected.length?compileRepositoryContext(snapshot,selected):null
   async function importManifest() {
@@ -52,13 +103,17 @@ export default function RepositoryEvidencePanel({ snapshot, busy, onChange, onCo
       {(manifest.sources?.length??0)>0&&<div className="space-y-2 border rounded p-2">
         <h4 className="text-sm font-medium">Committed source search</h4>
         <p className="text-xs text-muted-foreground">{manifest.sources?.length} imported text blobs. Search covers only these blobs, not every tracked file.</p>
-        <form className="flex gap-2" onSubmit={event=>{event.preventDefault();try{setSourceHits(searchRepositorySources(manifest,sourceQuery));setSourcePage(0);setSourceSelected([]);setError('')}catch(error){setError(error instanceof Error?error.message:'Source search failed')}}}>
-          <input aria-label="Search committed source" className="min-w-0 flex-1 border rounded bg-background p-2 text-sm" value={sourceQuery} disabled={busy} onChange={event=>{setSourceQuery(event.target.value);setSourceHits([]);setSourceSelected([]);setSourcePage(0)}}/>
-          <Button size="sm" type="submit" disabled={busy||!sourceQuery.trim()}>Search source</Button>
+        <form className="flex gap-2" onSubmit={event=>{event.preventDefault();try{setSourceMode('lexical');setSourceStatus('');setSourceHits(searchRepositorySources(manifest,sourceQuery));setSourcePage(0);setSourceSelected([]);setError('')}catch(error){setError(error instanceof Error?error.message:'Source search failed')}}}>
+          <input aria-label="Search committed source" className="min-w-0 flex-1 border rounded bg-background p-2 text-sm" value={sourceQuery} disabled={busy||semanticBusy} onChange={event=>{setSourceQuery(event.target.value);setSourceHits([]);setSourceSelected([]);setSourcePage(0);setSourceStatus('')}}/>
+          <Button size="sm" type="submit" disabled={busy||semanticBusy||!sourceQuery.trim()}>Search source</Button>
+          <Button size="sm" type="button" variant="outline" disabled={busy||semanticBusy||!sourceQuery.trim()} onClick={()=>void searchSemantic()}>Semantic source search</Button>
+          {semanticBusy&&<Button size="sm" type="button" variant="outline" onClick={()=>semanticAbort.current?.abort()}>Cancel search</Button>}
         </form>
-        <p className="text-xs">{sourceHits.length} matching lines · {sourceSelected.length} selected</p>
+        <p className="text-xs text-muted-foreground">Semantic search scores every nonempty imported source line, using the existing ready local embedding model in sequential batches. Cancellation stops new requests; an in-flight request may finish.</p>
+        {sourceStatus&&<p role="status" className="text-xs">{sourceStatus}</p>}
+        <p className="text-xs">{sourceHits.length} {sourceMode==='semantic'?'ranked':'matching'} lines · {sourceSelected.length} selected</p>
         <ul className="space-y-2">{sourceHits.slice(sourcePage*50,(sourcePage+1)*50).map(hit=><li key={JSON.stringify([hit.path,hit.line])} className="text-xs break-all">
-          <label className="flex items-start gap-2"><input type="checkbox" checked={sourceSelected.some(s=>s.path===hit.path&&s.line===hit.line)} disabled={busy} onChange={event=>setSourceSelected(old=>event.target.checked?[...old,{path:hit.path,line:hit.line,oid:hit.oid}]:old.filter(s=>s.path!==hit.path||s.line!==hit.line))}/><span><strong>{hit.path}:{hit.line}</strong><span className="block whitespace-pre-wrap">{hit.text}</span></span></label>
+          <label className="flex items-start gap-2"><input type="checkbox" checked={sourceSelected.some(s=>s.path===hit.path&&s.line===hit.line)} disabled={busy} onChange={event=>setSourceSelected(old=>event.target.checked?[...old,{path:hit.path,line:hit.line,oid:hit.oid}]:old.filter(s=>s.path!==hit.path||s.line!==hit.line))}/><span><strong>{hit.path}:{hit.line}</strong>{sourceMode==='semantic'&&<span> · similarity {hit.score.toFixed(3)}</span>}<span className="block whitespace-pre-wrap">{hit.text}</span></span></label>
         </li>)}</ul>
         <div className="flex items-center gap-2 text-xs">
           <Button size="sm" type="button" variant="outline" disabled={sourcePage===0} onClick={()=>setSourcePage(page=>page-1)}>Previous matches</Button>

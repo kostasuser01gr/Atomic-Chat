@@ -8,3 +8,5 @@ export function combineSemantic(state:MemorySnapshot,query:string,reply:unknown,
 export function readyEmbedding(status:unknown,catalog:readonly unknown[]):ReadyEmbedding|null;
 export function sameEmbedding(a:ReadyEmbedding|null,b:ReadyEmbedding|null):boolean;
 export function buildEmbeddingInput(state:MemorySnapshot,query:string,ready:ReadyEmbedding):Record<string,unknown>;
+
+export function acquireEmbeddingLease(): (()=>void)|null;

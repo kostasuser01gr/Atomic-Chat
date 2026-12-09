@@ -76,4 +76,11 @@ function readyEmbedding(status,catalog){
 function sameEmbedding(a,b){return !!a&&!!b&&a.modelId===b.modelId&&a.pid===b.pid&&a.since===b.since&&a.dims===b.dims&&a.queryPrefix===b.queryPrefix&&a.documentPrefix===b.documentPrefix}
 
 function buildEmbeddingInput(state,query,ready){const p=prepareSemantic(state,query);return {model:ready.modelId,input:p.inputs.map((s,i)=>(i===0?ready.queryPrefix:ready.documentPrefix)+s),encoding_format:"float"}}
-export {rankNotes,graphExpand,prepareSemantic,combineSemantic,vectorsFromReply,readyEmbedding,sameEmbedding,buildEmbeddingInput};
+let embeddingLease=false;
+function acquireEmbeddingLease(){
+  if(embeddingLease)return null;
+  embeddingLease=true;
+  let released=false;
+  return ()=>{if(!released){released=true;embeddingLease=false}};
+}
+export {rankNotes,graphExpand,prepareSemantic,combineSemantic,vectorsFromReply,readyEmbedding,sameEmbedding,buildEmbeddingInput,acquireEmbeddingLease};
