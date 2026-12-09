@@ -26,6 +26,7 @@ import {
 } from 'lucide-react'
 import { ProjectWorkingDirectory } from '@/containers/TaskWorkspacePicker'
 import ProjectFiles from '@/containers/ProjectFiles'
+import ProjectEvidencePanel from '@/containers/ProjectEvidencePanel'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -191,6 +192,8 @@ function ProjectPageContent() {
               />
             )}
           </div>
+
+          {!secure && <ProjectEvidencePanel key={projectId} projectId={projectId} threads={projectThreads} />}
 
           {/* Conversation Section */}
           {projectThreads.length > 0 && (

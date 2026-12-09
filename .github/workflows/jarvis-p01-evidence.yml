@@ -1,0 +1,21 @@
+name: JARVIS P01 Evidence Search
+on:
+  push:
+    branches: ['jarvis/p01-intelligence-core']
+    paths:
+      - 'web-app/src/lib/jarvis/**'
+      - 'web-app/src/containers/ProjectEvidencePanel.tsx'
+      - 'web-app/src/routes/project/**'
+      - '.github/workflows/jarvis-p01-evidence.yml'
+permissions:
+  contents: read
+jobs:
+  evidence:
+    if: github.repository == 'kostasuser01gr/Atomic-Chat' && github.event.repository.private == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5
+        with:
+          persist-credentials: false
+      - run: node --test web-app/src/lib/jarvis/project-evidence.test.mjs
