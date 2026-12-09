@@ -5,7 +5,7 @@ export type MemoryLink={from:string;to:string;relation:MemoryRelation};
 export type CheckpointInput={goal:string;completed:string;blockers:string;next:string;repository:string;commit:string;evidence:string;status:'active'|'blocked'|'complete'};
 export type ProjectCheckpoint=CheckpointInput & {source:'manual';updatedAt:number};
 export type RepositoryEntry={path:string;oid:string;mode:'100644'|'100755'|'120000'|'160000';type:'blob'|'commit'};
-export type RepositoryManifest={schema:'jarvis.git-tree.v1';repository:string;commit:string;tree:string;totalEntries:number;truncated:boolean;entries:RepositoryEntry[]};
+export type RepositoryManifest={schema:'jarvis.git-tree.v1';repository:string;commit:string;tree:string;totalEntries:number;truncated:boolean;entries:RepositoryEntry[];sources?:{path:string;oid:string;text:string}[]};
 export type RepositoryEvidence=RepositoryManifest & {source:'imported-unverified';importedAt:number};
 export function validateRepoEvidence(input:unknown):RepositoryManifest;
 export function compileRepositoryContext(state:MemorySnapshot,paths:string[],budget?:number):{text:string;includedEntries:number;omittedEntries:number};

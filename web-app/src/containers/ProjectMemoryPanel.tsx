@@ -4,6 +4,7 @@ import KnowledgeRetrievalPanel from '@/containers/KnowledgeRetrievalPanel'
 import LocalContextPanel from '@/containers/LocalContextPanel'
 import ProjectCheckpointPanel from '@/containers/ProjectCheckpointPanel'
 import RepositoryEvidencePanel from '@/containers/RepositoryEvidencePanel'
+import { compileSourceContext, verifySourceBlobs } from '@/lib/jarvis/repository-source.mjs'
 import { getServiceHub } from '@/hooks/useServiceHub'
 import { KINDS, RELATIONS, compileContext, compileRepositoryContext, readProjectMemory, writeProjectMemory, type MemoryAction, type MemoryKind, type MemoryRelation, type MemorySnapshot } from '@/lib/jarvis/project-memory.mjs'
 
@@ -66,6 +67,7 @@ export default function ProjectMemoryPanel({ projectId }: { projectId: string })
     lock.current = true; setBusy(true); setError('')
     try {
       await verifyOrdinaryProject(projectId)
+      if(action.type==='import-repository')await verifySourceBlobs(action.manifest)
       const state = await writeProjectMemory(projectId, snapshot.revision, action)
       if (!mounted.current) return
       setSnapshot(state)
@@ -114,6 +116,12 @@ export default function ProjectMemoryPanel({ projectId }: { projectId: string })
         const current=await readProjectMemory(projectId)
         if(!mounted.current||current.deleted||current.revision!==snapshot.revision)throw Error('Stale repository context')
         await navigator.clipboard.writeText(compileRepositoryContext(current,paths).text)
+      }} onCopySource={async selections=>{
+        await verifyOrdinaryProject(projectId)
+        const current=await readProjectMemory(projectId)
+        if(!mounted.current||current.deleted||current.revision!==snapshot.revision||!current.repositoryEvidence)throw Error('Stale source context')
+        await verifySourceBlobs(current.repositoryEvidence)
+        await navigator.clipboard.writeText(compileSourceContext(current,selections))
       }} />
       <p className="text-xs text-muted-foreground">Revision {snapshot.revision} · {snapshot.notes.length}/100 notes · {snapshot.links.length}/200 links</p>
       <form className="space-y-2" onSubmit={event => {

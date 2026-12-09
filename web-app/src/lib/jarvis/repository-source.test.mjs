@@ -1,0 +1,27 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {createHash,webcrypto} from 'node:crypto';
+import {validateRepoEvidence,empty,change,tombstone} from './project-memory.mjs';
+import {verifySourceBlobs,searchRepositorySources,compileSourceContext} from './repository-source.mjs';
+const hash=text=>createHash('sha1').update('blob '+Buffer.byteLength(text)+'\0').update(text).digest('hex');
+const text='export function restoreSnapshot() {\n  const state = "Μνήμη";\n  return state;\n}\n';
+const oid=hash(text),entry={path:'src/recovery.ts',oid,mode:'100644',type:'blob'};
+const manifest={schema:'jarvis.git-tree.v1',repository:'example/demo',commit:'a'.repeat(40),tree:'b'.repeat(40),totalEntries:1,truncated:false,entries:[entry],sources:[{path:entry.path,oid,text}]};
+test('real Git blob hashes and committed source line provenance',async()=>{
+ const checked=await verifySourceBlobs(manifest,webcrypto.subtle);
+ assert.equal(checked.sources[0].text,text);
+ await assert.rejects(verifySourceBlobs({...manifest,sources:[{...manifest.sources[0],text:'changed'}]},webcrypto.subtle),/hash mismatch/);
+ assert.throws(()=>validateRepoEvidence({...manifest,sources:[{...manifest.sources[0],path:'other'}]}));
+ const hits=searchRepositorySources(checked,'restore snapshot');
+ assert.equal(hits[0].line,1);assert.equal(hits[0].oid,oid);
+ assert.equal(searchRepositorySources(checked,'μνημη')[0].line,2);
+ assert.equal(searchRepositorySources(checked,'absent').length,0);
+ const state=change(empty('p'),0,{type:'import-repository',manifest:checked},1,'unused');
+ const context=JSON.parse(compileSourceContext(state,[{...hits[0],text:'forged'}]));
+ assert.equal(context.entries[0].text,text.split('\n')[0]);
+ assert.equal(context.commit,manifest.commit);assert.equal(context.trust,'imported-unverified-tree');
+ assert.throws(()=>compileSourceContext(state,[{...hits[0],line:999}]));
+ assert.equal(tombstone(state).repositoryEvidence,undefined);
+ const large={...manifest,totalEntries:101,entries:Array.from({length:101},(_,i)=>({...entry,path:'src/'+i+'.ts'})),sources:[]};
+ assert.equal(validateRepoEvidence(large).entries.length,101);
+});

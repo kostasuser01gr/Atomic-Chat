@@ -31,17 +31,27 @@ function validateCheckpoint(value){
 }
 
 function validateRepoEvidence(input){
-  if(!input||typeof input!=="object"||Array.isArray(input)||input.schema!=="jarvis.git-tree.v1"||typeof input.repository!=="string"||input.repository.length>200||!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(input.repository)||typeof input.commit!=="string"||!/^[0-9a-f]{40}$/.test(input.commit)||typeof input.tree!=="string"||!/^[0-9a-f]{40}$/.test(input.tree)||!Array.isArray(input.entries)||input.entries.length>80||!Number.isSafeInteger(input.totalEntries)||input.totalEntries<input.entries.length||input.entries.length!==Math.min(input.totalEntries,80)||input.truncated!==(input.totalEntries>input.entries.length))throw Error("Invalid repository evidence manifest");
+  if(!input||typeof input!=="object"||Array.isArray(input)||input.schema!=="jarvis.git-tree.v1"||typeof input.repository!=="string"||input.repository.length>200||!/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(input.repository)||typeof input.commit!=="string"||!/^[0-9a-f]{40}$/.test(input.commit)||typeof input.tree!=="string"||!/^[0-9a-f]{40}$/.test(input.tree)||!Array.isArray(input.entries)||!Number.isSafeInteger(input.totalEntries)||input.totalEntries<input.entries.length||input.truncated!==(input.totalEntries>input.entries.length))throw Error("Invalid repository evidence manifest");
   const paths=new Set();
   const entries=input.entries.map(entry=>{
     if(!entry||typeof entry.path!=="string"||!entry.path||entry.path.length>512||/[\u0000-\u001f\u007f\\]/.test(entry.path)||entry.path.split("/").some(part=>!part||part==="."||part==="..")||paths.has(entry.path)||typeof entry.oid!=="string"||!/^[0-9a-f]{40}$/.test(entry.oid)||!["100644","100755","120000","160000"].includes(entry.mode)||entry.type!==(entry.mode==="160000"?"commit":"blob"))throw Error("Invalid Git tree entry");
     paths.add(entry.path);return {path:entry.path,oid:entry.oid,mode:entry.mode,type:entry.type};
   });
-  return {schema:input.schema,repository:input.repository,commit:input.commit,tree:input.tree,totalEntries:input.totalEntries,truncated:input.truncated,entries};
+  const manifest={schema:input.schema,repository:input.repository,commit:input.commit,tree:input.tree,totalEntries:input.totalEntries,truncated:input.truncated,entries};
+  if(input.sources!==undefined){
+    if(!Array.isArray(input.sources))throw Error("Invalid source documents");
+    const byPath=new Map(entries.map(entry=>[entry.path,entry])),seen=new Set();
+    manifest.sources=input.sources.map(source=>{
+      const entry=byPath.get(source?.path);
+      if(!entry||!["100644","100755"].includes(entry.mode)||source.oid!==entry.oid||typeof source.text!=="string"||source.text.includes("\0")||seen.has(source.path))throw Error("Invalid source document");
+      seen.add(source.path);return {path:source.path,oid:source.oid,text:source.text};
+    });
+  }
+  return manifest;
 }
 
 function compileRepositoryContext(state,paths,budget=6000){
-  if(state.deleted||!state.repositoryEvidence||!Array.isArray(paths)||paths.length>80||!Number.isSafeInteger(budget)||budget<512||budget>12000)throw Error("Invalid repository context request");
+  if(state.deleted||!state.repositoryEvidence||!Array.isArray(paths)||!Number.isSafeInteger(budget)||budget<512||budget>12000)throw Error("Invalid repository context request");
   const manifest=validateRepoEvidence(state.repositoryEvidence),selected=[...new Set(paths)];
   if(selected.some(path=>!manifest.entries.some(entry=>entry.path===path)))throw Error("Unknown repository path");
   const entries=[];
