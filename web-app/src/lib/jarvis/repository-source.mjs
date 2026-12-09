@@ -1,20 +1,8 @@
 // Immutable Git blob verification and source retrieval; no network, execution or new dependency.
-import {validateRepoEvidence} from './project-memory.mjs';
+import {validateRepoEvidence,verifySourceBlobs} from './project-memory.mjs';
 import {vectorsFromReply} from './knowledge-retrieval.mjs';
 
-export async function verifySourceBlobs(manifest, subtle=globalThis.crypto?.subtle){
-  const valid=validateRepoEvidence(manifest);
-  for(const source of valid.sources??[]){
-    if(!subtle)throw Error('Local cryptographic verification is unavailable');
-    const encoder=new TextEncoder(),body=encoder.encode(source.text);
-    const header=encoder.encode('blob '+body.length+'\0');
-    const bytes=new Uint8Array(header.length+body.length);
-    bytes.set(header);bytes.set(body,header.length);
-    const hash=Array.from(new Uint8Array(await subtle.digest('SHA-1',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
-    if(hash!==source.oid)throw Error('Git blob hash mismatch: '+source.path);
-  }
-  return valid;
-}
+export {verifySourceBlobs} from './project-memory.mjs';
 
 function tokens(text){
   return new Set(text.replace(/([a-z0-9])([A-Z])/g,'$1 $2').normalize('NFKD').replace(/\p{M}/gu,'').toLowerCase().replace(/ς/g,'σ').match(/[\p{L}\p{N}]+/gu)??[]);

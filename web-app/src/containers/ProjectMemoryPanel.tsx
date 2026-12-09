@@ -67,7 +67,6 @@ export default function ProjectMemoryPanel({ projectId }: { projectId: string })
     lock.current = true; setBusy(true); setError('')
     try {
       await verifyOrdinaryProject(projectId)
-      if(action.type==='import-repository')await verifySourceBlobs(action.manifest)
       const state = await writeProjectMemory(projectId, snapshot.revision, action)
       if (!mounted.current) return
       setSnapshot(state)
@@ -123,7 +122,7 @@ export default function ProjectMemoryPanel({ projectId }: { projectId: string })
         await verifySourceBlobs(current.repositoryEvidence)
         await navigator.clipboard.writeText(compileSourceContext(current,selections))
       }} />
-      <p className="text-xs text-muted-foreground">Revision {snapshot.revision} · {snapshot.notes.length}/100 notes · {snapshot.links.length}/200 links</p>
+      <p className="text-xs text-muted-foreground">Revision {snapshot.revision} · {snapshot.notes.length} notes · {snapshot.links.length} links</p>
       <form className="space-y-2" onSubmit={event => {
         event.preventDefault()
         void mutate(editing ? {type:'edit',id:editing,kind,title,body} : {type:'add',kind,title,body})
@@ -131,8 +130,8 @@ export default function ProjectMemoryPanel({ projectId }: { projectId: string })
         <select aria-label="Memory category" className="rounded-md border bg-background p-2 text-sm" value={kind} disabled={busy} onChange={event => setKind(event.target.value as MemoryKind)}>
           {KINDS.map(value => <option key={value} value={value}>{value}</option>)}
         </select>
-        <input aria-label="Memory title" className="block w-full rounded-md border bg-background p-2 text-sm" value={title} onChange={event => setTitle(event.target.value)} maxLength={120} required disabled={busy} />
-        <textarea aria-label="Memory note" className="block w-full rounded-md border bg-background p-2 text-sm" value={body} onChange={event => setBody(event.target.value)} maxLength={1200} required disabled={busy} rows={3} />
+        <input aria-label="Memory title" className="block w-full rounded-md border bg-background p-2 text-sm" value={title} onChange={event => setTitle(event.target.value)} required disabled={busy} />
+        <textarea aria-label="Memory note" className="block w-full rounded-md border bg-background p-2 text-sm" value={body} onChange={event => setBody(event.target.value)} required disabled={busy} rows={3} />
         <div className="flex gap-2">
           <Button size="sm" type="submit" disabled={busy || !title.trim() || !body.trim()}>{editing ? 'Save changes' : 'Add memory'}</Button>
           {editing && <Button size="sm" type="button" variant="outline" disabled={busy} onClick={() => {setEditing(null);setTitle('');setBody('')}}>Cancel edit</Button>}

@@ -8,6 +8,7 @@ export type RepositoryEntry={path:string;oid:string;mode:'100644'|'100755'|'1200
 export type RepositoryManifest={schema:'jarvis.git-tree.v1';repository:string;commit:string;tree:string;totalEntries:number;truncated:boolean;entries:RepositoryEntry[];sources?:{path:string;oid:string;text:string}[]};
 export type RepositoryEvidence=RepositoryManifest & {source:'imported-unverified';importedAt:number};
 export function validateRepoEvidence(input:unknown):RepositoryManifest;
+export function verifySourceBlobs(manifest:unknown,subtle?:SubtleCrypto):Promise<RepositoryManifest>;
 export function compileRepositoryContext(state:MemorySnapshot,paths:string[],budget?:number):{text:string;includedEntries:number;omittedEntries:number};
 export type MemorySnapshot={projectId:string;revision:number;deleted:boolean;notes:MemoryNote[];links:MemoryLink[];checkpoint?:ProjectCheckpoint;repositoryEvidence?:RepositoryEvidence};
 export type MemoryAction={type:'add';kind:MemoryKind;title:string;body:string}|{type:'edit';id:string;kind:MemoryKind;title:string;body:string}|{type:'remove';id:string}|({type:'link'|'unlink'} & MemoryLink)|{type:'save-checkpoint';checkpoint:CheckpointInput}|{type:'clear-checkpoint'}|{type:'import-repository';manifest:RepositoryManifest}|{type:'clear-repository'};

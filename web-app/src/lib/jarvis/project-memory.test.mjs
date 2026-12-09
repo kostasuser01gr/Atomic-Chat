@@ -25,12 +25,20 @@ function runCases(check){
   check("remove cleans incident edges",removed.notes.length===1&&removed.links.length===0);
   const unlinked=change(linked,linked.revision,{type:"unlink",from:"a",to:"b",relation:"supports"},102,"unused");
   check("unlink preserves notes",unlinked.notes.length===2&&unlinked.links.length===0);
-  check("oversized content rejected",mustReject(()=>add(a,"oversize","fact","x".repeat(1201))));
+  check("long content retained",add(a,"long","fact","x".repeat(12001)).notes.at(-1).body.length===12001);
   check("invalid category rejected",mustReject(()=>add(a,"unknown","system")));
   check("corruption rejected",mustReject(()=>checkSnapshot({...a,notes:[a.notes[0],a.notes[0]]},"p-a")));
   const deleted=tombstone(linked);
   check("purge removes content and prevents stale recreation",deleted.deleted&&deleted.notes.length===0&&deleted.links.length===0&&mustReject(()=>add(deleted,"x"))&&tombstone(deleted)===deleted);
-  let full=empty("full");for(let i=0;i<100;i++)full=add(full,"n"+i);
-  check("bounded note count",mustReject(()=>add(full,"overflow")));
+  let full=empty("full");for(let i=0;i<105;i++)full=add(full,"n"+i);
+  check("no arbitrary note count cap",full.notes.length===105);
+  for(let i=1;i<105;i++){
+    full=change(full,full.revision,{type:"link",from:"n0",to:"n"+i,relation:"supports"},101,"unused");
+    full=change(full,full.revision,{type:"link",from:"n"+i,to:"n0",relation:"depends_on"},101,"unused");
+  }
+  check("no arbitrary relationship count cap",full.links.length===208);
+  const title="t".repeat(121);full=change(full,full.revision,{type:"add",kind:"fact",title,body:"Full note"},102,"long-title");
+  check("no arbitrary title length cap",full.notes.at(-1).title===title);
+  check("context selection covers all notes before applying disclosed preview budget",compileContext(full,full.notes.map(n=>n.id)).includedNotes+compileContext(full,full.notes.map(n=>n.id)).omittedNotes===106);
 }
-test('curated memory, graph and context contracts',()=>{let n=0;runCases((label,ok)=>{assert.ok(ok,label);n++});assert.equal(n,19)});
+test('curated memory, graph and context contracts',()=>{let n=0;runCases((label,ok)=>{assert.ok(ok,label);n++});assert.equal(n,22)});

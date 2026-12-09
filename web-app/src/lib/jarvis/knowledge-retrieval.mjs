@@ -1,12 +1,12 @@
 // Bounded lexical, local embedding and one-hop graph retrieval. No I/O here.
 function norm(s){return s.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/ς/g,"σ")}
 
-function words(s){return [...new Set(norm(s).match(/[\p{L}\p{N}]+/gu)??[])].slice(0,20)}
+function words(s){return [...new Set(norm(s).match(/[\p{L}\p{N}]+/gu)??[])]}
 
 function order(a,b){return b.score-a.score||b.updatedAt-a.updatedAt||(a.id<b.id?-1:a.id>b.id?1:0)}
 
 function rankNotes(state,query){
-  if(typeof query!=="string"||query.length>200||!words(query).length)throw Error("Enter a search query of 1–200 characters.");
+  if(typeof query!=="string"||!words(query).length)throw Error("Enter a search query.");
   if(state.deleted)throw Error("Project memory was deleted.");
   const terms=words(query);
   return state.notes.map(note=>{
@@ -27,39 +27,74 @@ function vectorsFromReply(reply,count,dims){
   return out;
 }
 
-function graphExpand(state,ranked,limit=12){
-  const direct=ranked.filter(x=>x.score>0).sort(order).slice(0,8),by=new Map(ranked.map(x=>[x.id,x])),results=new Map(direct.map(x=>[x.id,{...x,via:[]}]));
+function graphExpand(state,ranked,limit=Infinity){
+  const direct=ranked.filter(x=>x.score>0).sort(order),by=new Map(ranked.map(x=>[x.id,x])),results=new Map(direct.map(x=>[x.id,{...x,via:[]}]));
+  const adjacency=new Map(),seenVia=new Map();
+  for(const edge of state.links){
+    for(const id of [edge.from,edge.to]){
+      if(!adjacency.has(id))adjacency.set(id,[]);
+      adjacency.get(id).push(edge);
+    }
+  }
   for(const seed of direct){
-    for(const edge of state.links){
-      if(edge.from!==seed.id&&edge.to!==seed.id)continue;
-      const target=edge.from===seed.id?edge.to:edge.from, row=by.get(target);
+    for(const edge of adjacency.get(seed.id)??[]){
+      const target=edge.from===seed.id?edge.to:edge.from,row=by.get(target);
       if(!row)continue;
-      const ref={from:edge.from,to:edge.to,relation:edge.relation};
-      const found=results.get(target);
-      if(found){if(found.via.length<4&&!found.via.some(x=>x.from===ref.from&&x.to===ref.to&&x.relation===ref.relation))found.via.push(ref)}
-      else results.set(target,{...row,score:Math.max(row.score,seed.score*0.35),via:[ref]});
+      let found=results.get(target);
+      if(!found){found={...row,score:Math.max(row.score,seed.score*0.35),via:[]};results.set(target,found)}
+      const key=JSON.stringify([edge.from,edge.relation,edge.to]);
+      if(!seenVia.has(target))seenVia.set(target,new Set());
+      if(!seenVia.get(target).has(key)){
+        seenVia.get(target).add(key);found.via.push({from:edge.from,to:edge.to,relation:edge.relation});
+      }
     }
   }
   return [...results.values()].sort(order).slice(0,limit);
 }
 
-function prepareSemantic(state,query){
-  const ranked=rankNotes(state,query);
-  const candidates=ranked.slice(0,12);
-  return {ranked,candidateIds:candidates.map(x=>x.id),inputs:[query,...candidates.map(x=>{const n=state.notes.find(n=>n.id===x.id);return (n.title+"\n"+n.body).slice(0,1000)})]};
+function* noteSegments(state,ranked){
+  const byId=new Map(state.notes.map(note=>[note.id,note]));
+  for(const row of ranked){
+    const note=byId.get(row.id);
+    let segment='';
+    for(const char of note.title+'\n'+note.body){
+      if(segment.length+char.length>1000){yield {id:note.id,text:segment};segment=''}
+      segment+=char;
+    }
+    if(segment)yield {id:note.id,text:segment};
+  }
 }
 
-function combineSemantic(state,query,reply,dims){
-  const {ranked,candidateIds,inputs}=prepareSemantic(state,query);
-  const vectors=vectorsFromReply(reply,inputs.length,dims);
-  const candidateScores=new Map(candidateIds.map((id,i)=>[id,Math.max(-1,Math.min(1,vectors[0].reduce((sum,x,j)=>sum+x*vectors[i+1][j],0)))]));
+async function semanticMemorySearch(state,query,ready,embed,{signal,onProgress}={}){
+  const ranked=rankNotes(state,query),scores=new Map();
+  if(!ready||typeof embed!=='function')throw Error('Local embeddings unavailable');
+  const active=()=>{if(signal?.aborted)throw Error('Memory search cancelled')};
+  let batch=[],segments=0;
+  async function flush(){
+    if(!batch.length)return;
+    active();
+    const items=batch;batch=[];
+    const input=[ready.queryPrefix+query,...items.map(item=>ready.documentPrefix+item.text)];
+    const reply=await embed({model:ready.modelId,input,encoding_format:'float'});
+    active();
+    const vectors=vectorsFromReply(reply,input.length,ready.dims);
+    for(let i=0;i<items.length;i++){
+      const similarity=Math.max(-1,Math.min(1,vectors[0].reduce((sum,x,j)=>sum+x*vectors[i+1][j],0)));
+      const previous=scores.get(items[i].id);
+      if(previous===undefined||similarity>previous)scores.set(items[i].id,similarity);
+    }
+    segments+=items.length;onProgress?.({embeddedNotes:scores.size,eligibleNotes:state.notes.length,segments});
+  }
+  for(const item of noteSegments(state,ranked)){
+    active();batch.push(item);if(batch.length===12)await flush();
+  }
+  await flush();active();
   const merged=ranked.map(row=>{
-    const semantic=candidateScores.get(row.id);
-    // Negative or near-zero similarities never create semantic matches.
+    const semantic=scores.get(row.id);
     const semanticScore=semantic===undefined?0:Math.max(0,(semantic-0.2)/0.8);
     return {...row,semantic:semantic??null,score:row.lexical*0.55+semanticScore*0.45};
   });
-  return {results:graphExpand(state,merged),embeddedNotes:candidateIds.length,eligibleNotes:state.notes.length};
+  return {results:graphExpand(state,merged),embeddedNotes:scores.size,eligibleNotes:state.notes.length,segments};
 }
 
 function readyEmbedding(status,catalog){
@@ -75,7 +110,6 @@ function readyEmbedding(status,catalog){
 
 function sameEmbedding(a,b){return !!a&&!!b&&a.modelId===b.modelId&&a.pid===b.pid&&a.since===b.since&&a.dims===b.dims&&a.queryPrefix===b.queryPrefix&&a.documentPrefix===b.documentPrefix}
 
-function buildEmbeddingInput(state,query,ready){const p=prepareSemantic(state,query);return {model:ready.modelId,input:p.inputs.map((s,i)=>(i===0?ready.queryPrefix:ready.documentPrefix)+s),encoding_format:"float"}}
 let embeddingLease=false;
 function acquireEmbeddingLease(){
   if(embeddingLease)return null;
@@ -83,4 +117,4 @@ function acquireEmbeddingLease(){
   let released=false;
   return ()=>{if(!released){released=true;embeddingLease=false}};
 }
-export {rankNotes,graphExpand,prepareSemantic,combineSemantic,vectorsFromReply,readyEmbedding,sameEmbedding,buildEmbeddingInput,acquireEmbeddingLease};
+export {rankNotes,graphExpand,semanticMemorySearch,vectorsFromReply,readyEmbedding,sameEmbedding,acquireEmbeddingLease};

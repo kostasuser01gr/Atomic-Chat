@@ -1,5 +1,5 @@
 // Local, explicitly curated project memory. No network or model calls.
-const KINDS=["fact","decision","procedure","failure","goal"], RELATIONS=["supports","depends_on","supersedes","contradicts"], MAX_NOTES=100, MAX_LINKS=200;
+const KINDS=["fact","decision","procedure","failure","goal"], RELATIONS=["supports","depends_on","supersedes","contradicts"];
 function scope(value){if(typeof value!=="string"||!value.trim()||value.length>200)throw Error("Invalid project ID");return value}
 
 function clean(value,max,label){if(typeof value!=="string"||!value.trim()||value.length>max)throw Error("Invalid "+label);return value.trim()}
@@ -50,6 +50,20 @@ function validateRepoEvidence(input){
   return manifest;
 }
 
+async function verifySourceBlobs(manifest, subtle=globalThis.crypto?.subtle){
+  const valid=validateRepoEvidence(manifest);
+  for(const source of valid.sources??[]){
+    if(!subtle)throw Error('Local cryptographic verification is unavailable');
+    const encoder=new TextEncoder(),body=encoder.encode(source.text);
+    const header=encoder.encode('blob '+body.length+'\0');
+    const bytes=new Uint8Array(header.length+body.length);
+    bytes.set(header);bytes.set(body,header.length);
+    const hash=Array.from(new Uint8Array(await subtle.digest('SHA-1',bytes)),b=>b.toString(16).padStart(2,'0')).join('');
+    if(hash!==source.oid)throw Error('Git blob hash mismatch: '+source.path);
+  }
+  return valid;
+}
+
 function compileRepositoryContext(state,paths,budget=6000){
   if(state.deleted||!state.repositoryEvidence||!Array.isArray(paths)||!Number.isSafeInteger(budget)||budget<512||budget>12000)throw Error("Invalid repository context request");
   const manifest=validateRepoEvidence(state.repositoryEvidence),selected=[...new Set(paths)];
@@ -62,9 +76,9 @@ function compileRepositoryContext(state,paths,budget=6000){
 }
 
 function checkSnapshot(state,projectId){
-  if(!state||state.projectId!==projectId||!Number.isSafeInteger(state.revision)||state.revision<0||typeof state.deleted!=="boolean"||!Array.isArray(state.notes)||!Array.isArray(state.links)||state.notes.length>MAX_NOTES||state.links.length>MAX_LINKS)throw Error("Invalid stored memory");
+  if(!state||state.projectId!==projectId||!Number.isSafeInteger(state.revision)||state.revision<0||typeof state.deleted!=="boolean"||!Array.isArray(state.notes)||!Array.isArray(state.links))throw Error("Invalid stored memory");
   const ids=new Set();
-  for(const n of state.notes){if(!n||typeof n.id!=="string"||!n.id||n.id.length>200||ids.has(n.id)||!KINDS.includes(n.kind)||typeof n.title!=="string"||!n.title.trim()||n.title.length>120||typeof n.body!=="string"||!n.body.trim()||n.body.length>1200||!Number.isFinite(n.createdAt)||!Number.isFinite(n.updatedAt)||n.updatedAt<n.createdAt||n.source!=="manual")throw Error("Invalid stored note");ids.add(n.id)}
+  for(const n of state.notes){if(!n||typeof n.id!=="string"||!n.id||n.id.length>200||ids.has(n.id)||!KINDS.includes(n.kind)||typeof n.title!=="string"||!n.title.trim()||typeof n.body!=="string"||!n.body.trim()||!Number.isFinite(n.createdAt)||!Number.isFinite(n.updatedAt)||n.updatedAt<n.createdAt||n.source!=="manual")throw Error("Invalid stored note");ids.add(n.id)}
   const keys=new Set();
   for(const l of state.links){if(!l||!ids.has(l.from)||!ids.has(l.to)||l.from===l.to||!RELATIONS.includes(l.relation))throw Error("Invalid stored link");const k=JSON.stringify([l.from,l.relation,l.to]);if(keys.has(k))throw Error("Duplicate stored link");keys.add(k)}
   if(state.checkpoint!==undefined)validateCheckpoint(state.checkpoint);
@@ -92,9 +106,8 @@ function change(state,expected,action,now,newId){
   const index=notes.findIndex(n=>n.id===action.id);
   if(action.type==="add"||action.type==="edit"){
     if(!KINDS.includes(action.kind))throw Error("Invalid memory category");
-    const title=clean(action.title,120,"title"),body=clean(action.body,1200,"note");
+    const title=clean(action.title,Infinity,"title"),body=clean(action.body,Infinity,"note");
     if(action.type==="add"){
-      if(notes.length>=MAX_NOTES)throw Error("Project memory is full");
       const id=clean(newId,200,"note ID");if(notes.some(n=>n.id===id))throw Error("Duplicate note ID");
       notes.push({id,kind:action.kind,title,body,source:"manual",createdAt:now,updatedAt:now});
     }else{
@@ -108,7 +121,7 @@ function change(state,expected,action,now,newId){
     const {from,to,relation}=action;
     if(from===to||!notes.some(n=>n.id===from)||!notes.some(n=>n.id===to)||!RELATIONS.includes(relation))throw Error("Invalid memory relationship");
     const i=links.findIndex(l=>l.from===from&&l.to===to&&l.relation===relation);
-    if(action.type==="link"){if(i>=0)throw Error("Relationship already exists");if(links.length>=MAX_LINKS)throw Error("Relationship limit reached");links.push({from,to,relation})}
+    if(action.type==="link"){if(i>=0)throw Error("Relationship already exists");links.push({from,to,relation})}
     else{if(i<0)throw Error("Relationship not found");links.splice(i,1)}
   }else throw Error("Unknown memory change");
   return checkSnapshot({...state,revision:state.revision+1,notes,links},state.projectId)
@@ -122,13 +135,14 @@ function tombstone(state){
 
 function compileContext(state,selectedIds,budget=6000){
   checkSnapshot(state,state.projectId);
-  if(state.deleted||!Array.isArray(selectedIds)||selectedIds.length>MAX_NOTES||!Number.isSafeInteger(budget)||budget<256||budget>12000)throw Error("Invalid preview request");
+  if(state.deleted||!Array.isArray(selectedIds)||!Number.isSafeInteger(budget)||budget<256||budget>12000)throw Error("Invalid preview request");
   const requested=new Set(selectedIds);if([...requested].some(id=>!state.notes.some(n=>n.id===id)))throw Error("Unknown selected note");
   const notes=[],links=[];
   const encode=()=>JSON.stringify({type:"project-memory-data",projectId:state.projectId,revision:state.revision,notes,links},null,2);
   if(encode().length>budget)throw Error("Preview budget too small");
+  const byId=new Map(state.notes.map(note=>[note.id,note]));
   for(const id of requested){
-    const note=state.notes.find(n=>n.id===id);
+    const note=byId.get(id);
     notes.push(note);if(encode().length>budget)notes.pop();
   }
   const included=new Set(notes.map(n=>n.id));
@@ -169,10 +183,13 @@ async function transact(projectId,mode,operation,factory){
 
 function readProjectMemory(projectId,factory){return transact(projectId,"readonly",state=>state,factory)}
 
-function writeProjectMemory(projectId,expected,action,factory){return transact(projectId,"readwrite",state=>change(state,expected,action,Date.now(),globalThis.crypto.randomUUID()),factory)}
+async function writeProjectMemory(projectId,expected,action,factory){
+  const checked=action?.type==="import-repository"?{type:"import-repository",manifest:await verifySourceBlobs(action.manifest)}:action;
+  return transact(projectId,"readwrite",state=>change(state,expected,checked,Date.now(),globalThis.crypto.randomUUID()),factory);
+}
 
 function purgeProjectMemory(projectId,factory=globalThis.indexedDB){
   if(!factory)return Promise.resolve();
   return transact(projectId,"readwrite",tombstone,factory).then(()=>undefined)
 }
-export {KINDS,RELATIONS,empty,checkSnapshot,change,tombstone,compileContext,readProjectMemory,writeProjectMemory,purgeProjectMemory,validateRepoEvidence,compileRepositoryContext};
+export {KINDS,RELATIONS,empty,checkSnapshot,change,tombstone,compileContext,readProjectMemory,writeProjectMemory,purgeProjectMemory,validateRepoEvidence,verifySourceBlobs,compileRepositoryContext};
