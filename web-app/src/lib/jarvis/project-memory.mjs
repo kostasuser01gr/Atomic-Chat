@@ -75,6 +75,32 @@ function compileRepositoryContext(state,paths,budget=6000){
   return {text:encode(),includedEntries:entries.length,omittedEntries:selected.length-entries.length};
 }
 
+function validateRepositoryGraph(manifest,input){
+  const valid=validateRepoEvidence(manifest);
+  const sources=new Map((valid.sources??[]).map(source=>[source.path,source]));
+  if(!sources.size||!input||input.schema!=="jarvis.repository-graph.v1"||input.repository!==valid.repository||input.commit!==valid.commit||input.tree!==valid.tree||!Array.isArray(input.files)||input.files.length!==sources.size)throw Error("Invalid repository graph identity or coverage");
+  const languages=new Set(["rust","typescript","tsx","javascript","python"]),kinds=new Set(["class","struct","enum","trait","interface","method","function","macro","type","module","constant"]),seen=new Set();
+  const files=input.files.map(file=>{
+    const source=sources.get(file?.path);
+    if(!source||source.oid!==file.oid||seen.has(file.path))throw Error("Invalid repository graph source");
+    seen.add(file.path);
+    if(file.facts===null)return {path:file.path,oid:file.oid,facts:null};
+    const facts=file.facts,lines=source.text.split('\n');
+    if(!facts||!languages.has(facts.language)||typeof facts.syntax_errors!=="boolean"||!Array.isArray(facts.definitions)||!Array.isArray(facts.occurrences))throw Error("Invalid source facts");
+    const normalize=(rows,definitions)=>{
+      const keys=new Set();
+      return rows.map(row=>{
+        if(!row||typeof row.name!=="string"||!row.name||!Number.isSafeInteger(row.line)||row.line<1||row.line>lines.length||!lines[row.line-1].includes(row.name)||(definitions&&!kinds.has(row.kind)))throw Error("Invalid source fact location");
+        const key=JSON.stringify([row.name,row.line,definitions?row.kind:null]);
+        if(keys.has(key))throw Error("Duplicate source fact");keys.add(key);
+        return definitions?{name:row.name,line:row.line,kind:row.kind}:{name:row.name,line:row.line};
+      });
+    };
+    return {path:file.path,oid:file.oid,facts:{language:facts.language,syntax_errors:facts.syntax_errors,definitions:normalize(facts.definitions,true),occurrences:normalize(facts.occurrences,false)}};
+  });
+  return {schema:input.schema,repository:input.repository,commit:input.commit,tree:input.tree,files};
+}
+
 function checkSnapshot(state,projectId){
   if(!state||state.projectId!==projectId||!Number.isSafeInteger(state.revision)||state.revision<0||typeof state.deleted!=="boolean"||!Array.isArray(state.notes)||!Array.isArray(state.links))throw Error("Invalid stored memory");
   const ids=new Set();
@@ -83,7 +109,8 @@ function checkSnapshot(state,projectId){
   for(const l of state.links){if(!l||!ids.has(l.from)||!ids.has(l.to)||l.from===l.to||!RELATIONS.includes(l.relation))throw Error("Invalid stored link");const k=JSON.stringify([l.from,l.relation,l.to]);if(keys.has(k))throw Error("Duplicate stored link");keys.add(k)}
   if(state.checkpoint!==undefined)validateCheckpoint(state.checkpoint);
   if(state.repositoryEvidence!==undefined){validateRepoEvidence(state.repositoryEvidence);if(state.repositoryEvidence.source!=="imported-unverified"||!Number.isFinite(state.repositoryEvidence.importedAt))throw Error("Invalid repository evidence provenance")}
-  if(state.deleted&&(state.notes.length||state.links.length||state.checkpoint!==undefined||state.repositoryEvidence!==undefined))throw Error("Invalid deleted memory");
+  if(state.repositoryGraph!==undefined){if(!state.repositoryEvidence||state.repositoryGraph.source!=="local-derived"||!Number.isFinite(state.repositoryGraph.builtAt))throw Error("Invalid graph provenance");validateRepositoryGraph(state.repositoryEvidence,state.repositoryGraph)}
+  if(state.deleted&&(state.notes.length||state.links.length||state.checkpoint!==undefined||state.repositoryEvidence!==undefined||state.repositoryGraph!==undefined))throw Error("Invalid deleted memory");
   return state
 }
 
@@ -92,10 +119,17 @@ function change(state,expected,action,now,newId){
   if(state.deleted)throw Error("Project memory was deleted");
   if(state.revision!==expected)throw Error("Memory changed in another window. Reload and retry.");
   if(!action||!Number.isFinite(now)||!Number.isSafeInteger(state.revision+1))throw Error("Invalid change");
-  if(action.type==="import-repository")return checkSnapshot({...state,revision:state.revision+1,repositoryEvidence:{...validateRepoEvidence(action.manifest),source:"imported-unverified",importedAt:now}},state.projectId);
+  if(action.type==="import-repository"){
+    const next={...state,revision:state.revision+1,repositoryEvidence:{...validateRepoEvidence(action.manifest),source:"imported-unverified",importedAt:now}};
+    delete next.repositoryGraph;return checkSnapshot(next,state.projectId);
+  }
+  if(action.type==="save-repository-graph"){
+    if(!state.repositoryEvidence)throw Error("No repository evidence");
+    return checkSnapshot({...state,revision:state.revision+1,repositoryGraph:{...validateRepositoryGraph(state.repositoryEvidence,action.graph),source:"local-derived",builtAt:now}},state.projectId);
+  }
   if(action.type==="clear-repository"){
     if(!state.repositoryEvidence)throw Error("No repository evidence to clear");
-    const next={...state,revision:state.revision+1};delete next.repositoryEvidence;return checkSnapshot(next,state.projectId);
+    const next={...state,revision:state.revision+1};delete next.repositoryEvidence;delete next.repositoryGraph;return checkSnapshot(next,state.projectId);
   }
   if(action.type==="save-checkpoint")return checkSnapshot({...state,revision:state.revision+1,checkpoint:checkpointRecord(action.checkpoint,now,state.checkpoint)},state.projectId);
   if(action.type==="clear-checkpoint"){
@@ -192,4 +226,4 @@ function purgeProjectMemory(projectId,factory=globalThis.indexedDB){
   if(!factory)return Promise.resolve();
   return transact(projectId,"readwrite",tombstone,factory).then(()=>undefined)
 }
-export {KINDS,RELATIONS,empty,checkSnapshot,change,tombstone,compileContext,readProjectMemory,writeProjectMemory,purgeProjectMemory,validateRepoEvidence,verifySourceBlobs,compileRepositoryContext};
+export {KINDS,RELATIONS,empty,checkSnapshot,change,tombstone,compileContext,readProjectMemory,writeProjectMemory,purgeProjectMemory,validateRepoEvidence,verifySourceBlobs,compileRepositoryContext,validateRepositoryGraph};

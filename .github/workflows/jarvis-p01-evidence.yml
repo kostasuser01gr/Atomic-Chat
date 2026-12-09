@@ -11,6 +11,9 @@ on:
       - 'src-tauri/src/lib.rs'
       - 'web-app/src/containers/ProjectCheckpointPanel.tsx'
       - 'web-app/src/containers/RepositoryEvidencePanel.tsx'
+      - 'web-app/src/containers/RepositoryGraphPanel.tsx'
+      - 'web-app/src/containers/__tests__/RepositoryGraphPanel.test.tsx'
+      - 'src-tauri/code-index/**'
       - 'web-app/src/containers/__tests__/RepositoryEvidencePanel.test.tsx'
       - 'scripts/jarvis-export-repository-evidence.mjs'
       - 'scripts/jarvis-repository-export.test.mjs'
@@ -62,7 +65,7 @@ jobs:
           (cd core && corepack yarn build)
           git diff --exit-code -- yarn.lock src-tauri/plugins/yarn.lock extensions/yarn.lock
       - name: Verify React integration against mocked service boundaries
-        run: corepack yarn workspace @janhq/web-app exec vitest run src/containers/__tests__/KnowledgeRetrievalPanel.test.tsx src/containers/__tests__/ProjectCheckpointPanel.test.tsx src/services/projects/__tests__/deletion-recovery.test.ts src/hooks/__tests__/useThreadManagement.test.ts src/containers/__tests__/RepositoryEvidencePanel.test.tsx
+        run: corepack yarn workspace @janhq/web-app exec vitest run src/containers/__tests__/KnowledgeRetrievalPanel.test.tsx src/containers/__tests__/ProjectCheckpointPanel.test.tsx src/services/projects/__tests__/deletion-recovery.test.ts src/hooks/__tests__/useThreadManagement.test.ts src/containers/__tests__/RepositoryEvidencePanel.test.tsx src/containers/__tests__/RepositoryGraphPanel.test.tsx
       - name: Typecheck frontend
         run: corepack yarn workspace @janhq/web-app exec tsc -b
       - name: Build frontend with verified locked catalog (no package or deployment)
@@ -109,6 +112,6 @@ jobs:
           make stub-resources
           mkdir -p web-app/dist
           printf '<!doctype html>\n' > web-app/dist/index.html
-          rustup run 1.99.0 cargo test --locked --manifest-path src-tauri/Cargo.toml --lib --features test-tauri -- core::sessions::jarvis::tests:: --test-threads=1 | tee "$RUNNER_TEMP/jarvis-context-tests.log"
-          grep -F 'test result: ok. 3 passed; 0 failed;' "$RUNNER_TEMP/jarvis-context-tests.log"
+          rustup run 1.99.0 cargo test --locked --manifest-path src-tauri/Cargo.toml --lib --features test-tauri -- core::sessions::jarvis --test-threads=1 | tee "$RUNNER_TEMP/jarvis-context-tests.log"
+          grep -F 'test result: ok. 5 passed; 0 failed;' "$RUNNER_TEMP/jarvis-context-tests.log"
           git diff --exit-code -- src-tauri/Cargo.lock yarn.lock

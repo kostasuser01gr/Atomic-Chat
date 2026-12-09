@@ -188,7 +188,10 @@ pub fn symbols_in_source(language: Language, source: &str) -> Option<Vec<Symbol>
     let mut parser = Parser::new();
     parser.set_language(&support.language).ok()?;
     let tree = parser.parse(source, None)?;
+    Some(symbols_from_tree(support, &tree, source))
+}
 
+fn symbols_from_tree(support: &LanguageSupport, tree: &tree_sitter::Tree, source: &str) -> Vec<Symbol> {
     let capture_names = support.query.capture_names();
     let mut symbols = Vec::new();
     let mut cursor = QueryCursor::new();
@@ -208,7 +211,61 @@ pub fn symbols_in_source(language: Language, source: &str) -> Option<Vec<Symbol>
             });
         }
     }
-    Some(dedupe_symbols(symbols))
+    dedupe_symbols(symbols)
+}
+
+/// A syntax-derived identifier occurrence, not a resolved reference.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct IdentifierOccurrence {
+    pub name: String,
+    pub line: u32,
+}
+
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct SourceFacts {
+    pub syntax_errors: bool,
+    pub definitions: Vec<Symbol>,
+    pub occurrences: Vec<IdentifierOccurrence>,
+}
+
+/// Extract definitions and named identifier leaves from one parse.
+/// Occurrences include declarations and same-named identifiers; no name
+/// resolution or dependency claim is made. Syntax recovery is explicit.
+pub fn source_facts(language: Language, source: &str) -> Option<SourceFacts> {
+    let support = language.support();
+    let mut parser = Parser::new();
+    parser.set_language(&support.language).ok()?;
+    let tree = parser.parse(source, None)?;
+    let root = tree.root_node();
+    let mut stack = vec![root];
+    let mut occurrences = Vec::new();
+    while let Some(node) = stack.pop() {
+        let kind = node.kind();
+        if kind.contains("comment") {
+            continue;
+        }
+        if node.child_count() > 0 {
+            for index in 0..node.child_count() {
+                if let Some(child) = node.child(index) {
+                    stack.push(child);
+                }
+            }
+        } else if node.is_named() && kind.contains("identifier") {
+            if let Ok(name) = node.utf8_text(source.as_bytes()) {
+                occurrences.push(IdentifierOccurrence {
+                    name: name.to_owned(),
+                    line: node.start_position().row as u32 + 1,
+                });
+            }
+        }
+    }
+    occurrences.sort_by(|a,b| a.line.cmp(&b.line).then_with(|| a.name.cmp(&b.name)));
+    occurrences.dedup();
+    Some(SourceFacts {
+        syntax_errors: root.has_error(),
+        definitions: symbols_from_tree(support, &tree, source),
+        occurrences,
+    })
 }
 
 /// Collapse captures that landed on the same identifier.

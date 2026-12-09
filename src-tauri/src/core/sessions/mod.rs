@@ -11,6 +11,8 @@ pub mod mirror;
 pub mod resolver;
 #[cfg(desktop)]
 pub mod jarvis;
+#[cfg(desktop)]
+pub mod jarvis_source;
 
 use std::sync::Arc;
 

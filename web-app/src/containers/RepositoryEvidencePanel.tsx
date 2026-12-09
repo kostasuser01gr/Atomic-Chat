@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import RepositoryGraphPanel from '@/containers/RepositoryGraphPanel'
 import { getServiceHub } from '@/hooks/useServiceHub'
 import { getBaselineEmbeddingCatalog } from '@/services/embedding-catalog-registry'
 import { acquireEmbeddingLease, readyEmbedding, sameEmbedding } from '@/lib/jarvis/knowledge-retrieval.mjs'
@@ -125,6 +126,7 @@ export default function RepositoryEvidencePanel({ snapshot, busy, onChange, onCo
           <Button size="sm" type="button" disabled={busy||copying} onClick={async()=>{setCopying(true);setError('');try{await onCopySource(sourceSelected)}catch{setError('Copy failed or memory changed. Reload and retry.')}finally{setCopying(false)}}}>Copy source context</Button>
         </>}
       </div>}
+      <RepositoryGraphPanel snapshot={snapshot} busy={busy||semanticBusy||importing||copying} onChange={onChange} onCopySource={onCopySource} />
       {preview&&<>
         <p className="text-xs">{preview.includedEntries} included · {preview.omittedEntries} omitted by budget</p>
         <pre className="max-h-60 overflow-auto whitespace-pre-wrap break-all rounded border p-2 text-xs">{preview.text}</pre>

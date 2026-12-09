@@ -27,6 +27,9 @@ try{
   try{await writeProjectMemory('recovery-a',2,{type:'import-repository',manifest:{...manifest,sources:[{...manifest.sources[0],text:'tampered'}]}})}catch{hashRejected=true}
   check(hashRejected&&(await readProjectMemory('recovery-a')).revision===2,'durable write rejects mismatched source hash without altering revision');
   const imported=await writeProjectMemory('recovery-a',2,{type:'import-repository',manifest});check(imported.revision===3&&imported.repositoryEvidence.commit===manifest.commit,'atomic manifest import');
+  const graph={schema:'jarvis.repository-graph.v1',repository:manifest.repository,commit:manifest.commit,tree:manifest.tree,files:[{path:manifest.sources[0].path,oid:manifest.sources[0].oid,facts:{language:'typescript',syntax_errors:false,definitions:[{name:'recovery',line:1,kind:'constant'}],occurrences:[{name:'recovery',line:1}]}}]};
+  const graphed=await writeProjectMemory('recovery-a',3,{type:'save-repository-graph',graph});
+  check(graphed.revision===4&&graphed.repositoryGraph.source==='local-derived','durable repository graph save');
   const stored={state:{folders:[{id:'deletion-a',name:'Synthetic',updated_at:1},{id:'deletion-b',name:'Unrelated',updated_at:1}]},version:0};
   localStorage.setItem('deletion-fixture',JSON.stringify(stored));
   await writeProjectMemory('deletion-a',0,{type:'add',kind:'fact',title:'Retain until committed',body:'Synthetic'});
@@ -39,15 +42,16 @@ try{
   check((await readProjectMemory('deletion-a')).notes.length===1,'memory preserved until recovery');
  }else if(phase==='recover'){
   const recovered=await readProjectMemory('recovery-a');
-  check(recovered.revision===3&&recovered.checkpoint.goal===checkpoint.goal,'process restart recovery');
+  check(recovered.revision===4&&recovered.checkpoint.goal===checkpoint.goal,'process restart recovery');
   check(recovered.notes[0].title==='Legacy'&&recovered.checkpoint.commit===checkpoint.commit,'note and provenance retention');
   check(recovered.repositoryEvidence.entries[0].oid===manifest.entries[0].oid&&recovered.repositoryEvidence.source==='imported-unverified','manifest restart retention');
   check(recovered.repositoryEvidence.sources[0].text===manifest.sources[0].text&&recovered.repositoryEvidence.sources[0].oid===manifest.sources[0].oid,'verified source persists across process restart');
+  check(recovered.repositoryGraph.files[0].facts.definitions[0].name==='recovery'&&recovered.repositoryGraph.commit===manifest.commit,'repository graph persists across process restart');
   check((await readProjectMemory('recovery-b')).checkpoint===undefined,'project scope');
   let stale=false;try{await writeProjectMemory('recovery-a',1,{type:'save-checkpoint',checkpoint})}catch{stale=true}
   check(stale,'stale revision');
   await purgeProjectMemory('recovery-a');
-  const deleted=await readProjectMemory('recovery-a');check(deleted.deleted&&deleted.checkpoint===undefined&&deleted.repositoryEvidence===undefined&&deleted.notes.length===0,'purge checkpoint');
+  const deleted=await readProjectMemory('recovery-a');check(deleted.deleted&&deleted.checkpoint===undefined&&deleted.repositoryEvidence===undefined&&deleted.repositoryGraph===undefined&&deleted.notes.length===0,'purge checkpoint');
   check(readProjectState(localStorage,'deletion-fixture').state.pendingMemoryPurges.join()==='deletion-a','journal survives process restart');
   check(await recoverProjectDeletion(localStorage,'deletion-fixture','deletion-a',purgeProjectMemory),'restart cleanup executed');
   check((await readProjectMemory('deletion-a')).deleted&&readProjectState(localStorage,'deletion-fixture').state.pendingMemoryPurges.length===0,'purge and acknowledgement');
@@ -81,6 +85,6 @@ async function launch(phase,expected){
 }
 try{
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
- await launch('write',7);await launch('recover',11);
- console.log('Checkpoint, repository source and deletion process-restart acceptance: 18/18 passed');
+ await launch('write',8);await launch('recover',12);
+ console.log('Checkpoint, repository source, graph and deletion process-restart acceptance: 20/20 passed');
 }finally{server.close();await rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200})}

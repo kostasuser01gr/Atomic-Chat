@@ -9,5 +9,5 @@ mod parser;
 mod references;
 
 pub use index::{CodeIndex, IndexLimits, MatchMode, RefreshStats, SymbolHit};
-pub use parser::{identifier_occurrences, symbols_in_source, Language, Symbol, SymbolKind};
+pub use parser::{identifier_occurrences, source_facts, symbols_in_source, IdentifierOccurrence, Language, SourceFacts, Symbol, SymbolKind};
 pub use references::{find_references, Reference, ReferenceScan};

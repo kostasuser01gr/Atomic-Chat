@@ -10,8 +10,14 @@ export type RepositoryEvidence=RepositoryManifest & {source:'imported-unverified
 export function validateRepoEvidence(input:unknown):RepositoryManifest;
 export function verifySourceBlobs(manifest:unknown,subtle?:SubtleCrypto):Promise<RepositoryManifest>;
 export function compileRepositoryContext(state:MemorySnapshot,paths:string[],budget?:number):{text:string;includedEntries:number;omittedEntries:number};
-export type MemorySnapshot={projectId:string;revision:number;deleted:boolean;notes:MemoryNote[];links:MemoryLink[];checkpoint?:ProjectCheckpoint;repositoryEvidence?:RepositoryEvidence};
-export type MemoryAction={type:'add';kind:MemoryKind;title:string;body:string}|{type:'edit';id:string;kind:MemoryKind;title:string;body:string}|{type:'remove';id:string}|({type:'link'|'unlink'} & MemoryLink)|{type:'save-checkpoint';checkpoint:CheckpointInput}|{type:'clear-checkpoint'}|{type:'import-repository';manifest:RepositoryManifest}|{type:'clear-repository'};
+export type SourceDefinition={name:string;line:number;kind:'class'|'struct'|'enum'|'trait'|'interface'|'method'|'function'|'macro'|'type'|'module'|'constant'};
+export type SourceOccurrence={name:string;line:number};
+export type SourceFacts={language:'rust'|'typescript'|'tsx'|'javascript'|'python';syntax_errors:boolean;definitions:SourceDefinition[];occurrences:SourceOccurrence[]};
+export type RepositoryGraph={schema:'jarvis.repository-graph.v1';repository:string;commit:string;tree:string;files:{path:string;oid:string;facts:SourceFacts|null}[]};
+export type StoredRepositoryGraph=RepositoryGraph & {source:'local-derived';builtAt:number};
+export function validateRepositoryGraph(manifest:RepositoryManifest,input:unknown):RepositoryGraph;
+export type MemorySnapshot={projectId:string;revision:number;deleted:boolean;notes:MemoryNote[];links:MemoryLink[];checkpoint?:ProjectCheckpoint;repositoryEvidence?:RepositoryEvidence;repositoryGraph?:StoredRepositoryGraph};
+export type MemoryAction={type:'add';kind:MemoryKind;title:string;body:string}|{type:'edit';id:string;kind:MemoryKind;title:string;body:string}|{type:'remove';id:string}|({type:'link'|'unlink'} & MemoryLink)|{type:'save-checkpoint';checkpoint:CheckpointInput}|{type:'clear-checkpoint'}|{type:'import-repository';manifest:RepositoryManifest}|{type:'clear-repository'}|{type:'save-repository-graph';graph:RepositoryGraph};
 export type ContextPreview={text:string;includedNotes:number;omittedNotes:number;omittedLinks:number};
 export const KINDS:readonly MemoryKind[];
 export const RELATIONS:readonly MemoryRelation[];
