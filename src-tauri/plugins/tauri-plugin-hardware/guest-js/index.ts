@@ -36,6 +36,10 @@ export interface SystemUsage {
   cpu: number;
   used_memory: number;
   total_memory: number;
+  available_memory?: number;
+  used_swap?: number;
+  total_swap?: number;
+  memory_pressure?: 'normal'|'warning'|'critical'|null;
   gpus: GpuUsage[];
 }
 

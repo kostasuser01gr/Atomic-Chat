@@ -89,6 +89,29 @@ fn local_client() -> Result<reqwest::Client, String> {
         .build().map_err(|_| "Local HTTP initialization failed".into())
 }
 
+/// Recheck available memory at native allocation/admission boundaries. This
+/// is a live measurement, not an OS reservation or an estimate of model KV RAM.
+#[cfg(feature="hardware")]
+fn ensure_native_memory(required:usize)->Result<(),String>{
+    let sample=tauri_plugin_hardware::memory_snapshot();
+    if matches!(sample.memory_pressure,Some("warning"|"critical")){
+        return Err("OS memory pressure is elevated; local memory request deferred".into());
+    }
+    if sample.total_bytes==0||sample.available_bytes==0||required as u64>sample.available_bytes{
+        return Err("Available memory cannot accommodate the local request".into());
+    }
+    Ok(())
+}
+#[cfg(not(feature="hardware"))]
+fn ensure_native_memory(required:usize)->Result<(),String>{
+    let mut system=sysinfo::System::new();
+    system.refresh_memory();
+    if system.total_memory()==0||system.available_memory()==0||required as u64>system.available_memory(){
+        return Err("Available memory cannot accommodate the local request".into());
+    }
+    Ok(())
+}
+
 async fn read_local_json(request: reqwest::RequestBuilder) -> Result<Value, String> {
     let mut response = tokio::time::timeout(LOCAL_IDLE_TIMEOUT, request.send()).await
         .map_err(|_| "Local response headers timed out")?
@@ -102,9 +125,16 @@ async fn read_local_json(request: reqwest::RequestBuilder) -> Result<Value, Stri
             .map_err(|_| "Local response became inactive")?
             .map_err(|_| "Local response read failed")?;
         let Some(chunk) = next else { break; };
+        // Only re-probe when the buffer would need to grow. Avoid an unchecked
+        // response ceiling while retaining a real host-memory admission check.
+        if chunk.len()>bytes.capacity().saturating_sub(bytes.len()) {
+            let needed=bytes.len().checked_add(chunk.len()).ok_or("Local response size overflow")?;
+            ensure_native_memory(needed)?;
+        }
         bytes.try_reserve(chunk.len()).map_err(|_| "Insufficient memory for local response")?;
         bytes.extend_from_slice(&chunk);
     }
+    ensure_native_memory(bytes.len())?;
     serde_json::from_slice(&bytes).map_err(|_| "Invalid local response JSON".into())
 }
 
@@ -173,6 +203,7 @@ pub async fn jarvis_project_completion<R: Runtime>(
     let resolver = resolver_for(&app, &state);
     let session = resolver.find_in(&provider, &model_id).await.ok_or("Local model is not running")?;
     check_session(&session, &provider, &model_id, size_bytes)?;
+    ensure_native_memory(question.len().checked_add(context.len()).ok_or("Request size overflow")?)?;
     let client = local_client()?;
     tokio::select! {
         biased;
@@ -336,5 +367,16 @@ mod tests {
         args["provider"]=json!("openai");
         let err=harness.invoke::<Value>("jarvis_project_completion",args).unwrap_err();
         assert!(err.to_string().contains("local GGUF model"));
+    }
+
+    #[cfg(feature="hardware")]
+    #[test]
+    fn native_memory_probe_reports_actual_runner_counters() {
+        let sample=tauri_plugin_hardware::memory_snapshot();
+        assert!(sample.total_bytes>0);
+        assert!(sample.available_bytes<=sample.total_bytes);
+        assert!(sample.used_swap_bytes<=sample.total_swap_bytes);
+        assert!(matches!(sample.memory_pressure,None|Some("normal"|"warning"|"critical")));
+        println!("JARVIS_NATIVE_MEMORY_PROBE {}",serde_json::to_string(&sample).unwrap());
     }
 }

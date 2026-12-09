@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button'
 import { getServiceHub } from '@/hooks/useServiceHub'
 import { getBaselineEmbeddingCatalog } from '@/services/embedding-catalog-registry'
 import { readProjectMemory, type MemorySnapshot } from '@/lib/jarvis/project-memory.mjs'
-import { admitEmbeddingUsage } from '@/lib/jarvis/resource-admission.mjs'
+import { admitEmbeddingUsage, estimateEmbeddingPayload } from '@/lib/jarvis/resource-admission.mjs'
 import { rankNotes, graphExpand, semanticMemorySearch, readyEmbedding, sameEmbedding, acquireEmbeddingLease, type RankedNote } from '@/lib/jarvis/knowledge-retrieval.mjs'
 
 async function freshOrdinary(snapshot: MemorySnapshot) {
@@ -46,7 +46,7 @@ export default function KnowledgeRetrievalPanel({ snapshot, disabled, onSelect }
             const ready = readyEmbedding(await service.getStatus(), catalog)
             if (!ready) throw Error('No eligible ready model')
             const hybrid = await semanticMemorySearch(current,query,ready,async request=>{
-              const admission = admitEmbeddingUsage(await getServiceHub().hardware().getSystemUsage())
+              const admission = admitEmbeddingUsage(await getServiceHub().hardware().getSystemUsage(),estimateEmbeddingPayload(request,ready.dims))
               if (!admission.allowed) throw Error('Resource admission: ' + admission.reason)
               await freshOrdinary(snapshot)
               if (!sameEmbedding(ready, readyEmbedding(await service.getStatus(), catalog))) throw Error('Embedding generation changed before execution')
@@ -79,7 +79,7 @@ export default function KnowledgeRetrievalPanel({ snapshot, disabled, onSelect }
 
   return <section className="space-y-2 border rounded-md p-3" aria-label="Knowledge retrieval">
     <h3 className="text-sm font-medium">Knowledge retrieval</h3>
-    <p className="text-xs text-muted-foreground">Search your curated notes and their direct links. Optional local embeddings use a ready catalog model only (all notes in sequential batches; declared model files up to 8 GB). A fresh host usage check requires at least 2 GiB or 20% memory headroom (whichever is larger), and CPU below 80%. No model is explicitly started by this feature.</p>
+    <p className="text-xs text-muted-foreground">Search your curated notes and their direct links. Optional local embeddings use a ready catalog model only (all notes in sequential batches; declared model files up to 8 GB). A fresh host usage check uses actual available memory, OS pressure when reported, and the request payload estimate. No model is explicitly started by this feature.</p>
     <form className="flex flex-wrap gap-2" onSubmit={event => {event.preventDefault();void search(false)}}>
       <input className="min-w-0 flex-1 rounded-md border bg-background p-2 text-sm" aria-label="Search memory" value={query} disabled={disabled || busy} onChange={event => {setQuery(event.target.value);setResults([]);setStatus('')}} />
       <Button size="sm" type="submit" disabled={disabled || busy || !query.trim()}>Search</Button>

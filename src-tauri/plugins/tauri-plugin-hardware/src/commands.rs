@@ -1,5 +1,5 @@
 use crate::{
-    types::{CpuStaticInfo, SystemInfo, SystemUsage},
+    types::{CpuStaticInfo, MemorySnapshot, SystemInfo, SystemUsage},
     vendor::{nvidia, vulkan},
     SYSTEM_INFO,
 };
@@ -78,6 +78,45 @@ pub fn refresh_system_info() {
     *guard = None;
 }
 
+// Read-only macOS XNU pressure sysctl. Its handler maps the internal state
+// to the dispatch normal/warning/critical flags. No sysctl writes or privileges.
+#[cfg(target_os = "macos")]
+fn memory_pressure() -> Option<&'static str> {
+    let mut level: u32=0;
+    let mut length=std::mem::size_of::<u32>();
+    let result=unsafe {
+        libc::sysctlbyname(
+            b"kern.memorystatus_vm_pressure_level\0".as_ptr().cast(),
+            (&mut level as *mut u32).cast(),
+            &mut length,
+            std::ptr::null_mut(),
+            0,
+        )
+    };
+    if result!=0||length!=std::mem::size_of::<u32>() {return None;}
+    match level {1=>Some("normal"),2=>Some("warning"),4=>Some("critical"),_=>None}
+}
+
+#[cfg(not(target_os = "macos"))]
+fn memory_pressure() -> Option<&'static str> {None}
+
+fn snapshot_from_system(system:&System)->MemorySnapshot {
+    MemorySnapshot {
+        available_bytes:system.available_memory(),
+        total_bytes:system.total_memory(),
+        used_swap_bytes:system.used_swap(),
+        total_swap_bytes:system.total_swap(),
+        memory_pressure:memory_pressure(),
+    }
+}
+
+/// A memory-only probe, without CPU sampling sleep or GPU enumeration.
+pub fn memory_snapshot()->MemorySnapshot {
+    let mut system=System::new();
+    system.refresh_memory();
+    snapshot_from_system(&system)
+}
+
 /// Blocking usage probe (sleeps `MINIMUM_CPU_UPDATE_INTERVAL` between the two
 /// CPU refreshes). The webview reaches it through `ipc::get_system_usage`.
 pub fn get_system_usage() -> SystemUsage {
@@ -93,10 +132,15 @@ pub fn get_system_usage() -> SystemUsage {
     let cpu_usage =
         cpus.iter().map(|cpu| cpu.cpu_usage()).sum::<f32>() / (cpus.len().max(1) as f32);
 
+    let memory=snapshot_from_system(&system);
     SystemUsage {
         cpu: cpu_usage,
         used_memory: system.used_memory() / 1024 / 1024, // bytes to MiB,
         total_memory: system.total_memory() / 1024 / 1024, // bytes to MiB,
+        available_memory: memory.available_bytes / 1024 / 1024,
+        used_swap: memory.used_swap_bytes / 1024 / 1024,
+        total_swap: memory.total_swap_bytes / 1024 / 1024,
+        memory_pressure: memory.memory_pressure,
         gpus: get_system_info()
             .gpus
             .iter()

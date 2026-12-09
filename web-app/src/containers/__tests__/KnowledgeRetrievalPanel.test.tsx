@@ -75,10 +75,10 @@ describe('JARVIS knowledge integration',()=>{
     expect(screen.queryByText('Memory design')).not.toBeInTheDocument()
   })
   it('falls back under measured memory pressure without starting a model',async()=>{
-    fixture.usage.mockResolvedValue({total_memory:16384,used_memory:15000,cpu:20})
+    fixture.usage.mockResolvedValue({total_memory:16384,used_memory:15000,available_memory:1200,memory_pressure:'critical',cpu:20})
     mount()
     fireEvent.click(screen.getByRole('button',{name:'Local semantic search'}))
-    await screen.findByText(/Resource admission: memory_headroom/)
+    await screen.findByText(/Resource admission: memory_pressure/)
     expect(screen.getByText('Memory design')).toBeInTheDocument()
     expect(fixture.embed).not.toHaveBeenCalled()
     expect(fixture.load).not.toHaveBeenCalled()

@@ -62,10 +62,24 @@ pub struct GpuUsage {
     pub total_memory: u64,
 }
 
+/// Live OS memory counters, in bytes. An absent pressure level is unknown.
+#[derive(Serialize, Clone, Debug)]
+pub struct MemorySnapshot {
+    pub available_bytes: u64,
+    pub total_bytes: u64,
+    pub used_swap_bytes: u64,
+    pub total_swap_bytes: u64,
+    pub memory_pressure: Option<&'static str>,
+}
+
 #[derive(Serialize, Clone, Debug)]
 pub struct SystemUsage {
     pub cpu: f32,
     pub used_memory: u64,
     pub total_memory: u64,
+    pub available_memory: u64,
+    pub used_swap: u64,
+    pub total_swap: u64,
+    pub memory_pressure: Option<&'static str>,
     pub gpus: Vec<GpuUsage>,
 }

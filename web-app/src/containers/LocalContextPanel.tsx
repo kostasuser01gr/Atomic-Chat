@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { invoke } from '@tauri-apps/api/core'
 import { Button } from '@/components/ui/button'
 import { holdModel } from '@/lib/model-lifecycle'
+import { acquireEmbeddingLease } from '@/lib/jarvis/knowledge-retrieval.mjs'
 import { useModelProvider } from '@/hooks/useModelProvider'
 import { getServiceHub } from '@/hooks/useServiceHub'
 import { compileContext, readProjectMemory, type MemorySnapshot } from '@/lib/jarvis/project-memory.mjs'
@@ -42,6 +43,8 @@ export default function LocalContextPanel({snapshot,selected,disabled}:{snapshot
   async function ask(){
     if(!target||busy||disabled||requestInFlight||!question.trim())return
     const pinned=target
+    const release=acquireEmbeddingLease()
+    if(!release){setError('A local knowledge inference request is already active.');return}
     requestInFlight=true;setBusy(true);setError('');setAnswer(null)
     const request={id:crypto.randomUUID(),cancelled:false,started:false};active.current=request
     const hold=holdModel(pinned.provider,pinned.modelId,1800*1000)
@@ -49,7 +52,7 @@ export default function LocalContextPanel({snapshot,selected,disabled}:{snapshot
       const current=await fresh(snapshot)
       const compiled=compileContext(current,selected)
       if(!compiled.includedNotes)throw Error('Select project notes first')
-      const admission=admitEmbeddingUsage(await getServiceHub().hardware().getSystemUsage())
+      const admission=admitEmbeddingUsage(await getServiceHub().hardware().getSystemUsage(),new TextEncoder().encode(compiled.text+question).length)
       if(!admission.allowed)throw Error('Resource admission: '+admission.reason)
       await fresh(snapshot)
       if(request.cancelled)throw Error('Local memory request cancelled')
@@ -63,7 +66,7 @@ export default function LocalContextPanel({snapshot,selected,disabled}:{snapshot
       if(!sameTarget(pinned,currentTarget())||!validAnswer(response,pinned))throw Error('Local model changed or response was invalid')
       if(mounted.current)setAnswer(response)
     }catch(error){if(mounted.current)setError(request.cancelled?'Local memory request cancelled':error instanceof Error?error.message:typeof error==='string'?error:'Local request did not complete. No fallback was attempted.')}
-    finally{hold.release();active.current=null;requestInFlight=false;if(mounted.current)setBusy(false)}
+    finally{hold.release();release();active.current=null;requestInFlight=false;if(mounted.current)setBusy(false)}
   }
   return <section aria-label="Ask local model with selected memory" className="space-y-2 border rounded-md p-3">
     <h3 className="text-sm font-medium">Ask local model with selected memory</h3>

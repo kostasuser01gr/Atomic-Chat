@@ -4,7 +4,7 @@ import RepositoryGraphPanel from '@/containers/RepositoryGraphPanel'
 import { getServiceHub } from '@/hooks/useServiceHub'
 import { getBaselineEmbeddingCatalog } from '@/services/embedding-catalog-registry'
 import { acquireEmbeddingLease, readyEmbedding, sameEmbedding } from '@/lib/jarvis/knowledge-retrieval.mjs'
-import { admitEmbeddingUsage } from '@/lib/jarvis/resource-admission.mjs'
+import { admitEmbeddingUsage, estimateEmbeddingPayload } from '@/lib/jarvis/resource-admission.mjs'
 import { verifySourceBlobs, searchRepositorySources, semanticSourceSearch, compileSourceContext, type SourceHit, type SourceSelection } from '@/lib/jarvis/repository-source.mjs'
 import { compileRepositoryContext, validateRepoEvidence, readProjectMemory, type MemoryAction, type MemorySnapshot } from '@/lib/jarvis/project-memory.mjs'
 
@@ -51,7 +51,7 @@ export default function RepositoryEvidencePanel({ snapshot, busy, onChange, onCo
       if(!ready)throw Error('No eligible ready local embedding model')
       const result=await semanticSourceSearch(manifest,sourceQuery,ready,async request=>{
         await fresh()
-        const admission=admitEmbeddingUsage(await hub.hardware().getSystemUsage())
+        const admission=admitEmbeddingUsage(await hub.hardware().getSystemUsage(),estimateEmbeddingPayload(request,ready.dims))
         if(!admission.allowed)throw Error('Resource admission: '+admission.reason)
         if(!sameEmbedding(ready,readyEmbedding(await service.getStatus(),catalog)))throw Error('Local embedding session changed')
         if(controller.signal.aborted)throw Error('Source search cancelled')
