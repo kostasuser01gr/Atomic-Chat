@@ -60,7 +60,8 @@ function compileContext(state,selectedIds,budget=6000){
   const notes=[],links=[];
   const encode=()=>JSON.stringify({type:"project-memory-data",projectId:state.projectId,revision:state.revision,notes,links},null,2);
   if(encode().length>budget)throw Error("Preview budget too small");
-  for(const note of state.notes.filter(n=>requested.has(n.id))){
+  for(const id of requested){
+    const note=state.notes.find(n=>n.id===id);
     notes.push(note);if(encode().length>budget)notes.pop();
   }
   const included=new Set(notes.map(n=>n.id));

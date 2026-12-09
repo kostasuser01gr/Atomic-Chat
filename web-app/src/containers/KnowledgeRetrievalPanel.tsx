@@ -1,0 +1,96 @@
+import { useEffect, useRef, useState } from 'react'
+import { Button } from '@/components/ui/button'
+import { getServiceHub } from '@/hooks/useServiceHub'
+import { getBaselineEmbeddingCatalog } from '@/services/embedding-catalog-registry'
+import { readProjectMemory, type MemorySnapshot } from '@/lib/jarvis/project-memory.mjs'
+import { rankNotes, graphExpand, combineSemantic, readyEmbedding, sameEmbedding, buildEmbeddingInput, type RankedNote } from '@/lib/jarvis/knowledge-retrieval.mjs'
+
+// One embedding request per frontend runtime, including across project navigation.
+// This is not a process-wide or OS-level resource lock.
+let embeddingInFlight = false
+
+async function freshOrdinary(snapshot: MemorySnapshot) {
+  const policies = await getServiceHub().chatExec().secureEnvironments()
+  if (!policies || Object.prototype.hasOwnProperty.call(policies, snapshot.projectId)) throw Error('Memory unavailable for this project.')
+  const current = await readProjectMemory(snapshot.projectId)
+  if (current.deleted || current.revision !== snapshot.revision) throw Error('Memory changed. Reload the project before searching.')
+  return current
+}
+
+export default function KnowledgeRetrievalPanel({ snapshot, disabled, onSelect }: {
+  snapshot: MemorySnapshot; disabled: boolean; onSelect: (ids: string[]) => void
+}) {
+  const [query, setQuery] = useState('')
+  const [results, setResults] = useState<RankedNote[]>([])
+  const [status, setStatus] = useState('')
+  const [busy, setBusy] = useState(false)
+  const mounted = useRef(false)
+  const lock = useRef(false)
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false } }, [])
+
+  async function search(semantic: boolean) {
+    if (lock.current || disabled) return
+    lock.current = true; setBusy(true); setStatus(''); setResults([])
+    try {
+      const current = await freshOrdinary(snapshot)
+      const ranked = rankNotes(current, query)
+      let rows = graphExpand(current, ranked)
+      let message = 'Lexical + one-hop graph search · no model used.'
+      if (semantic && current.notes.length) {
+        const service = getServiceHub().embedding()
+        if (embeddingInFlight || !service.isSupported()) {
+          message = 'Local embeddings unavailable or busy. Showing lexical + graph results.'
+        } else {
+          embeddingInFlight = true
+          try {
+            const catalog = getBaselineEmbeddingCatalog().models
+            const ready = readyEmbedding(await service.getStatus(), catalog)
+            if (!ready) throw Error('No eligible ready model')
+            await freshOrdinary(snapshot)
+            if (!mounted.current) return
+            // Explicit user action only; no load(), config change, download or cloud endpoint.
+            const reply = await service.embed(buildEmbeddingInput(current, query, ready))
+            const after = readyEmbedding(await service.getStatus(), catalog)
+            if (!sameEmbedding(ready, after)) throw Error('Embedding generation changed')
+            const hybrid = combineSemantic(current, query, reply, ready.dims)
+            rows = hybrid.results
+            message = 'Hybrid local search · ' + hybrid.embeddedNotes + '/' + hybrid.eligibleNotes + ' notes embedded · ' + ready.modelId
+          } catch {
+            message = 'Local embedding search did not complete. Showing lexical + graph results.'
+          } finally { embeddingInFlight = false }
+        }
+      }
+      await freshOrdinary(snapshot)
+      if (mounted.current) { setResults(rows); setStatus(message) }
+    } catch (error) {
+      if (mounted.current) setStatus(error instanceof Error ? error.message : 'Search failed.')
+    } finally { lock.current = false; if (mounted.current) setBusy(false) }
+  }
+
+  async function selectResults() {
+    try {
+      await freshOrdinary(snapshot)
+      if (mounted.current) onSelect(results.map(row => row.id))
+    } catch { if (mounted.current) { setResults([]); setStatus('Memory changed or is unavailable. Reload the project.') } }
+  }
+
+  return <section className="space-y-2 border rounded-md p-3" aria-label="Knowledge retrieval">
+    <h3 className="text-sm font-medium">Knowledge retrieval</h3>
+    <p className="text-xs text-muted-foreground">Search your curated notes and their direct links. Optional local embeddings use a ready catalog model only (up to 12 candidate notes; declared model files up to 8 GB). No model is explicitly started by this feature.</p>
+    <form className="flex flex-wrap gap-2" onSubmit={event => {event.preventDefault();void search(false)}}>
+      <input className="min-w-0 flex-1 rounded-md border bg-background p-2 text-sm" aria-label="Search memory" value={query} maxLength={200} disabled={disabled || busy} onChange={event => {setQuery(event.target.value);setResults([]);setStatus('')}} />
+      <Button size="sm" type="submit" disabled={disabled || busy || !query.trim()}>Search</Button>
+      <Button size="sm" type="button" variant="outline" disabled={disabled || busy || !query.trim()} onClick={()=>void search(true)}>Local semantic search</Button>
+    </form>
+    {busy && <p role="status" className="text-xs">Searching…</p>}
+    {status && <p role="status" className="text-xs text-muted-foreground">{status}</p>}
+    {results.length > 0 && <>
+      <ol className="space-y-2">{results.map(row => <li key={row.id} className="rounded border p-2 text-sm break-words">
+        <p className="font-medium">{snapshot.notes.find(note=>note.id===row.id)?.title}</p>
+        <p className="text-xs text-muted-foreground">Lexical: {row.lexical.toFixed(2)} · Semantic: {row.semantic?.toFixed(2) ?? 'not measured'}</p>
+        {row.via.map(link=><p key={JSON.stringify(link)} className="text-xs">{snapshot.notes.find(note=>note.id===link.from)?.title} → {link.relation} → {snapshot.notes.find(note=>note.id===link.to)?.title}</p>)}
+      </li>)}</ol>
+      <Button size="sm" variant="outline" disabled={disabled || busy} onClick={()=>void selectResults()}>Select ranked context</Button>
+    </>}
+  </section>
+}

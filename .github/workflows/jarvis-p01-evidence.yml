@@ -6,6 +6,7 @@ on:
       - 'web-app/src/lib/jarvis/**'
       - 'web-app/src/containers/ProjectEvidencePanel.tsx'
       - 'web-app/src/containers/ProjectMemoryPanel.tsx'
+      - 'web-app/src/containers/KnowledgeRetrievalPanel.tsx'
       - 'web-app/src/hooks/useThreadManagement.ts'
       - 'scripts/jarvis-memory-browser-test.mjs'
       - 'web-app/src/routes/project/**'

@@ -1,0 +1,31 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {rankNotes,graphExpand,prepareSemantic,combineSemantic,vectorsFromReply,readyEmbedding,sameEmbedding,buildEmbeddingInput} from './knowledge-retrieval.mjs';
+function cases(check){
+  const note=(id,title,body,updatedAt=1)=>({id,title,body,updatedAt});
+  const state={deleted:false,notes:[note("a","Μνήμη","Τοπική αποθήκευση"),note("b","Rollback","restore snapshot",2),note("c","unrelated","other",3)],links:[{from:"a",to:"b",relation:"depends_on"},{from:"b",to:"c",relation:"supports"}]};
+  const bad=fn=>{try{fn();return false}catch{return true}};
+  let r=rankNotes(state,"μνημη");check("Greek accent-insensitive lexical rank",r[0].id==="a"&&r[0].lexical===0.75);
+  check("no substring false positive",rankNotes(state,"μνη")[0].score===0);
+  check("one-hop graph expansion and typed provenance",graphExpand(state,r).map(x=>x.id).join(",")==="a,b"&&graphExpand(state,r)[1].via[0].relation==="depends_on");
+  check("no results without direct hits",graphExpand(state,rankNotes(state,"unknown")).length===0);
+  check("empty and oversized queries rejected",bad(()=>rankNotes(state,"!!!"))&&bad(()=>rankNotes(state,"a".repeat(201))));
+  check("deleted memory rejected",bad(()=>rankNotes({...state,deleted:true},"memory")));
+  const p=prepareSemantic(state,"μνημη");check("deterministic candidate order",p.candidateIds.join(",")==="a,c,b");
+  const reply={status:200,body:{data:[{index:3,embedding:[0,1]},{index:1,embedding:[1,0]},{index:0,embedding:[1,0]},{index:2,embedding:[1,0]}]}};
+  const hybrid=combineSemantic(state,"μνημη",reply,2);
+  check("semantic match and lexical ranking",hybrid.results[0].id==="a"&&hybrid.results.some(x=>x.id==="c"&&x.semantic===1)&&hybrid.embeddedNotes===3);
+  check("response indices honored",vectorsFromReply(reply,4,2)[3][1]===1);
+  check("duplicate indices rejected",bad(()=>vectorsFromReply({status:200,body:{data:[{index:0,embedding:[1]},{index:0,embedding:[1]}]}},2,1)));
+  check("zero nonfinite and shape errors rejected",bad(()=>vectorsFromReply({status:200,body:{data:[{index:0,embedding:[0]}]}},1,1))&&bad(()=>vectorsFromReply({status:200,body:{data:[{index:0,embedding:[Infinity]}]}},1,1))&&bad(()=>vectorsFromReply(reply,4,3)));
+  check("HTTP error rejected",bad(()=>vectorsFromReply({...reply,status:500},4,2)));
+  const many={...state,notes:Array.from({length:100},(_,i)=>note("n"+i,"note","x".repeat(1200),i)),links:[]};const bounded=prepareSemantic(many,"note");
+  check("bounded batch and text",bounded.inputs.length===13&&bounded.inputs.every(x=>x.length<=1000));
+  const status={state:"ready",enabled:true,model_id:"local",pid:42,since:10,dims:2,modalities:["text"]};
+  const model={id:"local",engine:"llamacpp-upstream",dims:2,modalities:["text"],files:[{bytes:1000}],prompts:{query:"q: ",document:"d: "}};
+  const ready=readyEmbedding(status,[model]);check("ready catalog model admitted",ready?.declaredBytes===1000);
+  check("no idle, unknown or oversized model admission",!readyEmbedding({...status,state:"idle"},[model])&&!readyEmbedding(status,[])&&!readyEmbedding(status,[{...model,files:[{bytes:8_000_000_001}]}]));
+  check("model identity and generation match",sameEmbedding(ready,ready)&&!sameEmbedding(ready,{...ready,pid:43})&&!sameEmbedding(ready,{...ready,since:11}));
+  const request=buildEmbeddingInput(state,"μνημη",ready);check("catalog-specific prefixes and model pin",request.input[0]==="q: μνημη"&&request.input[1].startsWith("d: ")&&request.model==="local");
+}
+test('bounded hybrid retrieval and graph contracts',()=>{let n=0;cases((label,ok)=>{assert.ok(ok,label);n++});assert.equal(n,17)});

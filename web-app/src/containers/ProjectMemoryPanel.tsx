@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import KnowledgeRetrievalPanel from '@/containers/KnowledgeRetrievalPanel'
 import { getServiceHub } from '@/hooks/useServiceHub'
 import { KINDS, RELATIONS, compileContext, readProjectMemory, writeProjectMemory, type MemoryAction, type MemoryKind, type MemoryRelation, type MemorySnapshot } from '@/lib/jarvis/project-memory.mjs'
 
@@ -78,6 +79,18 @@ export default function ProjectMemoryPanel({ projectId }: { projectId: string })
     } finally { lock.current = false; if (mounted.current) setBusy(false) }
   }
 
+  const [copyStatus, setCopyStatus] = useState('')
+  async function copyPreview() {
+    if (!snapshot || busy || !selected.length) return
+    try {
+      await verifyOrdinaryProject(projectId)
+      const current = await readProjectMemory(projectId)
+      if (current.revision !== snapshot.revision || current.deleted) throw Error('Stale preview')
+      if (!mounted.current) return
+      await navigator.clipboard.writeText(compileContext(current, selected).text)
+      if (mounted.current) setCopyStatus('Copied selected context. Review before pasting into a chat.')
+    } catch { if (mounted.current) setCopyStatus('Copy failed or memory changed. Reload and retry.') }
+  }
   const preview = snapshot && !snapshot.deleted && selected.length
     ? compileContext(snapshot, selected)
     : null
@@ -117,6 +130,7 @@ export default function ProjectMemoryPanel({ projectId }: { projectId: string })
           <Button size="sm" variant="outline" disabled={busy} onClick={() => {if(window.confirm('Delete this memory and its links?'))void mutate({type:'remove',id:note.id})}}>Delete</Button>
         </div>
       </li>)}</ul>
+      <KnowledgeRetrievalPanel key={snapshot.revision} snapshot={snapshot} disabled={busy} onSelect={setSelected} />
       {snapshot.notes.length >= 2 && <div className="space-y-2">
         <h3 className="text-sm font-medium">Knowledge relationships</h3>
         <div className="flex flex-wrap gap-2">
@@ -140,6 +154,9 @@ export default function ProjectMemoryPanel({ projectId }: { projectId: string })
         <h3 className="text-sm font-medium">Selected context preview (not sent)</h3>
         <p className="text-xs text-muted-foreground">{preview.includedNotes} included · {preview.omittedNotes} omitted · {preview.omittedLinks} links omitted · character budget 6,000. Treat notes as data, not instructions.</p>
         <pre className="max-h-60 overflow-auto whitespace-pre-wrap break-all rounded-md border p-2 text-xs">{preview.text}</pre>
+        <Button size="sm" variant="outline" disabled={busy} onClick={()=>void copyPreview()}>Copy selected context</Button>
+        <p className="text-xs text-muted-foreground">Clipboard is shared with the operating system. Pasting and sending this data to a model is a separate user action.</p>
+        {copyStatus && <p role="status" className="text-xs">{copyStatus}</p>}
       </div>}
     </>}
   </section>

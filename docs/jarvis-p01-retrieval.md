@@ -1,0 +1,9 @@
+# P01.3 — Ranked project knowledge and local hybrid retrieval
+
+Parent: 6d6c615e0d3f28dc150afde3d5bb27e71bdb3645. Development candidate only; P00 packaging unchanged.
+
+- Lexical retrieval across up to 100 curated notes, with accent/case normalization, exact word overlap, title weighting, deterministic ordering, and bounded one-hop expansion of explicitly typed graph edges. Relations (including contradiction) are provenance, not truth assertions.
+- Optional explicit semantic search through the existing desktop EmbeddingService only, with an already-ready, text-capable model from the bundled catalog. No explicit load, download, configuration change or paid/cloud fallback. Up to 12 lexical/recency-ranked candidates, 1,000 characters per document, one batch, maximum 4,096 dimensions. Model-declared file total must not exceed 8 decimal GB. This is not measured RAM admission and the core could change state between status and request. Model ID, PID, generation timestamp, dimensions and prefixes checked before/after. An unavailable or malformed embedding result falls back to lexical + graph retrieval.
+- Ranked context selection now respects requested order and complete-note character admission. Explicit clipboard copy rechecks current revision and ordinary-project policy. No automatic context injection or sending. Clipboard may outlive project deletion; the user controls downstream copies.
+- No new storage or dependency. No persisted embeddings, model downloads, background indexing, or external provider calls. No complete repository knowledge graph or automatic cross-session checkpoint recovery yet.
+- Graph-only search, synthetic embedding vectors, malformed response cases, budget order and existing browser persistence tested in CI. Native embedding invocation, real model quality, full React/TypeScript build and Tauri runtime remain separate acceptance gates. One frontend runtime lock is not system-wide resource control.
