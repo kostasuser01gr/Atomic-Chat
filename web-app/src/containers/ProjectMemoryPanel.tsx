@@ -1,3 +1,4 @@
+import ProjectSearchPanel from '@/containers/ProjectSearchPanel'
 import ProjectTasksPanel from '@/containers/ProjectTasksPanel'
 import ProjectCanvasPanel from '@/containers/ProjectCanvasPanel'
 import { useEffect, useRef, useState } from 'react'
@@ -146,6 +147,7 @@ export default function ProjectMemoryPanel({ projectId }: { projectId: string })
     {busy && <p role="status" className="text-sm">Working…</p>}
     {snapshot?.deleted && <p role="status">Project memory has been deleted.</p>}
     {snapshot && !snapshot.deleted && <>
+      <ProjectSearchPanel snapshot={snapshot} busy={busy} />
       <ProjectTasksPanel snapshot={snapshot} busy={busy} onChange={mutate} />
       <ProjectCanvasPanel snapshot={snapshot} busy={busy} onChange={mutate} />
       <ProjectSourceIntakePanel snapshot={snapshot} busy={busy} onChange={mutate} />
