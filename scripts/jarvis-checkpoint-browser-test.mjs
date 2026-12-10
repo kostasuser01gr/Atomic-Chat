@@ -9,6 +9,7 @@ const fixtureSource='export const recovery = true;\n';
 const fixtureOid=createHash('sha1').update('blob '+Buffer.byteLength(fixtureSource)+'\0').update(fixtureSource).digest('hex');
 const profile=await mkdtemp(join(tmpdir(),'jarvis-recovery-'));
 const module=await readFile(new URL('../web-app/src/lib/jarvis/project-memory.mjs',import.meta.url));
+const adaptive=await readFile(new URL('../web-app/src/lib/jarvis/adaptive-project.mjs',import.meta.url));
 const storageModule=await readFile(new URL('../web-app/src/lib/jarvis/project-storage.mjs',import.meta.url));
 const page=`<!doctype html><meta charset="utf-8"><script type="module">
 import {readProjectMemory,writeProjectMemory,purgeProjectMemory} from '/memory.mjs';
@@ -63,6 +64,7 @@ try{
 let pending;
 const server=createServer((req,res)=>{
  if(req.url==='/memory.mjs'){res.setHeader('content-type','text/javascript');res.end(module)}
+ else if(req.url==='/adaptive-project.mjs'){res.setHeader('content-type','text/javascript');res.end(adaptive)}
  else if(req.url==='/storage.mjs'){res.setHeader('content-type','text/javascript');res.end(storageModule)}
  else if(req.url==='/result?phase='+pending?.phase&&req.method==='POST'){
   let body='';req.on('data',chunk=>{body+=chunk;if(body.length>4096)req.destroy()});req.on('end',()=>{res.end('ok');try{pending.resolve(JSON.parse(body))}catch{pending.resolve({error:'Invalid result'})}})

@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import ProjectAdaptationPanel from '@/containers/ProjectAdaptationPanel'
+import { canRefreshConflict } from '@/lib/jarvis/adaptive-project.mjs'
 import KnowledgeRetrievalPanel from '@/containers/KnowledgeRetrievalPanel'
 import LocalContextPanel from '@/containers/LocalContextPanel'
 import ProjectCheckpointPanel from '@/containers/ProjectCheckpointPanel'
@@ -62,24 +64,44 @@ export default function ProjectMemoryPanel({ projectId }: { projectId: string })
     } finally { lock.current = false; if (mounted.current) setBusy(false) }
   }
 
-  async function mutate(action: MemoryAction) {
-    if (!snapshot || lock.current || snapshot.deleted) return
+  async function mutate(action: MemoryAction): Promise<boolean> {
+    if (!snapshot || lock.current || snapshot.deleted) return false
     lock.current = true; setBusy(true); setError('')
     try {
       await verifyOrdinaryProject(projectId)
       const state = await writeProjectMemory(projectId, snapshot.revision, action)
-      if (!mounted.current) return
+      if (!mounted.current) return false
       setSnapshot(state)
       setSelected(old => old.filter(id => state.notes.some(note => note.id === id)))
       if (action.type === 'add' || action.type === 'edit' || (action.type === 'remove' && editing === action.id)) {
         setTitle(''); setBody(''); setEditing(null)
       }
       if (action.type === 'remove') { setFrom(''); setTo('') }
+      return true
     } catch (failure) {
+      if (mounted.current && canRefreshConflict(snapshot, failure)) {
+        try {
+          await verifyOrdinaryProject(projectId)
+          const fresh = await readProjectMemory(projectId)
+          await verifyOrdinaryProject(projectId)
+          if (mounted.current && !fresh.deleted) {
+            setSnapshot(fresh)
+            setSelected(old => old.filter(id => fresh.notes.some(note => note.id === id)))
+            setEditing(null); setTitle(''); setBody(''); setFrom(''); setTo('')
+            setError('Memory refreshed after a conflict. The previous edit was not saved or retried. Review before submitting again.')
+            return false
+          }
+        } catch { /* No automatic write or policy bypass. */ }
+      }
+      if (mounted.current && action.type.startsWith('adaptive-') && failure instanceof Error && /^(Invalid or duplicate adaptive rule|Adaptive learning is off|Adaptive rule not found)$/.test(failure.message)) {
+        setError(failure.message)
+        return false
+      }
       if (mounted.current) {
         setError(failure instanceof Error ? failure.message : 'Memory change failed. Reload to retry.')
         setSnapshot(null); setSelected([]); setEditing(null); setTitle(''); setBody('')
       }
+      return false
     } finally { lock.current = false; if (mounted.current) setBusy(false) }
   }
 
@@ -109,6 +131,7 @@ export default function ProjectMemoryPanel({ projectId }: { projectId: string })
     {busy && <p role="status" className="text-sm">Working…</p>}
     {snapshot?.deleted && <p role="status">Project memory has been deleted.</p>}
     {snapshot && !snapshot.deleted && <>
+      <ProjectAdaptationPanel key={'adaptive:'+snapshot.revision} snapshot={snapshot} busy={busy} onChange={mutate} />
       <ProjectCheckpointPanel key={snapshot.revision} checkpoint={snapshot.checkpoint} busy={busy} onChange={action=>void mutate(action)} />
       <RepositoryEvidencePanel key={'repository:'+snapshot.revision} snapshot={snapshot} busy={busy} onChange={action=>void mutate(action)} onCopy={async paths=>{
         await verifyOrdinaryProject(projectId)
@@ -170,7 +193,7 @@ export default function ProjectMemoryPanel({ projectId }: { projectId: string })
       </div>}
       {preview && <div className="space-y-2">
         <h3 className="text-sm font-medium">Selected context preview (not sent)</h3>
-        <p className="text-xs text-muted-foreground">{preview.includedNotes} included · {preview.omittedNotes} omitted · {preview.omittedLinks} links omitted · {preview.text.length} characters. Treat notes as data, not instructions.</p>
+        <p className="text-xs text-muted-foreground">{preview.includedNotes} included · {preview.omittedNotes} omitted · {preview.omittedLinks} links omitted · {preview.includedPreferences ?? 0} learned preferences included · {preview.omittedPreferences ?? 0} omitted · {preview.text.length} characters. Treat notes as data, not instructions.</p>
         <pre className="max-h-60 overflow-auto whitespace-pre-wrap break-all rounded-md border p-2 text-xs">{preview.text}</pre>
         <Button size="sm" variant="outline" disabled={busy} onClick={()=>void copyPreview()}>Copy selected context</Button>
         <p className="text-xs text-muted-foreground">Clipboard is shared with the operating system. Pasting and sending this data to a model is a separate user action.</p>

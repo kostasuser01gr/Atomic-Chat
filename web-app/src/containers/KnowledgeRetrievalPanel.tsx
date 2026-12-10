@@ -1,3 +1,4 @@
+import { canRecoverSearch } from '@/lib/jarvis/adaptive-project.mjs'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { getServiceHub } from '@/hooks/useServiceHub'
@@ -39,6 +40,7 @@ export default function KnowledgeRetrievalPanel({ snapshot, disabled, onSelect }
         const service = getServiceHub().embedding()
         const release = service.isSupported() ? acquireEmbeddingLease() : null
         if (!release) {
+          if (!canRecoverSearch(current, controller.signal)) throw Error('Local embeddings unavailable or busy. Automatic recovery is off.')
           message = 'Local embeddings unavailable or busy. Showing lexical + graph results.'
         } else {
           try {
@@ -59,6 +61,7 @@ export default function KnowledgeRetrievalPanel({ snapshot, disabled, onSelect }
             message = 'Hybrid local search · ' + hybrid.embeddedNotes + '/' + hybrid.eligibleNotes + ' notes embedded · ' + ready.modelId
           } catch (error) {
             const reason = controller.signal.aborted?'Memory semantic search cancelled.':error instanceof Error && error.message.startsWith('Resource admission: ') ? error.message : 'Local embedding search did not complete.'
+            if (!canRecoverSearch(current, controller.signal)) throw Error(reason)
             message = reason + ' Showing lexical + graph results.'
           } finally { release() }
         }

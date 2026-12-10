@@ -1,3 +1,4 @@
+import type { AdaptiveAction, ProjectAdaptation } from './adaptive-project.mjs';
 export type MemoryKind='fact'|'decision'|'procedure'|'failure'|'goal';
 export type MemoryRelation='supports'|'depends_on'|'supersedes'|'contradicts';
 export type MemoryNote={id:string;kind:MemoryKind;title:string;body:string;source:'manual';createdAt:number;updatedAt:number};
@@ -17,9 +18,9 @@ export type SourceFacts={language:'rust'|'typescript'|'tsx'|'javascript'|'python
 export type RepositoryGraph={schema:'jarvis.repository-graph.v1';repository:string;commit:string;tree:string;files:{path:string;oid:string;facts:SourceFacts|null}[]};
 export type StoredRepositoryGraph=RepositoryGraph & {source:'local-derived';builtAt:number};
 export function validateRepositoryGraph(manifest:RepositoryManifest,input:unknown):RepositoryGraph;
-export type MemorySnapshot={projectId:string;revision:number;deleted:boolean;notes:MemoryNote[];links:MemoryLink[];checkpoint?:ProjectCheckpoint;repositoryEvidence?:RepositoryEvidence;repositoryGraph?:StoredRepositoryGraph};
-export type MemoryAction={type:'add';kind:MemoryKind;title:string;body:string}|{type:'edit';id:string;kind:MemoryKind;title:string;body:string}|{type:'remove';id:string}|({type:'link'|'unlink'} & MemoryLink)|{type:'save-checkpoint';checkpoint:CheckpointInput}|{type:'clear-checkpoint'}|{type:'import-repository';manifest:RepositoryManifest}|{type:'clear-repository'}|{type:'save-repository-graph';graph:RepositoryGraph};
-export type ContextPreview={text:string;includedNotes:number;omittedNotes:number;omittedLinks:number};
+export type MemorySnapshot={projectId:string;revision:number;deleted:boolean;notes:MemoryNote[];links:MemoryLink[];checkpoint?:ProjectCheckpoint;repositoryEvidence?:RepositoryEvidence;repositoryGraph?:StoredRepositoryGraph;adaptation?:ProjectAdaptation};
+export type MemoryAction=AdaptiveAction|{type:'add';kind:MemoryKind;title:string;body:string}|{type:'edit';id:string;kind:MemoryKind;title:string;body:string}|{type:'remove';id:string}|({type:'link'|'unlink'} & MemoryLink)|{type:'save-checkpoint';checkpoint:CheckpointInput}|{type:'clear-checkpoint'}|{type:'import-repository';manifest:RepositoryManifest}|{type:'clear-repository'}|{type:'save-repository-graph';graph:RepositoryGraph};
+export type ContextPreview={text:string;includedNotes:number;omittedNotes:number;omittedLinks:number;includedPreferences?:number;omittedPreferences?:number};
 export const KINDS:readonly MemoryKind[];
 export const RELATIONS:readonly MemoryRelation[];
 export function readProjectMemory(projectId:string,factory?:IDBFactory):Promise<MemorySnapshot>;

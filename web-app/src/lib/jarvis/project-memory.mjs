@@ -1,3 +1,4 @@
+import { activeAdaptiveRules, changeAdaptation, validateAdaptation } from "./adaptive-project.mjs";
 // Local, explicitly curated project memory. No network or model calls.
 const KINDS=["fact","decision","procedure","failure","goal"], RELATIONS=["supports","depends_on","supersedes","contradicts"];
 function scope(value){if(typeof value!=="string"||!value.trim()||value.length>200)throw Error("Invalid project ID");return value}
@@ -118,17 +119,21 @@ function checkSnapshot(state,projectId){
   const keys=new Set();
   for(const l of state.links){if(!l||!ids.has(l.from)||!ids.has(l.to)||l.from===l.to||!RELATIONS.includes(l.relation))throw Error("Invalid stored link");const k=JSON.stringify([l.from,l.relation,l.to]);if(keys.has(k))throw Error("Duplicate stored link");keys.add(k)}
   if(state.checkpoint!==undefined)validateCheckpoint(state.checkpoint);
+  if(state.adaptation!==undefined)validateAdaptation(state.adaptation);
   if(state.repositoryEvidence!==undefined){validateRepoEvidence(state.repositoryEvidence);if(state.repositoryEvidence.source!=="imported-unverified"||!Number.isFinite(state.repositoryEvidence.importedAt))throw Error("Invalid repository evidence provenance")}
   if(state.repositoryGraph!==undefined){if(!state.repositoryEvidence||state.repositoryGraph.source!=="local-derived"||!Number.isFinite(state.repositoryGraph.builtAt))throw Error("Invalid graph provenance");validateRepositoryGraph(state.repositoryEvidence,state.repositoryGraph)}
-  if(state.deleted&&(state.notes.length||state.links.length||state.checkpoint!==undefined||state.repositoryEvidence!==undefined||state.repositoryGraph!==undefined))throw Error("Invalid deleted memory");
+  if(state.deleted&&(state.adaptation!==undefined||state.notes.length||state.links.length||state.checkpoint!==undefined||state.repositoryEvidence!==undefined||state.repositoryGraph!==undefined))throw Error("Invalid deleted memory");
   return state
 }
 
 function change(state,expected,action,now,newId){
   checkSnapshot(state,state.projectId);
   if(state.deleted)throw Error("Project memory was deleted");
-  if(state.revision!==expected)throw Error("Memory changed in another window. Reload and retry.");
+  if(state.revision!==expected){const conflict=Error("Memory changed in another window. Reload and retry.");conflict.name="ProjectMemoryConflictError";throw conflict;}
   if(!action||!Number.isFinite(now)||!Number.isSafeInteger(state.revision+1))throw Error("Invalid change");
+  if(typeof action.type==="string"&&action.type.startsWith("adaptive-")){
+    return checkSnapshot({...state,revision:state.revision+1,adaptation:changeAdaptation(state,action,newId)},state.projectId);
+  }
   if(action.type==="import-repository"){
     const next={...state,revision:state.revision+1,repositoryEvidence:{...validateRepoEvidence(action.manifest),source:"imported-unverified",importedAt:now}};
     delete next.repositoryGraph;return checkSnapshot(next,state.projectId);
@@ -181,8 +186,9 @@ function compileContext(state,selectedIds,budget=Infinity){
   checkSnapshot(state,state.projectId);
   if(state.deleted||!Array.isArray(selectedIds)||(budget!==Infinity&&(!Number.isSafeInteger(budget)||budget<1)))throw Error("Invalid preview request");
   const requested=new Set(selectedIds),byId=new Map(state.notes.map(note=>[note.id,note]));if([...requested].some(id=>!byId.has(id)))throw Error("Unknown selected note");
-  const notes=[],links=[];
-  const encode=()=>JSON.stringify({type:"project-memory-data",projectId:state.projectId,revision:state.revision,notes,links},null,2);
+  const notes=[],links=[],preferences=[];
+  const rules=activeAdaptiveRules(state);
+  const encode=()=>JSON.stringify({type:"project-memory-data",projectId:state.projectId,revision:state.revision,notes,links,...(preferences.length?{preferences}:{})},null,2);
   if(encode().length>budget)throw Error("Preview budget too small");
   for(const id of requested){
     const note=byId.get(id);
@@ -191,7 +197,8 @@ function compileContext(state,selectedIds,budget=Infinity){
   const included=new Set(notes.map(n=>n.id));
   const eligible=state.links.filter(l=>included.has(l.from)&&included.has(l.to));
   for(const link of eligible){links.push(link);if(budget!==Infinity&&encode().length>budget)links.pop()}
-  return {text:encode(),includedNotes:notes.length,omittedNotes:requested.size-notes.length,omittedLinks:eligible.length-links.length}
+  for(const rule of rules){preferences.push(rule);if(budget!==Infinity&&encode().length>budget)preferences.pop()}
+  return {text:encode(),includedNotes:notes.length,omittedNotes:requested.size-notes.length,omittedLinks:eligible.length-links.length,...(rules.length?{includedPreferences:preferences.length,omittedPreferences:rules.length-preferences.length}:{})}
 }
 
 function openMemoryDb(factory=globalThis.indexedDB){
