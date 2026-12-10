@@ -7,6 +7,7 @@ import {join} from 'node:path';
 import assert from 'node:assert/strict';
 const profile=await mkdtemp(join(tmpdir(),'jarvis-memory-test-'));
 const module=await readFile(new URL('../web-app/src/lib/jarvis/project-memory.mjs',import.meta.url));
+const brief=await readFile(new URL('../web-app/src/lib/jarvis/project-research-brief.mjs',import.meta.url));
 const tasks=await readFile(new URL('../web-app/src/lib/jarvis/project-tasks.mjs',import.meta.url));
 const searchModule=await readFile(new URL('../web-app/src/lib/jarvis/project-search.mjs',import.meta.url));
 const canvas=await readFile(new URL('../web-app/src/lib/jarvis/project-canvas.mjs',import.meta.url));
@@ -16,6 +17,7 @@ const adaptive=await readFile(new URL('../web-app/src/lib/jarvis/adaptive-projec
 const page=`<!doctype html><meta charset="utf-8"><script type="module">
 import {readProjectMemory,writeProjectMemory,purgeProjectMemory,compileContext} from '/memory.mjs';
 import {searchProject} from '/project-search.mjs';
+import {createResearchBrief} from '/project-research-brief.mjs';
 import {makePreferenceComparison,runPreferenceComparison} from '/local-preference-comparison.mjs';
 let n=0;const check=(condition,label)=>{if(!condition)throw Error(label);n++};
 try{
@@ -61,6 +63,17 @@ try{
  const found=searchProject(await readProjectMemory('synthetic-a'),'visible in project');
  check(found.hits.some(h=>h.kind==='source')&&found.hits.some(h=>h.kind==='task'),'bounded project search covers stored sources and tasks');
  check(searchProject(await readProjectMemory('synthetic-b'),'visible in project').matched===0,'project search cannot cross the snapshot');
+ const beforeBrief=await readProjectMemory('synthetic-a');
+ const action=createResearchBrief(beforeBrief,[importedNotes[0].id]);
+ check((await readProjectMemory('synthetic-a')).canvas===undefined,'research preview is read only');
+ await writeProjectMemory('synthetic-a',beforeBrief.revision,action);
+ const savedBrief=await readProjectMemory('synthetic-a');
+ check(savedBrief.canvas[0].versions[0].body===action.body&&savedBrief.canvas[0].format==='text','brief accepted as plain Canvas and persisted');
+ let otherBriefBlocked=false;
+ try{ createResearchBrief(await readProjectMemory('synthetic-b'),[importedNotes[0].id]); }catch{ otherBriefBlocked=true; }
+ check(otherBriefBlocked&&(await readProjectMemory('synthetic-b')).canvas===undefined,'brief cannot use or create records in another project');
+ const staleBrief=await Promise.allSettled([writeProjectMemory('synthetic-a',beforeBrief.revision,action)]);
+ check(staleBrief[0].status==='rejected'&&(await readProjectMemory('synthetic-a')).canvas.length===1,'stale brief cannot write again');
  await purgeProjectMemory('synthetic-a');const deleted=await readProjectMemory('synthetic-a');check(deleted.deleted&&deleted.notes.length===0&&deleted.links.length===0&&deleted.adaptation===undefined,'purge');
  let rejected=false;try{await writeProjectMemory('synthetic-a',deleted.revision,{type:'add',kind:'fact',title:'Stale',body:'Fixture'})}catch{rejected=true}
  check(rejected,'no stale resurrection');
@@ -72,6 +85,7 @@ let done;const outcome=new Promise(resolve=>{done=resolve});
 const server=createServer((req,res)=>{
  if(req.url==='/memory.mjs'||req.url==='/project-memory.mjs'){res.setHeader('content-type','text/javascript');res.end(module)}
  else if(req.url==='/project-search.mjs'){res.setHeader('content-type','text/javascript');res.end(searchModule)}
+ else if(req.url==='/project-research-brief.mjs'){res.setHeader('content-type','text/javascript');res.end(brief)}
  else if(req.url==='/project-tasks.mjs'){res.setHeader('content-type','text/javascript');res.end(tasks)}
  else if(req.url==='/project-canvas.mjs'){res.setHeader('content-type','text/javascript');res.end(canvas)}
  else if(req.url==='/source-intake.mjs'){res.setHeader('content-type','text/javascript');res.end(intake)}
@@ -86,5 +100,5 @@ try{
  chrome=spawn(process.env.JARVIS_CHROME||'google-chrome',['--headless','--no-sandbox','--disable-gpu','--disable-background-networking','--no-first-run','--disable-sync','--user-data-dir='+profile,'http://127.0.0.1:'+server.address().port],{stdio:'ignore'});
  chrome.once('error',error=>done({error:String(error)}));chrome.once('exit',code=>done({error:'Chrome exited '+code}));
  const result=await Promise.race([outcome,new Promise(resolve=>{timer=setTimeout(()=>resolve({error:'Browser test timed out'}),30000)})]);
- assert.equal(result.error,undefined,result.error);assert.equal(result.n,24);console.log('IndexedDB browser acceptance: '+result.n+'/24 passed');
+ assert.equal(result.error,undefined,result.error);assert.equal(result.n,28);console.log('IndexedDB browser acceptance: '+result.n+'/28 passed');
 }finally{clearTimeout(timer);if(chrome&&chrome.exitCode===null){chrome.kill();await Promise.race([new Promise(resolve=>chrome.once('exit',resolve)),new Promise(resolve=>setTimeout(resolve,2000))])}server.close();await rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200})}
