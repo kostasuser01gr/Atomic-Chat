@@ -1,3 +1,4 @@
+import { changeTask, validateTasks } from "./project-tasks.mjs";
 import { changeCanvas, validateCanvas } from "./project-canvas.mjs";
 import { checkSourceReview, normalizeSourceReview, previewSourceImport } from "./source-intake.mjs";
 import { activeAdaptiveRules, changeAdaptation, validateAdaptation } from "./adaptive-project.mjs";
@@ -123,9 +124,10 @@ function checkSnapshot(state,projectId){
   if(state.checkpoint!==undefined)validateCheckpoint(state.checkpoint);
   if(state.adaptation!==undefined)validateAdaptation(state.adaptation);
   if(state.canvas!==undefined)validateCanvas(state.canvas);
+  if(state.tasks!==undefined)validateTasks(state.tasks);
   if(state.repositoryEvidence!==undefined){validateRepoEvidence(state.repositoryEvidence);if(state.repositoryEvidence.source!=="imported-unverified"||!Number.isFinite(state.repositoryEvidence.importedAt))throw Error("Invalid repository evidence provenance")}
   if(state.repositoryGraph!==undefined){if(!state.repositoryEvidence||state.repositoryGraph.source!=="local-derived"||!Number.isFinite(state.repositoryGraph.builtAt))throw Error("Invalid graph provenance");validateRepositoryGraph(state.repositoryEvidence,state.repositoryGraph)}
-  if(state.deleted&&(state.canvas!==undefined||state.adaptation!==undefined||state.notes.length||state.links.length||state.checkpoint!==undefined||state.repositoryEvidence!==undefined||state.repositoryGraph!==undefined))throw Error("Invalid deleted memory");
+  if(state.deleted&&(state.tasks!==undefined||state.canvas!==undefined||state.adaptation!==undefined||state.notes.length||state.links.length||state.checkpoint!==undefined||state.repositoryEvidence!==undefined||state.repositoryGraph!==undefined))throw Error("Invalid deleted memory");
   return state
 }
 
@@ -134,6 +136,9 @@ function change(state,expected,action,now,newId){
   if(state.deleted)throw Error("Project memory was deleted");
   if(state.revision!==expected){const conflict=Error("Memory changed in another window. Reload and retry.");conflict.name="ProjectMemoryConflictError";throw conflict;}
   if(!action||!Number.isFinite(now)||!Number.isSafeInteger(state.revision+1))throw Error("Invalid change");
+  if(typeof action.type==="string"&&action.type.startsWith("task-")){
+    return checkSnapshot({...state,revision:state.revision+1,tasks:changeTask(state.tasks??[],action,now,newId)},state.projectId);
+  }
   if(typeof action.type==="string"&&action.type.startsWith("canvas-")){
     return checkSnapshot({...state,revision:state.revision+1,canvas:changeCanvas(state.canvas??[],action,now,newId)},state.projectId);
   }

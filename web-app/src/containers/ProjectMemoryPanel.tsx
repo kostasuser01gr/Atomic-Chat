@@ -1,3 +1,4 @@
+import ProjectTasksPanel from '@/containers/ProjectTasksPanel'
 import ProjectCanvasPanel from '@/containers/ProjectCanvasPanel'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -95,7 +96,7 @@ export default function ProjectMemoryPanel({ projectId }: { projectId: string })
           }
         } catch { /* No automatic write or policy bypass. */ }
       }
-      if (mounted.current && action.type.startsWith('canvas-') && failure instanceof Error && failure.message.startsWith('Canvas: ')) {
+      if (mounted.current && (action.type.startsWith('canvas-') || action.type.startsWith('task-')) && failure instanceof Error && /^(Canvas|Project task): /.test(failure.message)) {
         setError(failure.message)
         return false
       }
@@ -145,6 +146,7 @@ export default function ProjectMemoryPanel({ projectId }: { projectId: string })
     {busy && <p role="status" className="text-sm">Working…</p>}
     {snapshot?.deleted && <p role="status">Project memory has been deleted.</p>}
     {snapshot && !snapshot.deleted && <>
+      <ProjectTasksPanel snapshot={snapshot} busy={busy} onChange={mutate} />
       <ProjectCanvasPanel snapshot={snapshot} busy={busy} onChange={mutate} />
       <ProjectSourceIntakePanel snapshot={snapshot} busy={busy} onChange={mutate} />
       <ProjectAdaptationPanel key={'adaptive:'+snapshot.revision} snapshot={snapshot} busy={busy} onChange={mutate} />

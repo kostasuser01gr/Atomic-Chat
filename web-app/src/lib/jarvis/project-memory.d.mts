@@ -1,3 +1,4 @@
+import type { ProjectTask, ProjectTaskAction } from './project-tasks.mjs';
 import type { CanvasAction, CanvasDocument } from './project-canvas.mjs';
 import type { SourceReview } from './source-intake.mjs';
 import type { AdaptiveAction, ProjectAdaptation } from './adaptive-project.mjs';
@@ -20,8 +21,8 @@ export type SourceFacts={language:'rust'|'typescript'|'tsx'|'javascript'|'python
 export type RepositoryGraph={schema:'jarvis.repository-graph.v1';repository:string;commit:string;tree:string;files:{path:string;oid:string;facts:SourceFacts|null}[]};
 export type StoredRepositoryGraph=RepositoryGraph & {source:'local-derived';builtAt:number};
 export function validateRepositoryGraph(manifest:RepositoryManifest,input:unknown):RepositoryGraph;
-export type MemorySnapshot={projectId:string;revision:number;deleted:boolean;notes:MemoryNote[];links:MemoryLink[];checkpoint?:ProjectCheckpoint;repositoryEvidence?:RepositoryEvidence;repositoryGraph?:StoredRepositoryGraph;adaptation?:ProjectAdaptation;canvas?:CanvasDocument[]};
-export type MemoryAction=AdaptiveAction|CanvasAction|{type:"import-source-ideas";raw:string}|{type:'save-source-idea';title:string;body:string;review:SourceReview}|{type:'edit-source-idea';id:string;title:string;body:string;review:SourceReview}|{type:'add';kind:MemoryKind;title:string;body:string}|{type:'edit';id:string;kind:MemoryKind;title:string;body:string}|{type:'remove';id:string}|({type:'link'|'unlink'} & MemoryLink)|{type:'save-checkpoint';checkpoint:CheckpointInput}|{type:'clear-checkpoint'}|{type:'import-repository';manifest:RepositoryManifest}|{type:'clear-repository'}|{type:'save-repository-graph';graph:RepositoryGraph};
+export type MemorySnapshot={projectId:string;revision:number;deleted:boolean;notes:MemoryNote[];links:MemoryLink[];checkpoint?:ProjectCheckpoint;repositoryEvidence?:RepositoryEvidence;repositoryGraph?:StoredRepositoryGraph;adaptation?:ProjectAdaptation;canvas?:CanvasDocument[];tasks?:ProjectTask[]};
+export type MemoryAction=AdaptiveAction|ProjectTaskAction|CanvasAction|{type:"import-source-ideas";raw:string}|{type:'save-source-idea';title:string;body:string;review:SourceReview}|{type:'edit-source-idea';id:string;title:string;body:string;review:SourceReview}|{type:'add';kind:MemoryKind;title:string;body:string}|{type:'edit';id:string;kind:MemoryKind;title:string;body:string}|{type:'remove';id:string}|({type:'link'|'unlink'} & MemoryLink)|{type:'save-checkpoint';checkpoint:CheckpointInput}|{type:'clear-checkpoint'}|{type:'import-repository';manifest:RepositoryManifest}|{type:'clear-repository'}|{type:'save-repository-graph';graph:RepositoryGraph};
 export type ContextPreview={text:string;includedNotes:number;omittedNotes:number;omittedLinks:number;includedPreferences?:number;omittedPreferences?:number};
 export const KINDS:readonly MemoryKind[];
 export const RELATIONS:readonly MemoryRelation[];

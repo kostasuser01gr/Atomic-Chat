@@ -9,6 +9,7 @@ const fixtureSource='export const recovery = true;\n';
 const fixtureOid=createHash('sha1').update('blob '+Buffer.byteLength(fixtureSource)+'\0').update(fixtureSource).digest('hex');
 const profile=await mkdtemp(join(tmpdir(),'jarvis-recovery-'));
 const module=await readFile(new URL('../web-app/src/lib/jarvis/project-memory.mjs',import.meta.url));
+const tasks=await readFile(new URL('../web-app/src/lib/jarvis/project-tasks.mjs',import.meta.url));
 const canvas=await readFile(new URL('../web-app/src/lib/jarvis/project-canvas.mjs',import.meta.url));
 const intake=await readFile(new URL('../web-app/src/lib/jarvis/source-intake.mjs',import.meta.url));
 const adaptive=await readFile(new URL('../web-app/src/lib/jarvis/adaptive-project.mjs',import.meta.url));
@@ -36,6 +37,9 @@ try{
   const doc=await writeProjectMemory('recovery-a',4,{type:'canvas-create',title:'Draft',format:'markdown',body:'Original'});
   const edit=await writeProjectMemory('recovery-a',5,{type:'canvas-save',id:doc.canvas[0].id,base:1,body:'Revised'});
   check(edit.canvas[0].versions.length===2,'canvas version append');
+  const task=await writeProjectMemory('tasks-a',0,{type:'task-create',title:'Fixture task',criterion:'Pin acceptance evidence'});
+  const progressed=await writeProjectMemory('tasks-a',1,{type:'task-transition',id:task.tasks[0].id,base:1,status:'active',receipt:''});
+  check(progressed.tasks[0].status==='active','task state persists before restart');
   const stored={state:{folders:[{id:'deletion-a',name:'Synthetic',updated_at:1},{id:'deletion-b',name:'Unrelated',updated_at:1}]},version:0};
   localStorage.setItem('deletion-fixture',JSON.stringify(stored));
   await writeProjectMemory('deletion-a',0,{type:'add',kind:'fact',title:'Retain until committed',body:'Synthetic'});
@@ -59,6 +63,12 @@ try{
   check((await readProjectMemory('recovery-b')).canvas===undefined,'canvas remains project scoped');
   const rollback=await writeProjectMemory('recovery-a',6,{type:'canvas-restore',id:doc.id,base:2,version:1});
   check(rollback.canvas[0].versions.map(v=>v.body).join()==='Original,Revised,Original','canvas restore is append-only');
+  const taskState=await readProjectMemory('tasks-a');
+  check(taskState.revision===2&&taskState.tasks[0].status==='active','task state survives restart');
+  let rejected=false;try{await writeProjectMemory('tasks-a',2,{type:'task-transition',id:taskState.tasks[0].id,base:2,status:'done',receipt:''})}catch{rejected=true}
+  check(rejected&&(await readProjectMemory('tasks-a')).revision===2,'task completion without evidence cannot change storage');
+  await purgeProjectMemory('tasks-a');
+  check((await readProjectMemory('tasks-a')).tasks===undefined,'project purge retires local task state');
   let stale=false;try{await writeProjectMemory('recovery-a',1,{type:'save-checkpoint',checkpoint})}catch{stale=true}
   check(stale,'stale revision');
   await purgeProjectMemory('recovery-a');
@@ -74,6 +84,7 @@ try{
 let pending;
 const server=createServer((req,res)=>{
  if(req.url==='/memory.mjs'){res.setHeader('content-type','text/javascript');res.end(module)}
+ else if(req.url==='/project-tasks.mjs'){res.setHeader('content-type','text/javascript');res.end(tasks)}
  else if(req.url==='/project-canvas.mjs'){res.setHeader('content-type','text/javascript');res.end(canvas)}
  else if(req.url==='/source-intake.mjs'){res.setHeader('content-type','text/javascript');res.end(intake)}
  else if(req.url==='/adaptive-project.mjs'){res.setHeader('content-type','text/javascript');res.end(adaptive)}
@@ -99,6 +110,6 @@ async function launch(phase,expected){
 }
 try{
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
- await launch('write',9);await launch('recover',15);
- console.log('Checkpoint, canvas, repository graph and deletion process-restart acceptance: 24/24 passed');
+ await launch('write',10);await launch('recover',18);
+ console.log('Checkpoint, canvas, repository graph and deletion process-restart acceptance: 28/28 passed');
 }finally{server.close();await rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200})}
