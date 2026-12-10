@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
-import { candidateAssessment, classifySource, normalizeSourceReview, SOURCE_DECISIONS, type SourceDecision } from '@/lib/jarvis/source-intake.mjs'
+import { candidateAssessment, classifySource, normalizeSourceReview, previewSourceImport, SOURCE_IMPORT_MAX_BYTES, SOURCE_STARTER_JSONL, SOURCE_DECISIONS, type SourceDecision } from '@/lib/jarvis/source-intake.mjs'
 import type { MemoryAction, MemorySnapshot } from '@/lib/jarvis/project-memory.mjs'
 
 const statusText={ 'over-limit':'Exceeds 8 GB', 'needs-evidence':'Needs an exact commit, single GGUF file and declared size', 'declared-size-fits':'Declared size fits 8 GB; runtime and RAM not verified' }
@@ -17,6 +17,28 @@ export default function ProjectSourceIntakePanel({snapshot,busy,onChange}:{
   const [feedback,setFeedback]=useState('')
   const [editing,setEditing]=useState<string|null>(null)
   const [saving,setSaving]=useState(false)
+  const [raw,setRaw]=useState('')
+  const [batch,setBatch]=useState<{revision:number;rows:ReturnType<typeof previewSourceImport>}|null>(null)
+  const [importFeedback,setImportFeedback]=useState('')
+  const currentBatch=batch?.revision===snapshot.revision?batch:null
+  function previewBatch(){
+    setImportFeedback('')
+    setBatch(null)
+    try {setBatch({revision:snapshot.revision,rows:previewSourceImport(raw,snapshot.notes)})}
+    catch(error){setImportFeedback(error instanceof Error?error.message:'Invalid source import')}
+  }
+  async function importBatch(){
+    if(!currentBatch||busy||saving)return
+    setSaving(true)
+    setImportFeedback('')
+    try{
+      if(await onChange({type:'import-source-ideas',raw})){
+        setRaw('');setBatch(null);setImportFeedback(`Imported ${currentBatch.rows.length} local source ideas for review.`)
+      }else{
+        setBatch(null);setImportFeedback('Nothing imported. Preview again before retrying.')
+      }
+    }finally{setSaving(false)}
+  }
   const blocked=busy||saving
   let source
   try {source=classifySource(url)} catch { /* Wait for a complete explicit link. */ }
@@ -56,6 +78,27 @@ export default function ProjectSourceIntakePanel({snapshot,busy,onChange}:{
       {editing&&<Button size="sm" variant="outline" type="button" disabled={blocked} onClick={clear}>Cancel edit</Button>}
     </form>
     {feedback&&<p role="status" className="text-xs">{feedback}</p>}
+    <details className="space-y-2 rounded border p-2">
+      <summary>Import source ideas (JSONL or Markdown)</summary>
+      <p className="text-xs">Paste one JSON object per line, optionally inside one Markdown jsonl fence. Fields: url, title, idea, expected. Use individual post links, not feeds. Review before writing to this project.</p>
+      <label className="block text-sm">Source import text<textarea className="block w-full rounded border bg-background p-2" value={raw}
+        maxLength={SOURCE_IMPORT_MAX_BYTES} disabled={blocked}
+        onChange={e=>{setRaw(e.target.value);setBatch(null);setImportFeedback('')}} /></label>
+      <Button size="sm" variant="outline" type="button" disabled={blocked||!!raw.trim()} onClick={()=>{
+        setRaw(SOURCE_STARTER_JSONL);setBatch(null);setImportFeedback('Public examples loaded as a draft. Preview before importing.')
+      }}>Load public starter ideas</Button>
+      <Button size="sm" type="button" disabled={blocked||!raw.trim()} onClick={previewBatch}>Preview source import</Button>
+      {currentBatch&&<>
+        <ul className="space-y-1">
+          {currentBatch.rows.map((row,i)=><li className="break-all text-sm" key={i}>
+            <strong>{row.title}</strong> · {row.review.url}<br />{row.body}<br />Accept when: {row.review.expected}
+          </li>)}
+        </ul>
+        <Button size="sm" type="button" disabled={blocked} onClick={()=>void importBatch()}>Import {currentBatch.rows.length} source ideas</Button>
+      </>}
+      {batch&&!currentBatch&&<p role="status">Project memory changed. Preview again before importing.</p>}
+      {importFeedback&&<p role="status" className="text-xs">{importFeedback}</p>}
+    </details>
     <ul className="space-y-2">
       {snapshot.notes.filter(n=>n.review).map(n=>{
         const review=n.review!

@@ -94,6 +94,10 @@ export default function ProjectMemoryPanel({ projectId }: { projectId: string })
           }
         } catch { /* No automatic write or policy bypass. */ }
       }
+      if (mounted.current && action.type === 'import-source-ideas' && failure instanceof Error && /^(Import row |Entry )/.test(failure.message)) {
+        setError(failure.message)
+        return false
+      }
       if (mounted.current && (action.type === 'save-source-idea' || action.type === 'edit-source-idea') && failure instanceof Error && /^(This source idea already exists|Source note not found)$/.test(failure.message)) {
         setError(failure.message)
         return false

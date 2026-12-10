@@ -1,4 +1,4 @@
-import { checkSourceReview, normalizeSourceReview } from "./source-intake.mjs";
+import { checkSourceReview, normalizeSourceReview, previewSourceImport } from "./source-intake.mjs";
 import { activeAdaptiveRules, changeAdaptation, validateAdaptation } from "./adaptive-project.mjs";
 // Local, explicitly curated project memory. No network or model calls.
 const KINDS=["fact","decision","procedure","failure","goal"], RELATIONS=["supports","depends_on","supersedes","contradicts"];
@@ -151,6 +151,13 @@ function change(state,expected,action,now,newId){
   if(action.type==="clear-checkpoint"){
     if(!state.checkpoint)throw Error("No checkpoint to clear");
     const next={...state,revision:state.revision+1};delete next.checkpoint;return checkSnapshot(next,state.projectId);
+  }
+  if(action.type==="import-source-ideas"){
+    const rows=previewSourceImport(action.raw,state.notes), batch=clean(newId,190,"batch ID");
+    const notes=rows.map(({title,body,review},i)=>({
+      id:batch+":"+i,kind:"decision",title,body,review,source:"manual",createdAt:now,updatedAt:now,
+    }));
+    return checkSnapshot({...state,revision:state.revision+1,notes:[...state.notes,...notes]},state.projectId);
   }
   if(action.type==="save-source-idea"||action.type==="edit-source-idea"){
     const review=normalizeSourceReview(action.review);

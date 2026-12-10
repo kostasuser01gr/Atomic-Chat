@@ -40,6 +40,15 @@ try{
  const pair=await runPreferenceComparison(plan,{verify:async()=>{},invokeLocal:async text=>{runs.push(JSON.parse(text));return runs.length}});
  check(pair.baseline===1&&pair.treatment===2&&!runs[0].preferences&&runs[1].preferences.length===1,'paired comparison changes only preference context');
  check(JSON.stringify(runs[0].notes)===JSON.stringify(runs[1].notes)&&(await readProjectMemory('synthetic-a')).revision===roundTrip.revision,'comparison preserves selected notes and stored revision');
+ const importedRow=title=>JSON.stringify({url:'https://x.com/example/status/27?track=fixture',title,idea:'Synthetic idea',expected:'Visible in project'});
+ const invalid=await Promise.allSettled([writeProjectMemory('synthetic-a',roundTrip.revision,{type:'import-source-ideas',raw:importedRow('Source 1')+'\\n!'})]);
+ check(invalid[0].status==='rejected'&&(await readProjectMemory('synthetic-a')).revision===roundTrip.revision,'invalid batch aborts the real IndexedDB transaction');
+ const imported=await writeProjectMemory('synthetic-a',roundTrip.revision,{type:'import-source-ideas',raw:importedRow('Source 1')+'\\n'+importedRow('Source 2')});
+ const importedNotes=(await readProjectMemory('synthetic-a')).notes.slice(-2);
+ check(imported.revision===roundTrip.revision+1&&importedNotes.every(n=>n.review?.url==='https://x.com/example/status/27'&&n.review.decision==='investigate'),'batch persisted in one revision');
+ check((await readProjectMemory('synthetic-b')).notes.length===0,'import stays inside the selected project');
+ const stale=await Promise.allSettled([writeProjectMemory('synthetic-a',roundTrip.revision,{type:'import-source-ideas',raw:importedRow('Stale')})]);
+ check(stale[0].status==='rejected'&&(await readProjectMemory('synthetic-a')).revision===imported.revision,'stale batch is not replayed');
  await purgeProjectMemory('synthetic-a');const deleted=await readProjectMemory('synthetic-a');check(deleted.deleted&&deleted.notes.length===0&&deleted.links.length===0&&deleted.adaptation===undefined,'purge');
  let rejected=false;try{await writeProjectMemory('synthetic-a',deleted.revision,{type:'add',kind:'fact',title:'Stale',body:'Fixture'})}catch{rejected=true}
  check(rejected,'no stale resurrection');
@@ -62,5 +71,5 @@ try{
  chrome=spawn(process.env.JARVIS_CHROME||'google-chrome',['--headless','--no-sandbox','--disable-gpu','--disable-background-networking','--no-first-run','--disable-sync','--user-data-dir='+profile,'http://127.0.0.1:'+server.address().port],{stdio:'ignore'});
  chrome.once('error',error=>done({error:String(error)}));chrome.once('exit',code=>done({error:'Chrome exited '+code}));
  const result=await Promise.race([outcome,new Promise(resolve=>{timer=setTimeout(()=>resolve({error:'Browser test timed out'}),30000)})]);
- assert.equal(result.error,undefined,result.error);assert.equal(result.n,16);console.log('IndexedDB browser acceptance: '+result.n+'/16 passed');
+ assert.equal(result.error,undefined,result.error);assert.equal(result.n,20);console.log('IndexedDB browser acceptance: '+result.n+'/20 passed');
 }finally{clearTimeout(timer);if(chrome&&chrome.exitCode===null){chrome.kill();await Promise.race([new Promise(resolve=>chrome.once('exit',resolve)),new Promise(resolve=>setTimeout(resolve,2000))])}server.close();await rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200})}

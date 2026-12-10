@@ -1,0 +1,852 @@
+{
+  "schema": 1,
+  "observed_utc_date": "2026-12-10",
+  "scope": "Public owner profile; branch inventory and default-branch file paths; not package registry or workflow behavior",
+  "repositories": [
+    {
+      "repo": "Atomic-Chat",
+      "branch": "main",
+      "sha": "d72af4e746c5915df6bad9063b54ab2376bac66b",
+      "branches": 3,
+      "branches_may_truncate": false,
+      "tree_ok": true,
+      "tree_truncated": false,
+      "workflows": [
+        ".github/workflows/cursor-issue-trigger.yml",
+        ".github/workflows/linux-repo.yml",
+        ".github/workflows/msstore.yml",
+        ".github/workflows/release.yml",
+        ".github/workflows/warm-cache.yml"
+      ],
+      "root": [
+        "LICENSE",
+        "README.md",
+        "package.json",
+        "vitest.config.ts",
+        "yarn.lock"
+      ],
+      "manifests": [
+        ".probe/Cargo.toml",
+        "autoqa/requirements.txt",
+        "core/package.json",
+        "docs/package.json",
+        "extensions/assistant-extension/package.json",
+        "extensions/atomic-engine-extension/package.json",
+        "extensions/atomic-prism-extension/package.json",
+        "extensions/conversational-extension/package.json",
+        "extensions/download-extension/package.json",
+        "extensions/fastflowlm-extension/package.json",
+        "extensions/foundation-models-extension/package.json",
+        "extensions/foundry-local-extension/package.json",
+        "extensions/geniex-extension/package.json",
+        "extensions/litert-lm-extension/package.json",
+        "extensions/llamacpp-extension/package.json",
+        "extensions/llamacpp-upstream-extension/package.json",
+        "extensions/mlx-extension/package.json",
+        "extensions/package.json",
+        "extensions/rag-extension/package.json",
+        "extensions/sglang-extension/package.json",
+        "extensions/strata-extension/package.json",
+        "extensions/tensorrt-llm-extension/package.json",
+        "extensions/vector-db-extension/package.json",
+        "extensions/vllm-extension/package.json",
+        "package.json",
+        "scripts/concurrent-demo/pyproject.toml",
+        "src-tauri/Cargo.toml",
+        "src-tauri/code-index/Cargo.toml",
+        "src-tauri/plugins/package.json",
+        "src-tauri/utils/Cargo.toml"
+      ]
+    },
+    {
+      "repo": "Station_Arena_NEW",
+      "branch": "main",
+      "sha": "6db3e7cea77a959cdfd597d8cc4489cd7178fb83",
+      "branches": 23,
+      "branches_may_truncate": false,
+      "tree_ok": true,
+      "tree_truncated": false,
+      "workflows": [
+        ".github/workflows/arena-bound-staging-browser.yml",
+        ".github/workflows/arena-production-parity.yml",
+        ".github/workflows/ci.yml",
+        ".github/workflows/deployment-preflight.yml",
+        ".github/workflows/execution-ledger.yml",
+        ".github/workflows/frozen-release-transfer.yml",
+        ".github/workflows/live-educational-acceptance.yml",
+        ".github/workflows/live-educational-browser-continuation.yml",
+        ".github/workflows/live-responsive-acceptance.yml",
+        ".github/workflows/live-responsive-diagnostic.yml",
+        ".github/workflows/live-synthetic-acceptance.yml",
+        ".github/workflows/responsive-release-transfer.yml",
+        ".github/workflows/v5-live-correction-acceptance.yml",
+        ".github/workflows/v5-mobile-visual-confirmation.yml",
+        ".github/workflows/v7-candidate.yml",
+        ".github/workflows/v7-integration.yml",
+        ".github/workflows/v7-live-controlled-acceptance.yml",
+        ".github/workflows/v7-release-materialize.yml",
+        ".github/workflows/v7-release-preflight.yml",
+        ".github/workflows/v7-terminal-browser.yml",
+        ".github/workflows/v8-admin-domain.yml",
+        ".github/workflows/v8-candidate.yml",
+        ".github/workflows/v8-core-enrollment-contract.yml",
+        ".github/workflows/v8-core-enrollment-hardening.yml",
+        ".github/workflows/v8-core-roster-concurrency.yml",
+        ".github/workflows/v8-integration.yml",
+        ".github/workflows/v8-owner-correction-browser.yml",
+        ".github/workflows/v8-release-preflight.yml",
+        ".github/workflows/v81-first-entry-synthetic.yml",
+        ".github/workflows/v82-open-registration.yml",
+        ".github/workflows/v82-presentation-audit.yml",
+        ".github/workflows/workerd.yml"
+      ],
+      "root": [
+        "README.md",
+        "cloudflare.arena-candidate.config.ts",
+        "cloudflare.arena-preview-rehearsal.config.ts",
+        "cloudflare.arena-provider-preview.config.ts",
+        "cloudflare.config.ts",
+        "cloudflare.v81.config.ts",
+        "cloudflare.v82.config.ts",
+        "package.json",
+        "pnpm-lock.yaml",
+        "vite.config.ts"
+      ],
+      "manifests": [
+        "deployment/package.json",
+        "package.json"
+      ]
+    },
+    {
+      "repo": "AdaptiveAI-Workspace",
+      "branch": "main",
+      "sha": "767db9eacf5464e2c0fee5fa4b30bae85d7aab56",
+      "branches": 4,
+      "branches_may_truncate": false,
+      "tree_ok": true,
+      "tree_truncated": false,
+      "workflows": [
+        ".github/workflows/agent-studio-checks.yml",
+        ".github/workflows/browser-e2e.yml"
+      ],
+      "root": [
+        "README.md",
+        "package.json",
+        "playwright.config.cjs"
+      ],
+      "manifests": [
+        "package.json"
+      ]
+    },
+    {
+      "repo": "VoiceAI-Support-Dashboard",
+      "branch": "main",
+      "sha": "728b539bf4d2fc9698b40da737bf09ea102144b5",
+      "branches": 18,
+      "branches_may_truncate": false,
+      "tree_ok": true,
+      "tree_truncated": false,
+      "workflows": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/codeql.yml",
+        ".github/workflows/compliance-audit.yml",
+        ".github/workflows/deploy-gcp.yml",
+        ".github/workflows/gates-nightly.yml",
+        ".github/workflows/gates-on-pr.yml",
+        ".github/workflows/hardening-dashboard.yml",
+        ".github/workflows/release-hardened.yml"
+      ],
+      "root": [
+        "Dockerfile",
+        "README.md",
+        "eslint.config.mjs",
+        "next.config.ts",
+        "package-lock.json",
+        "package.json",
+        "postcss.config.mjs",
+        "stryker.config.mjs",
+        "vitest.config.ts"
+      ],
+      "manifests": [
+        "nexus-live-backend/pyproject.toml",
+        "nexus-live-backend/requirements.txt",
+        "package.json"
+      ]
+    },
+    {
+      "repo": "AlgoTrader-IBKR",
+      "branch": "main",
+      "sha": "5bccdf2676c4affc28a98a4723048bb274323bea",
+      "branches": 13,
+      "branches_may_truncate": false,
+      "tree_ok": true,
+      "tree_truncated": false,
+      "workflows": [
+        ".github/workflows/ci-build.yml",
+        ".github/workflows/compliance-audit.yml",
+        ".github/workflows/gates-nightly.yml",
+        ".github/workflows/gates-on-pr.yml",
+        ".github/workflows/hardening-dashboard.yml",
+        ".github/workflows/release-hardened.yml"
+      ],
+      "root": [
+        "Cargo.lock",
+        "Cargo.toml",
+        "README.md",
+        "package.json",
+        "pnpm-lock.yaml"
+      ],
+      "manifests": [
+        "Cargo.toml",
+        "apps/desktop/package.json",
+        "crates/operator-core/Cargo.toml",
+        "package.json",
+        "packages/sdk/package.json",
+        "packages/shared-types/package.json",
+        "packages/ui/package.json",
+        "services/alerts/Cargo.toml",
+        "services/backtest/Cargo.toml",
+        "services/data-ingestion/Cargo.toml",
+        "services/execution/Cargo.toml",
+        "services/model-router/Cargo.toml",
+        "services/orchestrator/Cargo.toml",
+        "services/risk-engine/Cargo.toml",
+        "workers/quant/pyproject.toml"
+      ]
+    },
+    {
+      "repo": "antseed",
+      "branch": "main",
+      "sha": "8fb478da18ed516e85ab667e35bc15b5df4115a0",
+      "branches": 1,
+      "branches_may_truncate": false,
+      "tree_ok": true,
+      "tree_truncated": false,
+      "workflows": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/claude.yml",
+        ".github/workflows/npm-publish.yml",
+        ".github/workflows/release-desktop.yml"
+      ],
+      "root": [
+        "LICENSE",
+        "README.md",
+        "flake.lock",
+        "package.json",
+        "pnpm-lock.yaml"
+      ],
+      "manifests": [
+        "apps/ants/package.json",
+        "apps/cli/package.json",
+        "apps/desktop/package.json",
+        "apps/diem-staking/package.json",
+        "apps/download-proxy/package.json",
+        "apps/network-stats/package.json",
+        "apps/payments/package.json",
+        "apps/relay/package.json",
+        "apps/website/package.json",
+        "e2e/package.json",
+        "package.json",
+        "packages/ant-agent/package.json",
+        "packages/antseed-verifier/package.json",
+        "packages/api-adapter/package.json",
+        "packages/buyer-core/package.json",
+        "packages/node/package.json",
+        "packages/protocol/package.json",
+        "packages/provider-core/package.json",
+        "packages/router-core/package.json",
+        "packages/ui/package.json",
+        "packages/web-sdk/package.json",
+        "plugins/provider-anthropic/package.json",
+        "plugins/provider-claude-code/package.json",
+        "plugins/provider-claude-oauth/package.json",
+        "plugins/provider-local-llm/package.json",
+        "plugins/provider-openai-responses/package.json",
+        "plugins/provider-openai/package.json",
+        "plugins/provider-typesafe/package.json",
+        "plugins/router-local/package.json"
+      ]
+    },
+    {
+      "repo": "openclaw",
+      "branch": "main",
+      "sha": "3f7689e64a0842c5b45a682f387cc7f201fb1bb9",
+      "branches": 1,
+      "branches_may_truncate": false,
+      "tree_ok": false,
+      "tree_truncated": null,
+      "workflows": [],
+      "root": [],
+      "manifests": []
+    },
+    {
+      "repo": "9router",
+      "branch": "master",
+      "sha": "a8c9d3802c5933500fba95416f5bf0c130581396",
+      "branches": 1,
+      "branches_may_truncate": false,
+      "tree_ok": true,
+      "tree_truncated": false,
+      "workflows": [
+        ".github/workflows/docker-publish.yml",
+        ".github/workflows/gitbook-pages.yml"
+      ],
+      "root": [
+        "Dockerfile",
+        "LICENSE",
+        "README.md",
+        "README.zh-CN.md",
+        "docker-compose.yml",
+        "eslint.config.mjs",
+        "next.config.mjs",
+        "package.json",
+        "postcss.config.mjs"
+      ],
+      "manifests": [
+        "cli/package.json",
+        "gitbook/package.json",
+        "package.json",
+        "tests/package.json"
+      ]
+    },
+    {
+      "repo": "Localle_OptionB",
+      "branch": "main",
+      "sha": "e636b1ba8d2119e24716d53366de9b89a3e4b4e7",
+      "branches": 2,
+      "branches_may_truncate": false,
+      "tree_ok": true,
+      "tree_truncated": false,
+      "workflows": [],
+      "root": [
+        "README.md",
+        "requirements-dev.txt"
+      ],
+      "manifests": []
+    },
+    {
+      "repo": "osiris",
+      "branch": "master",
+      "sha": "d2c08c876b2a2228954ac42b2d15d00772e5df84",
+      "branches": 2,
+      "branches_may_truncate": false,
+      "tree_ok": true,
+      "tree_truncated": false,
+      "workflows": [
+        ".github/workflows/docker-publish.yml"
+      ],
+      "root": [
+        "Dockerfile",
+        "LICENSE",
+        "README.md",
+        "docker-compose.yml",
+        "eslint.config.mjs",
+        "next.config.ts",
+        "package-lock.json",
+        "package.json",
+        "postcss.config.mjs",
+        "vitest.config.ts"
+      ],
+      "manifests": [
+        "intel/package.json",
+        "package.json"
+      ]
+    },
+    {
+      "repo": "fullstack-agent",
+      "branch": "main",
+      "sha": "5bb159f47dbd6fa8f108651d0532a43aef16346b",
+      "branches": 1,
+      "branches_may_truncate": false,
+      "tree_ok": true,
+      "tree_truncated": false,
+      "workflows": [],
+      "root": [
+        "LICENSE",
+        "README.md"
+      ],
+      "manifests": []
+    },
+    {
+      "repo": "agentic-pr-risk-auditor-submission",
+      "branch": "main",
+      "sha": "ec134a8a539b15b3b4b590ca4463d1627487f454",
+      "branches": 1,
+      "branches_may_truncate": false,
+      "tree_ok": true,
+      "tree_truncated": false,
+      "workflows": [],
+      "root": [
+        "README.md"
+      ],
+      "manifests": []
+    },
+    {
+      "repo": "GenOS_Saas-Chat_Platform",
+      "branch": "main",
+      "sha": "cee7f5c953b80658fefb1f67675b24fdca8a63f2",
+      "branches": 11,
+      "branches_may_truncate": false,
+      "tree_ok": true,
+      "tree_truncated": false,
+      "workflows": [
+        ".github/workflows/ci.yml"
+      ],
+      "root": [
+        "README.md",
+        "package-lock.json",
+        "package.json",
+        "vite.config.ts"
+      ],
+      "manifests": [
+        "package.json"
+      ]
+    },
+    {
+      "repo": "NexusOS-Platform",
+      "branch": "main",
+      "sha": "b6a0890c9eff2a5ef16ae973191c042a563323a2",
+      "branches": 41,
+      "branches_may_truncate": false,
+      "tree_ok": true,
+      "tree_truncated": false,
+      "workflows": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/codeql.yml",
+        ".github/workflows/security.yml"
+      ],
+      "root": [
+        "Dockerfile",
+        "README.md",
+        "drizzle.config.ts",
+        "eslint.config.mjs",
+        "package-lock.json",
+        "package.json",
+        "playwright.config.ts",
+        "postcss.config.js",
+        "vite.config.ts"
+      ],
+      "manifests": [
+        "mobile/package.json",
+        "package.json"
+      ]
+    },
+    {
+      "repo": "n8n-local-automation-portfolio",
+      "branch": "main",
+      "sha": "3d4439f3e9772f48605d2db4a7280d9a4a01c479",
+      "branches": 1,
+      "branches_may_truncate": false,
+      "tree_ok": true,
+      "tree_truncated": false,
+      "workflows": [],
+      "root": [
+        "LICENSE",
+        "LICENSE_RECOMMENDATION.md",
+        "README.md"
+      ],
+      "manifests": [
+        "site/package.json"
+      ]
+    },
+    {
+      "repo": "open-design",
+      "branch": "main",
+      "sha": "d954bee805b4f1bdf8767cc9aa3da95c1d097e36",
+      "branches": 1,
+      "branches_may_truncate": false,
+      "tree_ok": true,
+      "tree_truncated": false,
+      "workflows": [
+        ".github/workflows/agent-pr-explore-sandbox.yml",
+        ".github/workflows/agent-pr-explore.lock.yml",
+        ".github/workflows/autofix.atom.yml",
+        ".github/workflows/backport-automerge.yml",
+        ".github/workflows/backport-label-guard.yml",
+        ".github/workflows/backport.yml",
+        ".github/workflows/bake-plugin-previews-automerge.yml",
+        ".github/workflows/bake-plugin-previews-gc.yml",
+        ".github/workflows/bake-plugin-previews-pr.yml",
+        ".github/workflows/bake-plugin-previews-release.yml",
+        ".github/workflows/bake-plugin-previews.yml",
+        ".github/workflows/blog-indexing-on-deploy.yml",
+        ".github/workflows/ci.yml",
+        ".github/workflows/comment.atom.yml",
+        ".github/workflows/contributor-card-bot.yml",
+        ".github/workflows/critique-conformance.yml",
+        ".github/workflows/cut-patch-release.yml",
+        ".github/workflows/cut-release.yml",
+        ".github/workflows/discord-resolved.yml",
+        ".github/workflows/docker-image.yml",
+        ".github/workflows/e2e-coverage-reminder.yml",
+        ".github/workflows/finalize-release.yml",
+        ".github/workflows/fork-pr-workflow-approval.yml",
+        ".github/workflows/labeler.yml",
+        ".github/workflows/landing-page-ci.yml",
+        ".github/workflows/landing-page-daily-feishu.yml",
+        ".github/workflows/landing-page-production.yml",
+        ".github/workflows/landing-page-staging.yml",
+        ".github/workflows/metrics.yml",
+        ".github/workflows/notify-daily-feishu.yml",
+        ".github/workflows/notify-release-feishu.yml",
+        ".github/workflows/pr-author-inactivity.yml",
+        ".github/workflows/refresh-contributors-wall.yml",
+        ".github/workflows/release-beta-s.yml",
+        ".github/workflows/release-beta.yml",
+        ".github/workflows/release-branch-direct-pr-guard.yml",
+        ".github/workflows/release-gate.yml",
+        ".github/workflows/release-prerelease.yml",
+        ".github/workflows/release-preview.yml",
+        ".github/workflows/release-stable.yml",
+        ".github/workflows/report.atom.yml",
+        ".github/workflows/stale-issues.yml",
+        ".github/workflows/tutorials-youtube-sync.yml",
+        ".github/workflows/ui-extended-main.yml",
+        ".github/workflows/visual-baseline.yml"
+      ],
+      "root": [
+        "LICENSE",
+        "README.md",
+        "flake.lock",
+        "package.json",
+        "pnpm-lock.yaml"
+      ],
+      "manifests": [
+        "apps/daemon/package.json",
+        "apps/desktop/package.json",
+        "apps/landing-page/package.json",
+        "apps/packaged/package.json",
+        "apps/web/package.json",
+        "e2e/package.json",
+        "package.json",
+        "packages/agui-adapter/package.json",
+        "packages/components/package.json",
+        "packages/contracts/package.json",
+        "packages/diagnostics/package.json",
+        "packages/download/package.json",
+        "packages/host/package.json",
+        "packages/launcher-proto/package.json",
+        "packages/metatool/package.json",
+        "packages/platform/package.json",
+        "packages/plugin-runtime/package.json",
+        "packages/registry-protocol/package.json",
+        "packages/release/package.json",
+        "packages/sidecar-proto/package.json",
+        "packages/sidecar/package.json",
+        "tools/dev/package.json",
+        "tools/pack/package.json",
+        "tools/release/package.json",
+        "tools/serve/package.json"
+      ]
+    },
+    {
+      "repo": "build-ai-agents-free",
+      "branch": "master",
+      "sha": "1a4f3009a8f7bed11317c5c097b0f5da9e263dbb",
+      "branches": 1,
+      "branches_may_truncate": false,
+      "tree_ok": true,
+      "tree_truncated": false,
+      "workflows": [],
+      "root": [
+        "LICENSE",
+        "README.md",
+        "requirements.txt"
+      ],
+      "manifests": [
+        "requirements.txt"
+      ]
+    },
+    {
+      "repo": "Copilot",
+      "branch": "main",
+      "sha": null,
+      "branches": 0,
+      "branches_may_truncate": false,
+      "tree_ok": false,
+      "tree_truncated": null,
+      "workflows": [],
+      "root": [],
+      "manifests": []
+    },
+    {
+      "repo": "Flow_Studio",
+      "branch": "main",
+      "sha": "0ce426e87ebdcbbca761c01a0da5624e022f4b28",
+      "branches": 1,
+      "branches_may_truncate": false,
+      "tree_ok": true,
+      "tree_truncated": false,
+      "workflows": [],
+      "root": [
+        "README.md",
+        "package.json",
+        "postcss.config.mjs",
+        "vite.config.ts"
+      ],
+      "manifests": [
+        "package.json"
+      ]
+    },
+    {
+      "repo": "ProgramShift-OS",
+      "branch": "main",
+      "sha": "c7db413143b138c630001785bf0298e2565e0217",
+      "branches": 12,
+      "branches_may_truncate": false,
+      "tree_ok": true,
+      "tree_truncated": false,
+      "workflows": [],
+      "root": [],
+      "manifests": [
+        "vercel-app/package.json"
+      ]
+    },
+    {
+      "repo": "CinemaOS-Native",
+      "branch": "main",
+      "sha": "aacf51738cd02db10e027c0df1767872c539bb3a",
+      "branches": 1,
+      "branches_may_truncate": false,
+      "tree_ok": true,
+      "tree_truncated": false,
+      "workflows": [],
+      "root": [
+        "README.md",
+        "package-lock.json",
+        "package.json",
+        "playwright.config.ts",
+        "vite.config.ts"
+      ],
+      "manifests": [
+        "package.json",
+        "src-tauri/Cargo.toml"
+      ]
+    },
+    {
+      "repo": "WashQ-Platform",
+      "branch": "main",
+      "sha": "cf334e34a039d81df95b427c2360a5ebe33280f9",
+      "branches": 1,
+      "branches_may_truncate": false,
+      "tree_ok": true,
+      "tree_truncated": false,
+      "workflows": [],
+      "root": [
+        "README.md",
+        "package-lock.json",
+        "package.json",
+        "vite.config.js"
+      ],
+      "manifests": [
+        "package.json"
+      ]
+    },
+    {
+      "repo": "FleetOPS-Dashboard",
+      "branch": "main",
+      "sha": "13e301ddeb8b86fc9269e210b686aaf238945a41",
+      "branches": 10,
+      "branches_may_truncate": false,
+      "tree_ok": true,
+      "tree_truncated": false,
+      "workflows": [
+        ".github/workflows/ci.yml"
+      ],
+      "root": [
+        "README.md",
+        "package-lock.json",
+        "package.json",
+        "vite.config.ts"
+      ],
+      "manifests": [
+        "package.json"
+      ]
+    },
+    {
+      "repo": "OpenClaw-Platform",
+      "branch": "main",
+      "sha": "3d75f08708ffff25d88eb2c677dcd757c384676c",
+      "branches": 27,
+      "branches_may_truncate": false,
+      "tree_ok": true,
+      "tree_truncated": false,
+      "workflows": [
+        ".github/workflows/ci.yml"
+      ],
+      "root": [
+        "README.md",
+        "eslint.config.js",
+        "package-lock.json",
+        "package.json",
+        "vite.config.ts",
+        "vitest.config.ts"
+      ],
+      "manifests": [
+        "functions/package.json",
+        "package.json"
+      ]
+    },
+    {
+      "repo": "KinsenOPS-Intelligence",
+      "branch": "main",
+      "sha": "1450fb8752d7ece61d3953d1c6f3fd535dea6ffe",
+      "branches": 13,
+      "branches_may_truncate": false,
+      "tree_ok": true,
+      "tree_truncated": false,
+      "workflows": [
+        ".github/workflows/ci.yml"
+      ],
+      "root": [
+        "README.md",
+        "eslint.config.mjs",
+        "next.config.ts",
+        "open-next.config.ts",
+        "package-lock.json",
+        "package.json",
+        "postcss.config.mjs",
+        "wrangler.jsonc"
+      ],
+      "manifests": [
+        "package.json"
+      ]
+    },
+    {
+      "repo": "RentalOPS-AI-Platform",
+      "branch": "main",
+      "sha": "08e280a23f1f90624147c3cc3be3bace8bba1d3c",
+      "branches": 23,
+      "branches_may_truncate": false,
+      "tree_ok": true,
+      "tree_truncated": false,
+      "workflows": [
+        ".github/workflows/auto-triage.yml",
+        ".github/workflows/codeql.yml",
+        ".github/workflows/compliance-audit.yml",
+        ".github/workflows/gates-nightly.yml",
+        ".github/workflows/gates-on-pr.yml"
+      ],
+      "root": [
+        "Dockerfile",
+        "README.md",
+        "capacitor.config.json",
+        "docker-compose.yml",
+        "drizzle.config.ts",
+        "eslint.config.js",
+        "package-lock.json",
+        "package.json",
+        "playwright.config.ts",
+        "postcss.config.js",
+        "vite.config.ts",
+        "vitest.config.ts"
+      ],
+      "manifests": [
+        "electron/package.json",
+        "package.json"
+      ]
+    },
+    {
+      "repo": "MCP-AI-Server",
+      "branch": "main",
+      "sha": "61e468b875fed9e345c95be5db9072db72a71274",
+      "branches": 14,
+      "branches_may_truncate": false,
+      "tree_ok": true,
+      "tree_truncated": false,
+      "workflows": [
+        ".github/workflows/ci.yml",
+        ".github/workflows/codeql.yml"
+      ],
+      "root": [
+        "README.md",
+        "docker-compose.yml",
+        "package-lock.json",
+        "package.json"
+      ],
+      "manifests": [
+        "client/package.json",
+        "package.json",
+        "server/package.json"
+      ]
+    },
+    {
+      "repo": "gmailaliases",
+      "branch": "claude/gmail-alias-control-center-em6f5u",
+      "sha": "bf0d623fabcfb603f4f42561d158ac5189cb85a5",
+      "branches": 2,
+      "branches_may_truncate": false,
+      "tree_ok": true,
+      "tree_truncated": false,
+      "workflows": [
+        ".github/workflows/deploy-vercel.yml"
+      ],
+      "root": [
+        "README.md",
+        "next.config.mjs",
+        "package-lock.json",
+        "package.json",
+        "postcss.config.mjs"
+      ],
+      "manifests": [
+        "package.json"
+      ]
+    },
+    {
+      "repo": "FindEvil-CyberSecurity",
+      "branch": "main",
+      "sha": "7646a3eafba07500bf542c44874f6f39c18af30d",
+      "branches": 1,
+      "branches_may_truncate": false,
+      "tree_ok": true,
+      "tree_truncated": false,
+      "workflows": [
+        ".github/workflows/ci.yml"
+      ],
+      "root": [
+        "LICENSE",
+        "README.md"
+      ],
+      "manifests": [
+        "evidenceguard-sift/pyproject.toml"
+      ]
+    },
+    {
+      "repo": "hive",
+      "branch": "main",
+      "sha": "8b5b9fd58bf1ed8a9b884f1274ca4a437226202b",
+      "branches": 158,
+      "branches_may_truncate": false,
+      "tree_ok": true,
+      "tree_truncated": false,
+      "workflows": [
+        ".github/workflows/auto-close-duplicates.yml",
+        ".github/workflows/bounty-completed.yml",
+        ".github/workflows/ci.yml",
+        ".github/workflows/claude-issue-triage.yml",
+        ".github/workflows/pr-check-command.yml",
+        ".github/workflows/pr-requirements-backfill.yml",
+        ".github/workflows/pr-requirements-enforce.yml",
+        ".github/workflows/pr-requirements.yml",
+        ".github/workflows/release.yml",
+        ".github/workflows/weekly-leaderboard.yml"
+      ],
+      "root": [
+        "LICENSE",
+        "README.md",
+        "package-lock.json",
+        "package.json",
+        "pyproject.toml",
+        "uv.lock"
+      ],
+      "manifests": [
+        "core/frontend/package.json",
+        "core/pyproject.toml",
+        "package.json",
+        "pyproject.toml",
+        "tools/pyproject.toml",
+        "tools/src/pyproject.toml"
+      ]
+    }
+  ]
+}
