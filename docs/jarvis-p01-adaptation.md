@@ -7,3 +7,9 @@ Active rules are visible in the selected context preview. An explicit local requ
 Recovery can fall back from unavailable/failed local semantic search to local lexical/linked-note results, or show the failure. Cancellation and stale policy checks do not publish partial results. The separate conflict switch refreshes memory once after a detected stale revision; it never replays the failed edit. It does not repair corrupt databases, download or change models, run shell commands, or operate in the background.
 
 The native route's rendered context budgeting and cancellation still apply. Verify actual model adherence and behavior in installed macOS separately from storage, React and native request contract tests.
+
+## Before/after comparison
+
+After selecting project notes and enabling a learned preference, enter a question and choose **Compare without / with learned preferences**. It makes two explicit sequential requests to the same already-running local model, with the same question and notes. Only active preferences differ. The app shows both answers and their token counts without judging or saving them. Sampling can produce differences unrelated to preferences; this is a controlled comparison, not a determinism guarantee.
+
+The comparison rechecks the project policy, memory revision, selected model and resource availability for each pass. Cancellation, changed state or a failed first pass prevent the second pass; a failed second pass does not publish a partial pair. No model switching, external service, automatic simulation or automatic adoption is involved.
