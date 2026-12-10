@@ -1,3 +1,4 @@
+import { checkSourceReview, normalizeSourceReview } from "./source-intake.mjs";
 import { activeAdaptiveRules, changeAdaptation, validateAdaptation } from "./adaptive-project.mjs";
 // Local, explicitly curated project memory. No network or model calls.
 const KINDS=["fact","decision","procedure","failure","goal"], RELATIONS=["supports","depends_on","supersedes","contradicts"];
@@ -115,7 +116,7 @@ function validateRepositoryGraph(manifest,input){
 function checkSnapshot(state,projectId){
   if(!state||state.projectId!==projectId||!Number.isSafeInteger(state.revision)||state.revision<0||typeof state.deleted!=="boolean"||!Array.isArray(state.notes)||!Array.isArray(state.links))throw Error("Invalid stored memory");
   const ids=new Set();
-  for(const n of state.notes){if(!n||typeof n.id!=="string"||!n.id||n.id.length>200||ids.has(n.id)||!KINDS.includes(n.kind)||typeof n.title!=="string"||!n.title.trim()||typeof n.body!=="string"||!n.body.trim()||!Number.isFinite(n.createdAt)||!Number.isFinite(n.updatedAt)||n.updatedAt<n.createdAt||n.source!=="manual")throw Error("Invalid stored note");ids.add(n.id)}
+  for(const n of state.notes){if(!n||typeof n.id!=="string"||!n.id||n.id.length>200||ids.has(n.id)||!KINDS.includes(n.kind)||typeof n.title!=="string"||!n.title.trim()||typeof n.body!=="string"||!n.body.trim()||!Number.isFinite(n.createdAt)||!Number.isFinite(n.updatedAt)||n.updatedAt<n.createdAt||n.source!=="manual")throw Error("Invalid stored note");if(n.review!==undefined)checkSourceReview(n.review);ids.add(n.id)}
   const keys=new Set();
   for(const l of state.links){if(!l||!ids.has(l.from)||!ids.has(l.to)||l.from===l.to||!RELATIONS.includes(l.relation))throw Error("Invalid stored link");const k=JSON.stringify([l.from,l.relation,l.to]);if(keys.has(k))throw Error("Duplicate stored link");keys.add(k)}
   if(state.checkpoint!==undefined)validateCheckpoint(state.checkpoint);
@@ -150,6 +151,15 @@ function change(state,expected,action,now,newId){
   if(action.type==="clear-checkpoint"){
     if(!state.checkpoint)throw Error("No checkpoint to clear");
     const next={...state,revision:state.revision+1};delete next.checkpoint;return checkSnapshot(next,state.projectId);
+  }
+  if(action.type==="save-source-idea"||action.type==="edit-source-idea"){
+    const review=normalizeSourceReview(action.review);
+    const previous=action.type==="edit-source-idea"?state.notes.find(n=>n.id===action.id&&n.review):null;
+    if(action.type==="edit-source-idea"&&!previous)throw Error("Source note not found");
+    const id=previous?.id??clean(newId,200,"note ID"),title=clean(action.title,Infinity,"title"),body=clean(action.body,Infinity,"note");
+    if(state.notes.some(n=>n.id!==previous?.id&&n.review?.url===review.url&&n.title===title))throw Error("This source idea already exists");
+    const note={id,kind:previous?.kind??"decision",title,body,source:"manual",createdAt:previous?.createdAt??now,updatedAt:Math.max(now,previous?.updatedAt??now),review};
+    return checkSnapshot({...state,revision:state.revision+1,notes:previous?state.notes.map(n=>n.id===id?note:n):[...state.notes,note]},state.projectId);
   }
   let notes=state.notes.slice(),links=state.links.slice();
   const index=notes.findIndex(n=>n.id===action.id);

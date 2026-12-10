@@ -7,6 +7,7 @@ import {join} from 'node:path';
 import assert from 'node:assert/strict';
 const profile=await mkdtemp(join(tmpdir(),'jarvis-memory-test-'));
 const module=await readFile(new URL('../web-app/src/lib/jarvis/project-memory.mjs',import.meta.url));
+const intake=await readFile(new URL('../web-app/src/lib/jarvis/source-intake.mjs',import.meta.url));
 const adaptive=await readFile(new URL('../web-app/src/lib/jarvis/adaptive-project.mjs',import.meta.url));
 const page=`<!doctype html><meta charset="utf-8"><script type="module">
 import {readProjectMemory,writeProjectMemory,purgeProjectMemory,compileContext} from '/memory.mjs';
@@ -26,6 +27,12 @@ try{
  const recovered=await readProjectMemory('synthetic-a');check(recovered.revision===taught.revision&&recovered.adaptation.policy.refreshAfterConflict===true,'saved independent recovery settings');
  check(JSON.parse(compileContext(recovered,[]).text).preferences[0].text==='Write concise answers','taught preference persisted in context');
  check((await readProjectMemory('synthetic-b')).adaptation===undefined,'project preferences isolated');
+ const project=(await readProjectMemory('synthetic-a'));
+ const sourced=await writeProjectMemory('synthetic-a',project.revision,{type:'save-source-idea',title:'Fixture source',body:'Evaluate bounded recovery',review:{url:'https://github.com/example/project',expected:'Unit test rejects stale state',decision:'investigate',license:'',bytes:null}});
+ const roundTrip=await readProjectMemory('synthetic-a');
+ const sourceNote=roundTrip.notes.find(n=>n.title==='Fixture source');
+ check(roundTrip.revision===sourced.revision&&sourceNote.review.url==='https://github.com/example/project','source review persisted');
+ check(JSON.parse(compileContext(roundTrip,[sourceNote.id]).text).notes[0].review.expected==='Unit test rejects stale state','context retains provenance and criterion');
  await purgeProjectMemory('synthetic-a');const deleted=await readProjectMemory('synthetic-a');check(deleted.deleted&&deleted.notes.length===0&&deleted.links.length===0&&deleted.adaptation===undefined,'purge');
  let rejected=false;try{await writeProjectMemory('synthetic-a',deleted.revision,{type:'add',kind:'fact',title:'Stale',body:'Fixture'})}catch{rejected=true}
  check(rejected,'no stale resurrection');
@@ -36,6 +43,7 @@ try{
 let done;const outcome=new Promise(resolve=>{done=resolve});
 const server=createServer((req,res)=>{
  if(req.url==='/memory.mjs'){res.setHeader('content-type','text/javascript');res.end(module)}
+ else if(req.url==='/source-intake.mjs'){res.setHeader('content-type','text/javascript');res.end(intake)}
  else if(req.url==='/adaptive-project.mjs'){res.setHeader('content-type','text/javascript');res.end(adaptive)}
  else if(req.url==='/result'&&req.method==='POST'){let body='';req.on('data',chunk=>{body+=chunk;if(body.length>4096)req.destroy()});req.on('end',()=>{res.end('ok');try{done(JSON.parse(body))}catch{done({error:'Invalid result'})}})}
  else{res.setHeader('content-type','text/html');res.end(page)}
@@ -46,5 +54,5 @@ try{
  chrome=spawn(process.env.JARVIS_CHROME||'google-chrome',['--headless','--no-sandbox','--disable-gpu','--disable-background-networking','--no-first-run','--disable-sync','--user-data-dir='+profile,'http://127.0.0.1:'+server.address().port],{stdio:'ignore'});
  chrome.once('error',error=>done({error:String(error)}));chrome.once('exit',code=>done({error:'Chrome exited '+code}));
  const result=await Promise.race([outcome,new Promise(resolve=>{timer=setTimeout(()=>resolve({error:'Browser test timed out'}),30000)})]);
- assert.equal(result.error,undefined,result.error);assert.equal(result.n,12);console.log('IndexedDB browser acceptance: '+result.n+'/12 passed');
+ assert.equal(result.error,undefined,result.error);assert.equal(result.n,14);console.log('IndexedDB browser acceptance: '+result.n+'/14 passed');
 }finally{clearTimeout(timer);if(chrome&&chrome.exitCode===null){chrome.kill();await Promise.race([new Promise(resolve=>chrome.once('exit',resolve)),new Promise(resolve=>setTimeout(resolve,2000))])}server.close();await rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200})}

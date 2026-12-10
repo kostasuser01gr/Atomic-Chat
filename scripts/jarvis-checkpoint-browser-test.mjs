@@ -9,6 +9,7 @@ const fixtureSource='export const recovery = true;\n';
 const fixtureOid=createHash('sha1').update('blob '+Buffer.byteLength(fixtureSource)+'\0').update(fixtureSource).digest('hex');
 const profile=await mkdtemp(join(tmpdir(),'jarvis-recovery-'));
 const module=await readFile(new URL('../web-app/src/lib/jarvis/project-memory.mjs',import.meta.url));
+const intake=await readFile(new URL('../web-app/src/lib/jarvis/source-intake.mjs',import.meta.url));
 const adaptive=await readFile(new URL('../web-app/src/lib/jarvis/adaptive-project.mjs',import.meta.url));
 const storageModule=await readFile(new URL('../web-app/src/lib/jarvis/project-storage.mjs',import.meta.url));
 const page=`<!doctype html><meta charset="utf-8"><script type="module">
@@ -64,6 +65,7 @@ try{
 let pending;
 const server=createServer((req,res)=>{
  if(req.url==='/memory.mjs'){res.setHeader('content-type','text/javascript');res.end(module)}
+ else if(req.url==='/source-intake.mjs'){res.setHeader('content-type','text/javascript');res.end(intake)}
  else if(req.url==='/adaptive-project.mjs'){res.setHeader('content-type','text/javascript');res.end(adaptive)}
  else if(req.url==='/storage.mjs'){res.setHeader('content-type','text/javascript');res.end(storageModule)}
  else if(req.url==='/result?phase='+pending?.phase&&req.method==='POST'){

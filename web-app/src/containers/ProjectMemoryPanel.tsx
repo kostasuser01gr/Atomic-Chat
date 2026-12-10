@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import ProjectSourceIntakePanel from '@/containers/ProjectSourceIntakePanel'
 import ProjectAdaptationPanel from '@/containers/ProjectAdaptationPanel'
 import { canRefreshConflict } from '@/lib/jarvis/adaptive-project.mjs'
 import KnowledgeRetrievalPanel from '@/containers/KnowledgeRetrievalPanel'
@@ -93,6 +94,10 @@ export default function ProjectMemoryPanel({ projectId }: { projectId: string })
           }
         } catch { /* No automatic write or policy bypass. */ }
       }
+      if (mounted.current && (action.type === 'save-source-idea' || action.type === 'edit-source-idea') && failure instanceof Error && /^(This source idea already exists|Source note not found)$/.test(failure.message)) {
+        setError(failure.message)
+        return false
+      }
       if (mounted.current && action.type.startsWith('adaptive-') && failure instanceof Error && /^(Invalid or duplicate adaptive rule|Adaptive learning is off|Adaptive rule not found)$/.test(failure.message)) {
         setError(failure.message)
         return false
@@ -131,6 +136,7 @@ export default function ProjectMemoryPanel({ projectId }: { projectId: string })
     {busy && <p role="status" className="text-sm">Working…</p>}
     {snapshot?.deleted && <p role="status">Project memory has been deleted.</p>}
     {snapshot && !snapshot.deleted && <>
+      <ProjectSourceIntakePanel snapshot={snapshot} busy={busy} onChange={mutate} />
       <ProjectAdaptationPanel key={'adaptive:'+snapshot.revision} snapshot={snapshot} busy={busy} onChange={mutate} />
       <ProjectCheckpointPanel key={snapshot.revision} checkpoint={snapshot.checkpoint} busy={busy} onChange={action=>void mutate(action)} />
       <RepositoryEvidencePanel key={'repository:'+snapshot.revision} snapshot={snapshot} busy={busy} onChange={action=>void mutate(action)} onCopy={async paths=>{
