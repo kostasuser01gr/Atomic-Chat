@@ -7,6 +7,7 @@ import {join} from 'node:path';
 import assert from 'node:assert/strict';
 const profile=await mkdtemp(join(tmpdir(),'jarvis-memory-test-'));
 const module=await readFile(new URL('../web-app/src/lib/jarvis/project-memory.mjs',import.meta.url));
+const recipes=await readFile(new URL('../web-app/src/lib/jarvis/project-recipes.mjs',import.meta.url));
 const brief=await readFile(new URL('../web-app/src/lib/jarvis/project-research-brief.mjs',import.meta.url));
 const tasks=await readFile(new URL('../web-app/src/lib/jarvis/project-tasks.mjs',import.meta.url));
 const searchModule=await readFile(new URL('../web-app/src/lib/jarvis/project-search.mjs',import.meta.url));
@@ -17,6 +18,7 @@ const adaptive=await readFile(new URL('../web-app/src/lib/jarvis/adaptive-projec
 const page=`<!doctype html><meta charset="utf-8"><script type="module">
 import {readProjectMemory,writeProjectMemory,purgeProjectMemory,compileContext} from '/memory.mjs';
 import {searchProject} from '/project-search.mjs';
+import {createProjectRecipe} from '/project-recipes.mjs';
 import {createResearchBrief} from '/project-research-brief.mjs';
 import {makePreferenceComparison,runPreferenceComparison} from '/local-preference-comparison.mjs';
 let n=0;const check=(condition,label)=>{if(!condition)throw Error(label);n++};
@@ -74,6 +76,14 @@ try{
  check(otherBriefBlocked&&(await readProjectMemory('synthetic-b')).canvas===undefined,'brief cannot use or create records in another project');
  const staleBrief=await Promise.allSettled([writeProjectMemory('synthetic-a',beforeBrief.revision,action)]);
  check(staleBrief[0].status==='rejected'&&(await readProjectMemory('synthetic-a')).canvas.length===1,'stale brief cannot write again');
+ const recipe=createProjectRecipe('project-handoff');
+ check((await readProjectMemory('synthetic-a')).canvas.length===1,'recipe preview is read only');
+ await writeProjectMemory('synthetic-a',savedBrief.revision,recipe);
+ const savedRecipe=await readProjectMemory('synthetic-a');
+ check(savedRecipe.canvas[1].versions[0].body===recipe.body&&savedRecipe.canvas[1].format==='markdown','recipe is stored as editable Canvas');
+ const staleRecipe=await Promise.allSettled([writeProjectMemory('synthetic-a',savedBrief.revision,recipe)]);
+ check(staleRecipe[0].status==='rejected'&&(await readProjectMemory('synthetic-a')).canvas.length===2,'stale recipe cannot duplicate Canvas');
+ check((await readProjectMemory('synthetic-b')).canvas===undefined,'recipe stays inside the selected project');
  await purgeProjectMemory('synthetic-a');const deleted=await readProjectMemory('synthetic-a');check(deleted.deleted&&deleted.notes.length===0&&deleted.links.length===0&&deleted.adaptation===undefined,'purge');
  let rejected=false;try{await writeProjectMemory('synthetic-a',deleted.revision,{type:'add',kind:'fact',title:'Stale',body:'Fixture'})}catch{rejected=true}
  check(rejected,'no stale resurrection');
@@ -85,6 +95,7 @@ let done;const outcome=new Promise(resolve=>{done=resolve});
 const server=createServer((req,res)=>{
  if(req.url==='/memory.mjs'||req.url==='/project-memory.mjs'){res.setHeader('content-type','text/javascript');res.end(module)}
  else if(req.url==='/project-search.mjs'){res.setHeader('content-type','text/javascript');res.end(searchModule)}
+ else if(req.url==='/project-recipes.mjs'){res.setHeader('content-type','text/javascript');res.end(recipes)}
  else if(req.url==='/project-research-brief.mjs'){res.setHeader('content-type','text/javascript');res.end(brief)}
  else if(req.url==='/project-tasks.mjs'){res.setHeader('content-type','text/javascript');res.end(tasks)}
  else if(req.url==='/project-canvas.mjs'){res.setHeader('content-type','text/javascript');res.end(canvas)}
@@ -100,5 +111,5 @@ try{
  chrome=spawn(process.env.JARVIS_CHROME||'google-chrome',['--headless','--no-sandbox','--disable-gpu','--disable-background-networking','--no-first-run','--disable-sync','--user-data-dir='+profile,'http://127.0.0.1:'+server.address().port],{stdio:'ignore'});
  chrome.once('error',error=>done({error:String(error)}));chrome.once('exit',code=>done({error:'Chrome exited '+code}));
  const result=await Promise.race([outcome,new Promise(resolve=>{timer=setTimeout(()=>resolve({error:'Browser test timed out'}),30000)})]);
- assert.equal(result.error,undefined,result.error);assert.equal(result.n,28);console.log('IndexedDB browser acceptance: '+result.n+'/28 passed');
+ assert.equal(result.error,undefined,result.error);assert.equal(result.n,32);console.log('IndexedDB browser acceptance: '+result.n+'/32 passed');
 }finally{clearTimeout(timer);if(chrome&&chrome.exitCode===null){chrome.kill();await Promise.race([new Promise(resolve=>chrome.once('exit',resolve)),new Promise(resolve=>setTimeout(resolve,2000))])}server.close();await rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200})}

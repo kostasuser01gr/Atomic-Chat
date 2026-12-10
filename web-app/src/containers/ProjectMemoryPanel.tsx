@@ -1,4 +1,5 @@
 import ProjectResearchBriefPanel from '@/containers/ProjectResearchBriefPanel'
+import ProjectRecipePanel from '@/containers/ProjectRecipePanel'
 import ProjectSearchPanel from '@/containers/ProjectSearchPanel'
 import ProjectTasksPanel from '@/containers/ProjectTasksPanel'
 import ProjectCanvasPanel from '@/containers/ProjectCanvasPanel'
@@ -153,6 +154,7 @@ export default function ProjectMemoryPanel({ projectId }: { projectId: string })
       <ProjectCanvasPanel snapshot={snapshot} busy={busy} onChange={mutate} />
       <ProjectSourceIntakePanel snapshot={snapshot} busy={busy} onChange={mutate} />
       <ProjectResearchBriefPanel key={projectId + ":" + snapshot.revision} snapshot={snapshot} busy={busy} onChange={mutate} />
+      <ProjectRecipePanel key={projectId + ":" + snapshot.revision} busy={busy} onChange={mutate} />
       <ProjectAdaptationPanel key={'adaptive:'+snapshot.revision} snapshot={snapshot} busy={busy} onChange={mutate} />
       <ProjectCheckpointPanel key={snapshot.revision} checkpoint={snapshot.checkpoint} busy={busy} onChange={action=>void mutate(action)} />
       <RepositoryEvidencePanel key={'repository:'+snapshot.revision} snapshot={snapshot} busy={busy} onChange={action=>void mutate(action)} onCopy={async paths=>{
