@@ -56,3 +56,17 @@ JARVIS_CHROME=/path/to/chrome node scripts/jarvis-checkpoint-browser-test.mjs
 ```
 
 Expected at this revision: 45 Node tests and 20 + 20 Chromium assertions. The benchmark protocol is tested with a mock Ollama boundary. The Chromium storage checks use real local IndexedDB. No published release, app bundle, paid service, or desktop-native inference is required for these checks.
+
+
+## Από πηγή σε εργασία μέσα στο Atomic Chat
+
+| Evidence | Πρακτική και πηγή | Σημείο ενσωμάτωσης | Αποδοχή |
+|---|---|---|---|
+| VERIFIED_PUBLIC | [Hive: goals and outcomes](https://github.com/aden-hive/hive/blob/main/docs/key_concepts/goals_outcome.md), προτάσεις με ελέγξιμο αποτέλεσμα | `ProjectSourceIntakePanel.tsx` → `task-from-source` → `project-tasks.mjs` | Ρητή μετατροπή μιας εγγραφής σε Ready task με κριτήριο, προέλευση και χωρίς εκτέλεση. |
+| VERIFIED_PUBLIC | [BigCodeBench](https://huggingface.co/datasets/bigcode/bigcodebench), σταθερό input/expected vs αποτέλεσμα | Υπάρχων `jarvis-local-coder-benchmark.mjs` και χειροκίνητο task receipt | Διάκριση μεταξύ καταγεγραμμένου αποτελέσματος, πραγματικής δοκιμής και απλής πρότασης. Δεν ξαναφορτώνονται τα weights. |
+| PROJECT_CONTEXT | GitHub inventory and local Project Canvas / Tasks | `project-memory.mjs` και `ProjectTasksPanel.tsx` | Μία αναθεώρηση ανά μετατροπή, απόρριψη διπλοτύπου, project isolation και ασφαλής σύνδεσμος προέλευσης μετά από διαγραφή σημείωσης. |
+| GATED_AWAITING_EXPORT | Instagram/X/LinkedIn/Threads: μόνο ό,τι δίνει ο ιδιοκτήτης | Υπάρχον import JSONL/Markdown → ίδιο κουμπί | Επικόλλησε το permalink και τα πεδία url/title/idea/expected. Το feed δεν αναγινώσκεται και το περιεχόμενο δεν αποκτά άδειες. |
+
+Στο **Project source inbox**, το **Create task from source** δημιουργεί μία εργασία από μία υπάρχουσα, μη απορριφθείσα πρόταση. Το task κρατά το αρχικό URL και την τότε κατάσταση αξιολόγησης· αλλαγή ή διαγραφή της πηγής δεν αλλάζει το ιστορικό του task. Η τεχνική υλοποίηση μιας ιδέας δεν ξεκινά αυτόματα. Δεν προστέθηκε βιβλιοθήκη, λογαριασμός ή πληρωμένο API. Η απογραφή GitHub καταγράφει τις ελεγμένες δημόσιες branches και default-branch trees, όχι πλήρη εκτέλεση όλων των workflows ούτε πιστοποίηση των GitHub Packages.
+
+Προτεραιότητες για αυτό το πέρασμα (αξία / συμβατότητα / τοπικό €0, από 5): source→task **5/5/5**, επανάχρηση του τοπικού benchmark **4/5/5**, hosted ZeroGPU ως runtime **2/2/1** και εκτός εγκατάστασης. Δοκιμή: `node --test web-app/src/lib/jarvis/project-tasks.test.mjs` (4/4) και `JARVIS_CHROME=/path/to/chrome node scripts/jarvis-memory-browser-test.mjs` (22/22 για αυτό το commit).

@@ -23,3 +23,27 @@ test('task concurrency, no auto context, no resurrection',()=>{
  assert.equal(tombstone(a).tasks,undefined)
  assert.throws(()=>change(tombstone(a),2,create,3,'b'),/deleted/)
 })
+
+
+const source={type:'save-source-idea',title:'Feed idea',body:'Only a local note',review:{url:'https://x.com/example/status/1?tracking=removed',decision:'investigate',expected:'Check two versions',bytes:null}}
+test('converting a source snapshots provenance and the criterion without executing the idea',()=>{
+ const a=change(empty('x'),0,source,1,'note')
+ const make={type:'task-from-source',id:'note'}
+ const b=change(a,1,make,2,'task')
+ assert.equal(a.tasks,undefined)
+ const task=b.tasks[0]
+ assert.deepEqual(task.origin,{noteId:'note',url:'https://x.com/example/status/1',decision:'investigate',brief:'Only a local note'})
+ assert.equal(task.criterion,'Check two versions')
+ assert.equal(task.status,'ready')
+ assert.equal(task.receipt,'')
+ assert.throws(()=>change(b,2,make,3,'second'),/already has a task/)
+ const erased=change(b,2,{type:'remove',id:'note'},3,'unused')
+ assert.equal(erased.tasks[0].origin.url,task.origin.url)
+ const reimported=change(erased,3,source,4,'another')
+ assert.throws(()=>change(reimported,4,{...make,id:'another'},5,'second'),/already has a task/)
+})
+test('conversion rejects missing/rejected/non-source notes and never crosses projects',()=>{
+ const wrong=change(empty('other'),0,{...source,review:{...source.review,decision:'reject'}},1,'note')
+ assert.throws(()=>change(wrong,1,{type:'task-from-source',id:'note'},2,'task'),/missing or rejected/)
+ assert.throws(()=>change(empty('original'),0,{type:'task-from-source',id:'note'},2,'task'),/missing or rejected/)
+})

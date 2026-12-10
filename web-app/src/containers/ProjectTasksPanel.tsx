@@ -32,6 +32,10 @@ function Task({task,busy,onChange}:{task:ProjectTask;busy:boolean;onChange:Write
   return <li className="min-w-0 space-y-1 break-words rounded border p-2 text-sm">
     <h4>{task.title} · {labels[task.status]}</h4>
     <p>Accept when: {task.criterion}</p>
+    {task.origin&&<p className="whitespace-pre-wrap">{task.origin.brief}</p>}
+    {task.origin&&<p className="text-xs">
+      <a className="underline" href={task.origin.url} target="_blank" rel="noopener noreferrer">Original source</a> · {task.origin.decision} when created
+    </p>}
     {task.receipt&&<p>{task.status==='done'?'Recorded evidence: ':'Blocker: '}{task.receipt}</p>}
     <form className="space-y-1" onSubmit={e=>{
       e.preventDefault()

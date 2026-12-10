@@ -103,10 +103,16 @@ export default function ProjectSourceIntakePanel({snapshot,busy,onChange}:{
       {snapshot.notes.filter(n=>n.review).map(n=>{
         const review=n.review!
         const {source,fit}=candidateAssessment(review)
+        const existingTask=snapshot.tasks?.find(t=>t.origin?.noteId===n.id||(t.origin?.url===source.url&&t.title===n.title))
         return <li key={n.id} className="break-words rounded border p-2 text-sm">
           <a className="underline" href={source.url} target="_blank" rel="noopener noreferrer">{n.title}</a>
           <p className="text-xs">{review.decision} · {source.kind} · {source.revision?'commit-pinned':'mutable reference'} · {review.license||'license not recorded'}</p>
           <p>Accept when: {review.expected}</p>
+          {existingTask?<p className="text-xs">Tracked in Project tasks · {existingTask.status}</p>:
+            review.decision!=='reject'&&<Button size="sm" type="button" variant="outline" disabled={blocked}
+              onClick={async()=>{if(await onChange({type:'task-from-source',id:n.id}))setFeedback('Source copied to Project tasks. No action was started.')}}>
+              Create task from source
+            </Button>}
           {fit&&<p className="text-xs">{statusText[fit]}</p>}
           <Button size="sm" type="button" variant="outline" disabled={blocked} onClick={()=>{
             setEditing(n.id);setTitle(n.title);setIdea(n.body);setUrl(review.url);setExpected(review.expected)

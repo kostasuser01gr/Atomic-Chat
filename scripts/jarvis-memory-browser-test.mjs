@@ -51,6 +51,11 @@ try{
  check((await readProjectMemory('synthetic-b')).notes.length===0,'import stays inside the selected project');
  const stale=await Promise.allSettled([writeProjectMemory('synthetic-a',roundTrip.revision,{type:'import-source-ideas',raw:importedRow('Stale')})]);
  check(stale[0].status==='rejected'&&(await readProjectMemory('synthetic-a')).revision===imported.revision,'stale batch is not replayed');
+ const linkedTask=await writeProjectMemory('synthetic-a',imported.revision,{type:'task-from-source',id:importedNotes[0].id});
+ const task=(await readProjectMemory('synthetic-a')).tasks[0];
+ check(task.origin.noteId===importedNotes[0].id&&task.criterion==='Visible in project'&&task.status==='ready','import converts into a real IndexedDB task');
+ const duplicate=await Promise.allSettled([writeProjectMemory('synthetic-a',linkedTask.revision,{type:'task-from-source',id:importedNotes[0].id})]);
+ check(duplicate[0].status==='rejected'&&(await readProjectMemory('synthetic-a')).revision===linkedTask.revision&&(await readProjectMemory('synthetic-b')).tasks===undefined,'no duplicate or cross-project write');
  await purgeProjectMemory('synthetic-a');const deleted=await readProjectMemory('synthetic-a');check(deleted.deleted&&deleted.notes.length===0&&deleted.links.length===0&&deleted.adaptation===undefined,'purge');
  let rejected=false;try{await writeProjectMemory('synthetic-a',deleted.revision,{type:'add',kind:'fact',title:'Stale',body:'Fixture'})}catch{rejected=true}
  check(rejected,'no stale resurrection');
@@ -75,5 +80,5 @@ try{
  chrome=spawn(process.env.JARVIS_CHROME||'google-chrome',['--headless','--no-sandbox','--disable-gpu','--disable-background-networking','--no-first-run','--disable-sync','--user-data-dir='+profile,'http://127.0.0.1:'+server.address().port],{stdio:'ignore'});
  chrome.once('error',error=>done({error:String(error)}));chrome.once('exit',code=>done({error:'Chrome exited '+code}));
  const result=await Promise.race([outcome,new Promise(resolve=>{timer=setTimeout(()=>resolve({error:'Browser test timed out'}),30000)})]);
- assert.equal(result.error,undefined,result.error);assert.equal(result.n,20);console.log('IndexedDB browser acceptance: '+result.n+'/20 passed');
+ assert.equal(result.error,undefined,result.error);assert.equal(result.n,22);console.log('IndexedDB browser acceptance: '+result.n+'/22 passed');
 }finally{clearTimeout(timer);if(chrome&&chrome.exitCode===null){chrome.kill();await Promise.race([new Promise(resolve=>chrome.once('exit',resolve)),new Promise(resolve=>setTimeout(resolve,2000))])}server.close();await rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200})}

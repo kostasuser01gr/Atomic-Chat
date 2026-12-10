@@ -137,7 +137,7 @@ function change(state,expected,action,now,newId){
   if(state.revision!==expected){const conflict=Error("Memory changed in another window. Reload and retry.");conflict.name="ProjectMemoryConflictError";throw conflict;}
   if(!action||!Number.isFinite(now)||!Number.isSafeInteger(state.revision+1))throw Error("Invalid change");
   if(typeof action.type==="string"&&action.type.startsWith("task-")){
-    return checkSnapshot({...state,revision:state.revision+1,tasks:changeTask(state.tasks??[],action,now,newId)},state.projectId);
+    return checkSnapshot({...state,revision:state.revision+1,tasks:changeTask(state.tasks??[],action,now,newId,state.notes)},state.projectId);
   }
   if(typeof action.type==="string"&&action.type.startsWith("canvas-")){
     return checkSnapshot({...state,revision:state.revision+1,canvas:changeCanvas(state.canvas??[],action,now,newId)},state.projectId);
