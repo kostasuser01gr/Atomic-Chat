@@ -9,6 +9,7 @@ const fixtureSource='export const recovery = true;\n';
 const fixtureOid=createHash('sha1').update('blob '+Buffer.byteLength(fixtureSource)+'\0').update(fixtureSource).digest('hex');
 const profile=await mkdtemp(join(tmpdir(),'jarvis-recovery-'));
 const module=await readFile(new URL('../web-app/src/lib/jarvis/project-memory.mjs',import.meta.url));
+const canvas=await readFile(new URL('../web-app/src/lib/jarvis/project-canvas.mjs',import.meta.url));
 const intake=await readFile(new URL('../web-app/src/lib/jarvis/source-intake.mjs',import.meta.url));
 const adaptive=await readFile(new URL('../web-app/src/lib/jarvis/adaptive-project.mjs',import.meta.url));
 const storageModule=await readFile(new URL('../web-app/src/lib/jarvis/project-storage.mjs',import.meta.url));
@@ -32,6 +33,9 @@ try{
   const graph={schema:'jarvis.repository-graph.v1',repository:manifest.repository,commit:manifest.commit,tree:manifest.tree,files:[{path:manifest.sources[0].path,oid:manifest.sources[0].oid,facts:{language:'typescript',syntax_errors:false,definitions:[{name:'recovery',line:1,kind:'constant'}],occurrences:[{name:'recovery',line:1}]}}]};
   const graphed=await writeProjectMemory('recovery-a',3,{type:'save-repository-graph',graph});
   check(graphed.revision===4&&graphed.repositoryGraph.source==='local-derived','durable repository graph save');
+  const doc=await writeProjectMemory('recovery-a',4,{type:'canvas-create',title:'Draft',format:'markdown',body:'Original'});
+  const edit=await writeProjectMemory('recovery-a',5,{type:'canvas-save',id:doc.canvas[0].id,base:1,body:'Revised'});
+  check(edit.canvas[0].versions.length===2,'canvas version append');
   const stored={state:{folders:[{id:'deletion-a',name:'Synthetic',updated_at:1},{id:'deletion-b',name:'Unrelated',updated_at:1}]},version:0};
   localStorage.setItem('deletion-fixture',JSON.stringify(stored));
   await writeProjectMemory('deletion-a',0,{type:'add',kind:'fact',title:'Retain until committed',body:'Synthetic'});
@@ -44,16 +48,21 @@ try{
   check((await readProjectMemory('deletion-a')).notes.length===1,'memory preserved until recovery');
  }else if(phase==='recover'){
   const recovered=await readProjectMemory('recovery-a');
-  check(recovered.revision===4&&recovered.checkpoint.goal===checkpoint.goal,'process restart recovery');
+  check(recovered.revision===6&&recovered.checkpoint.goal===checkpoint.goal,'process restart recovery');
   check(recovered.notes[0].title==='Legacy'&&recovered.checkpoint.commit===checkpoint.commit,'note and provenance retention');
   check(recovered.repositoryEvidence.entries[0].oid===manifest.entries[0].oid&&recovered.repositoryEvidence.source==='imported-unverified','manifest restart retention');
   check(recovered.repositoryEvidence.sources[0].text===manifest.sources[0].text&&recovered.repositoryEvidence.sources[0].oid===manifest.sources[0].oid,'verified source persists across process restart');
   check(recovered.repositoryGraph.files[0].facts.definitions[0].name==='recovery'&&recovered.repositoryGraph.commit===manifest.commit,'repository graph persists across process restart');
   check((await readProjectMemory('recovery-b')).checkpoint===undefined,'project scope');
+  const doc=recovered.canvas[0];
+  check(doc.versions.map(v=>v.body).join()==='Original,Revised','canvas version history survives process restart');
+  check((await readProjectMemory('recovery-b')).canvas===undefined,'canvas remains project scoped');
+  const rollback=await writeProjectMemory('recovery-a',6,{type:'canvas-restore',id:doc.id,base:2,version:1});
+  check(rollback.canvas[0].versions.map(v=>v.body).join()==='Original,Revised,Original','canvas restore is append-only');
   let stale=false;try{await writeProjectMemory('recovery-a',1,{type:'save-checkpoint',checkpoint})}catch{stale=true}
   check(stale,'stale revision');
   await purgeProjectMemory('recovery-a');
-  const deleted=await readProjectMemory('recovery-a');check(deleted.deleted&&deleted.checkpoint===undefined&&deleted.repositoryEvidence===undefined&&deleted.repositoryGraph===undefined&&deleted.notes.length===0,'purge checkpoint');
+  const deleted=await readProjectMemory('recovery-a');check(deleted.deleted&&deleted.canvas===undefined&&deleted.checkpoint===undefined&&deleted.repositoryEvidence===undefined&&deleted.repositoryGraph===undefined&&deleted.notes.length===0,'purge checkpoint');
   check(readProjectState(localStorage,'deletion-fixture').state.pendingMemoryPurges.join()==='deletion-a','journal survives process restart');
   check(await recoverProjectDeletion(localStorage,'deletion-fixture','deletion-a',purgeProjectMemory),'restart cleanup executed');
   check((await readProjectMemory('deletion-a')).deleted&&readProjectState(localStorage,'deletion-fixture').state.pendingMemoryPurges.length===0,'purge and acknowledgement');
@@ -65,6 +74,7 @@ try{
 let pending;
 const server=createServer((req,res)=>{
  if(req.url==='/memory.mjs'){res.setHeader('content-type','text/javascript');res.end(module)}
+ else if(req.url==='/project-canvas.mjs'){res.setHeader('content-type','text/javascript');res.end(canvas)}
  else if(req.url==='/source-intake.mjs'){res.setHeader('content-type','text/javascript');res.end(intake)}
  else if(req.url==='/adaptive-project.mjs'){res.setHeader('content-type','text/javascript');res.end(adaptive)}
  else if(req.url==='/storage.mjs'){res.setHeader('content-type','text/javascript');res.end(storageModule)}
@@ -89,6 +99,6 @@ async function launch(phase,expected){
 }
 try{
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve)});
- await launch('write',8);await launch('recover',12);
- console.log('Checkpoint, repository source, graph and deletion process-restart acceptance: 20/20 passed');
+ await launch('write',9);await launch('recover',15);
+ console.log('Checkpoint, canvas, repository graph and deletion process-restart acceptance: 24/24 passed');
 }finally{server.close();await rm(profile,{recursive:true,force:true,maxRetries:5,retryDelay:200})}

@@ -7,6 +7,7 @@ import {join} from 'node:path';
 import assert from 'node:assert/strict';
 const profile=await mkdtemp(join(tmpdir(),'jarvis-memory-test-'));
 const module=await readFile(new URL('../web-app/src/lib/jarvis/project-memory.mjs',import.meta.url));
+const canvas=await readFile(new URL('../web-app/src/lib/jarvis/project-canvas.mjs',import.meta.url));
 const compareModule=await readFile(new URL('../web-app/src/lib/jarvis/local-preference-comparison.mjs',import.meta.url));
 const intake=await readFile(new URL('../web-app/src/lib/jarvis/source-intake.mjs',import.meta.url));
 const adaptive=await readFile(new URL('../web-app/src/lib/jarvis/adaptive-project.mjs',import.meta.url));
@@ -59,6 +60,7 @@ try{
 let done;const outcome=new Promise(resolve=>{done=resolve});
 const server=createServer((req,res)=>{
  if(req.url==='/memory.mjs'||req.url==='/project-memory.mjs'){res.setHeader('content-type','text/javascript');res.end(module)}
+ else if(req.url==='/project-canvas.mjs'){res.setHeader('content-type','text/javascript');res.end(canvas)}
  else if(req.url==='/source-intake.mjs'){res.setHeader('content-type','text/javascript');res.end(intake)}
  else if(req.url==='/local-preference-comparison.mjs'){res.setHeader('content-type','text/javascript');res.end(compareModule)}
  else if(req.url==='/adaptive-project.mjs'){res.setHeader('content-type','text/javascript');res.end(adaptive)}

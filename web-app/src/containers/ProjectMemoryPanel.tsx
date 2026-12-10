@@ -1,3 +1,4 @@
+import ProjectCanvasPanel from '@/containers/ProjectCanvasPanel'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import ProjectSourceIntakePanel from '@/containers/ProjectSourceIntakePanel'
@@ -94,6 +95,10 @@ export default function ProjectMemoryPanel({ projectId }: { projectId: string })
           }
         } catch { /* No automatic write or policy bypass. */ }
       }
+      if (mounted.current && action.type.startsWith('canvas-') && failure instanceof Error && failure.message.startsWith('Canvas: ')) {
+        setError(failure.message)
+        return false
+      }
       if (mounted.current && action.type === 'import-source-ideas' && failure instanceof Error && /^(Import row |Entry )/.test(failure.message)) {
         setError(failure.message)
         return false
@@ -140,6 +145,7 @@ export default function ProjectMemoryPanel({ projectId }: { projectId: string })
     {busy && <p role="status" className="text-sm">Working…</p>}
     {snapshot?.deleted && <p role="status">Project memory has been deleted.</p>}
     {snapshot && !snapshot.deleted && <>
+      <ProjectCanvasPanel snapshot={snapshot} busy={busy} onChange={mutate} />
       <ProjectSourceIntakePanel snapshot={snapshot} busy={busy} onChange={mutate} />
       <ProjectAdaptationPanel key={'adaptive:'+snapshot.revision} snapshot={snapshot} busy={busy} onChange={mutate} />
       <ProjectCheckpointPanel key={snapshot.revision} checkpoint={snapshot.checkpoint} busy={busy} onChange={action=>void mutate(action)} />
