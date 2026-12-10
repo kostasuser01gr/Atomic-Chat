@@ -5,7 +5,7 @@ import { getServiceHub } from '@/hooks/useServiceHub'
 import { getBaselineEmbeddingCatalog } from '@/services/embedding-catalog-registry'
 import { readProjectMemory, type MemorySnapshot } from '@/lib/jarvis/project-memory.mjs'
 import { admitEmbeddingUsage, estimateEmbeddingPayload } from '@/lib/jarvis/resource-admission.mjs'
-import { rankNotes, graphExpand, semanticMemorySearch, readyEmbedding, sameEmbedding, acquireEmbeddingLease, type RankedNote } from '@/lib/jarvis/knowledge-retrieval.mjs'
+import { rankNotes, graphExpand, previewSearchRecovery, semanticMemorySearch, readyEmbedding, sameEmbedding, acquireEmbeddingLease, type RankedNote, type SearchRecoveryPreview } from '@/lib/jarvis/knowledge-retrieval.mjs'
 
 async function freshOrdinary(snapshot: MemorySnapshot) {
   const policies = await getServiceHub().chatExec().secureEnvironments()
@@ -19,6 +19,7 @@ export default function KnowledgeRetrievalPanel({ snapshot, disabled, onSelect }
   snapshot: MemorySnapshot; disabled: boolean; onSelect: (ids: string[]) => void
 }) {
   const [query, setQuery] = useState('')
+  const [recoveryPreview,setRecoveryPreview]=useState<SearchRecoveryPreview|null>(null)
   const [results, setResults] = useState<RankedNote[]>([])
   const [status, setStatus] = useState('')
   const [busy, setBusy] = useState(false)
@@ -30,7 +31,7 @@ export default function KnowledgeRetrievalPanel({ snapshot, disabled, onSelect }
 
   async function search(semantic: boolean) {
     if (lock.current || disabled) return
-    lock.current = true; const controller=new AbortController();abort.current=controller;setBusy(true); setStatus(''); setResults([]);setPage(0)
+    lock.current = true; const controller=new AbortController();abort.current=controller;setBusy(true); setStatus(''); setResults([]);setRecoveryPreview(null);setPage(0)
     try {
       const current = await freshOrdinary(snapshot)
       const ranked = rankNotes(current, query)
@@ -73,6 +74,20 @@ export default function KnowledgeRetrievalPanel({ snapshot, disabled, onSelect }
     } finally { lock.current = false; abort.current=null; if (mounted.current) setBusy(false) }
   }
 
+  async function previewRecovery(){
+    if(lock.current||disabled||!query.trim())return
+    const controller=new AbortController()
+    lock.current=true;abort.current=controller;setBusy(true);setStatus('');setResults([]);setRecoveryPreview(null)
+    try{
+      const current=await freshOrdinary(snapshot)
+      const result=previewSearchRecovery(current,query,controller.signal)
+      await freshOrdinary(snapshot)
+      controller.signal.throwIfAborted()
+      if(mounted.current)setRecoveryPreview(result)
+    }catch(error){if(mounted.current)setStatus(controller.signal.aborted?'Recovery preview cancelled.':error instanceof Error?error.message:'Recovery preview could not be completed.')}
+    finally{lock.current=false;abort.current=null;if(mounted.current)setBusy(false)}
+  }
+
   async function selectResults() {
     try {
       await freshOrdinary(snapshot)
@@ -84,13 +99,20 @@ export default function KnowledgeRetrievalPanel({ snapshot, disabled, onSelect }
     <h3 className="text-sm font-medium">Knowledge retrieval</h3>
     <p className="text-xs text-muted-foreground">Search your curated notes and their direct links. Optional local embeddings use a ready catalog model only (all notes in sequential batches; declared model files up to 8 GB). A fresh host usage check uses actual available memory, OS pressure when reported, and the request payload estimate. No model is explicitly started by this feature.</p>
     <form className="flex flex-wrap gap-2" onSubmit={event => {event.preventDefault();void search(false)}}>
-      <input className="min-w-0 flex-1 rounded-md border bg-background p-2 text-sm" aria-label="Search memory" value={query} disabled={disabled || busy} onChange={event => {setQuery(event.target.value);setResults([]);setStatus('')}} />
+      <input className="min-w-0 flex-1 rounded-md border bg-background p-2 text-sm" aria-label="Search memory" value={query} disabled={disabled || busy} onChange={event => {setQuery(event.target.value);setResults([]);setStatus('');setRecoveryPreview(null)}} />
       <Button size="sm" type="submit" disabled={disabled || busy || !query.trim()}>Search</Button>
       <Button size="sm" type="button" variant="outline" disabled={disabled || busy || !query.trim()} onClick={()=>void search(true)}>Local semantic search</Button>
+      <Button size="sm" type="button" variant="outline" disabled={disabled || busy || !query.trim()} onClick={()=>void previewRecovery()}>Preview recovery on this search</Button>
       {busy&&<Button size="sm" type="button" variant="outline" onClick={()=>abort.current?.abort()}>Cancel search</Button>}
     </form>
     {busy && <p role="status" className="text-xs">Searching…</p>}
     {status && <p role="status" className="text-xs text-muted-foreground">{status}</p>}
+    {recoveryPreview&&<div aria-label="Simulated search recovery" className="space-y-1 rounded border p-2 text-sm">
+      <p className="font-medium">Simulated semantic search failure</p>
+      <p>Recovery off: stops without results.</p>
+      <p>Recovery on: {recoveryPreview.with.matches} local keyword or linked-note matches.</p>
+      <p className="text-xs text-muted-foreground">Current policy: {recoveryPreview.current==='off'?'off':'local keyword recovery'}. No model was called and nothing was changed.</p>
+    </div>}
     {results.length > 0 && <>
       <ol className="space-y-2">{results.slice(page*50,(page+1)*50).map(row => <li key={row.id} className="rounded border p-2 text-sm break-words">
         <p className="font-medium">{snapshot.notes.find(note=>note.id===row.id)?.title}</p>

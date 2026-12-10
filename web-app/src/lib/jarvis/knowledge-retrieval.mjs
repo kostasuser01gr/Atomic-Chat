@@ -1,3 +1,4 @@
+import { adaptivePolicy, canRecoverSearch } from "./adaptive-project.mjs";
 // Bounded lexical, local embedding and one-hop graph retrieval. No I/O here.
 function norm(s){return s.normalize("NFKD").replace(/\p{M}/gu,"").toLowerCase().replace(/ς/g,"σ")}
 
@@ -50,6 +51,17 @@ function graphExpand(state,ranked,limit=Infinity){
     }
   }
   return [...results.values()].sort(order).slice(0,limit);
+}
+
+// A deterministic fault simulation, not an actual provider failure.
+function previewSearchRecovery(state,query,signal){
+  signal?.throwIfAborted();
+  const candidates=graphExpand(state,rankNotes(state,query));
+  const adaptation=state.adaptation??{policy:adaptivePolicy(state),rules:[]};
+  const scenario=searchRecovery=>({...state,adaptation:{...adaptation,policy:{...adaptation.policy,searchRecovery}}});
+  const evaluate=mode=>canRecoverSearch(scenario(mode),signal)?
+    {outcome:"lexical",matches:candidates.length}:{outcome:"stopped",matches:0};
+  return {without:evaluate("off"),with:evaluate("lexical"),current:adaptivePolicy(state).searchRecovery};
 }
 
 function* noteSegments(state,ranked){
@@ -117,4 +129,4 @@ function acquireEmbeddingLease(){
   let released=false;
   return ()=>{if(!released){released=true;embeddingLease=false}};
 }
-export {rankNotes,graphExpand,semanticMemorySearch,vectorsFromReply,readyEmbedding,sameEmbedding,acquireEmbeddingLease};
+export {rankNotes,graphExpand,previewSearchRecovery,semanticMemorySearch,vectorsFromReply,readyEmbedding,sameEmbedding,acquireEmbeddingLease};
