@@ -9,9 +9,13 @@ decision is reversed, add a new one that says which record it supersedes.
 2. Add one line to the right section of this index.
 3. Do **not** paste the record body into `AGENTS.md`.
 
-552 records, 2026-05-19 → 2026-12-04.
+553 records, 2026-05-19 → 2026-12-11.
 
 ---
+
+## JARVIS project workflow
+
+- **2026-12-11** — [Make curated project memory portable and hand off tasks explicitly](2026-12-11-portable-project-memory-and-reviewed-agent-handoff.md)
 
 ## Load-bearing — read before touching platform / provider / agent code
 

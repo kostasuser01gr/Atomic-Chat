@@ -40,7 +40,7 @@ export default function ProjectSourceIntakePanel({snapshot,busy,onChange}:{
     }finally{setSaving(false)}
   }
   const blocked=busy||saving
-  let source
+  let source: ReturnType<typeof classifySource> | undefined
   try {source=classifySource(url)} catch { /* Wait for a complete explicit link. */ }
   function clear(){setEditing(null);setUrl('');setTitle('');setIdea('');setExpected('');setBytes('');setLicense('');setDecision('investigate')}
   async function save(){

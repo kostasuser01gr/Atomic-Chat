@@ -47,3 +47,17 @@ test('conversion rejects missing/rejected/non-source notes and never crosses pro
  assert.throws(()=>change(wrong,1,{type:'task-from-source',id:'note'},2,'task'),/missing or rejected/)
  assert.throws(()=>change(empty('original'),0,{type:'task-from-source',id:'note'},2,'task'),/missing or rejected/)
 })
+
+test('Agent handoff builds reviewable text without copying an entire source note',async()=>{
+ const {formatProjectTaskDraft}=await import('./project-tasks.mjs')
+ const a=change(empty('x'),0,source,1,'note')
+ const b=change(a,1,{type:'task-from-source',id:'note'},2,'a')
+ const draft=formatProjectTaskDraft(b.tasks[0])
+ assert.match(draft,/Check two versions/)
+ assert.match(draft,/https:\/\/x\.com\/example\/status\/1/)
+ assert.match(draft,/existing approval controls/)
+ assert.doesNotMatch(draft,/Only a local note/)
+ const c=change(b,2,go(1,'active'),3,'unused')
+ const done=change(c,3,go(2,'done','Tests passed'),4,'unused')
+ assert.throws(()=>formatProjectTaskDraft(done.tasks[0]),/completed tasks/)
+})

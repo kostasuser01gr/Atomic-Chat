@@ -29,3 +29,19 @@ async function cases(check){
   rejected=false;try{await run([thread("a")],"alpha",{},{aborted:true})}catch{rejected=true}check("cancel before fetch",rejected);
 }
 test('project evidence acceptance',async()=>{let count=0;await cases((name,ok)=>{assert.ok(ok,name);count++});assert.equal(count,12)});
+
+test('cross-project search respects explicit scopes and reports its per-search cap',async()=>{
+ const {searchOrdinaryProjectEvidence}=await import('./project-evidence.mjs')
+ const {thread,msg}=fixtures()
+ const read=[]
+ const many=Array.from({length:121},(_,i)=>thread('t'+i,i%2?'ordinary-a':'ordinary-b',i))
+ const r=await searchOrdinaryProjectEvidence(['ordinary-a','ordinary-b'],
+  [...many,thread('secret','secure',999),thread('temporary-chat','ordinary-a',999),{id:'loose'}],
+  'Μνήμη',async(id,project)=>{read.push([id,project]);return [msg('m',id,'μνημη')]})
+ assert.equal(r.omittedThreads,1)
+ assert.equal(r.scannedThreads,120)
+ assert.equal(r.totalMatches,120)
+ assert.deepEqual(read[0],['t120','ordinary-b'])
+ assert.ok(read.every(([id,project])=>id!=='t0'&&/^ordinary-/.test(project)))
+ assert.ok(r.results.every(row=>/^ordinary-/.test(row.projectId)))
+})

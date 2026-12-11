@@ -269,4 +269,49 @@ function purgeProjectMemory(projectId,factory=globalThis.indexedDB){
   if(!factory)return Promise.resolve();
   return transact(projectId,"readwrite",tombstone,factory).then(()=>undefined)
 }
-export {KINDS,RELATIONS,empty,checkSnapshot,change,tombstone,compileContext,readProjectMemory,writeProjectMemory,purgeProjectMemory,validateRepoEvidence,verifySourceBlobs,compileRepositoryContext,validateRepositoryGraph};
+const PROJECT_BACKUP_MAX_BYTES=16*1024*1024;
+const BACKUP_SCHEMA="jarvis.project-memory-backup.v1";
+const BACKUP_FIELDS=new Set(["projectId","revision","deleted","notes","links","checkpoint","repositoryEvidence","repositoryGraph","adaptation","canvas","tasks"]);
+function backupSnapshot(value){
+  scope(value?.projectId);
+  if(value.deleted||Object.keys(value).some(key=>!BACKUP_FIELDS.has(key)))throw Error("Unsupported backup state");
+  return checkSnapshot(value,value.projectId);
+}
+
+async function backupDigest(payload){
+  const bytes=new TextEncoder().encode(payload);
+  if(bytes.length>PROJECT_BACKUP_MAX_BYTES)throw Error("Backup exceeds 16 MiB");
+  const digest=await globalThis.crypto.subtle.digest("SHA-256",bytes);
+  return [...new Uint8Array(digest)].map(n=>n.toString(16).padStart(2,"0")).join("");
+}
+
+async function exportProjectBackup(state){
+  const payload=JSON.stringify(backupSnapshot(state));
+  const sha256=await backupDigest(payload);
+  const raw=JSON.stringify({schema:BACKUP_SCHEMA,sha256,payload});
+  if(new TextEncoder().encode(raw).length>PROJECT_BACKUP_MAX_BYTES)throw Error("Backup exceeds 16 MiB");
+  return raw;
+}
+
+async function inspectProjectBackup(raw){
+  if(typeof raw!=="string"||raw.length>PROJECT_BACKUP_MAX_BYTES||new TextEncoder().encode(raw).length>PROJECT_BACKUP_MAX_BYTES)throw Error("Invalid backup size");
+  const envelope=JSON.parse(raw);
+  if(envelope?.schema!==BACKUP_SCHEMA||typeof envelope.payload!=="string"||!/^[a-f0-9]{64}$/.test(envelope.sha256??"")||Object.keys(envelope).length!==3)throw Error("Unsupported backup format");
+  if(await backupDigest(envelope.payload)!==envelope.sha256)throw Error("Backup integrity check failed");
+  const state=backupSnapshot(JSON.parse(envelope.payload));
+  if(state.repositoryEvidence)await verifySourceBlobs(state.repositoryEvidence);
+  return state;
+}
+
+async function restoreProjectBackup(projectId,raw,authorize,factory){
+  scope(projectId);
+  const source=await inspectProjectBackup(raw);
+  if(typeof authorize!=="function")throw Error("Restore requires a project policy check");
+  await authorize();
+  return transact(projectId,"readwrite",state=>{
+    if(state.deleted||state.revision!==0||state.notes.length||state.links.length||Object.keys(state).length!==Object.keys(empty(projectId)).length)throw Error("Restore requires empty project memory. Existing data was not overwritten.");
+    return checkSnapshot({...source,projectId,revision:1},projectId);
+  },factory);
+}
+
+export {PROJECT_BACKUP_MAX_BYTES,exportProjectBackup,inspectProjectBackup,restoreProjectBackup,KINDS,RELATIONS,empty,checkSnapshot,change,tombstone,compileContext,readProjectMemory,writeProjectMemory,purgeProjectMemory,validateRepoEvidence,verifySourceBlobs,compileRepositoryContext,validateRepositoryGraph};

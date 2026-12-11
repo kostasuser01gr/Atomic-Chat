@@ -1,7 +1,11 @@
+import ProjectBackupPanel from '@/containers/ProjectBackupPanel'
 import ProjectResearchBriefPanel from '@/containers/ProjectResearchBriefPanel'
 import ProjectRecipePanel from '@/containers/ProjectRecipePanel'
 import ProjectSearchPanel from '@/containers/ProjectSearchPanel'
 import ProjectTasksPanel from '@/containers/ProjectTasksPanel'
+import { formatProjectTaskDraft, type ProjectTask } from '@/lib/jarvis/project-tasks.mjs'
+import { taskDraftKey } from '@/lib/pi/navigation'
+import { usePrompt } from '@/hooks/usePrompt'
 import ProjectCanvasPanel from '@/containers/ProjectCanvasPanel'
 import { useEffect, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
@@ -23,7 +27,7 @@ async function verifyOrdinaryProject(projectId: string) {
   }
 }
 
-export default function ProjectMemoryPanel({ projectId }: { projectId: string }) {
+export default function ProjectMemoryPanel({ projectId, agentComposerAvailable = false }: { projectId: string; agentComposerAvailable?: boolean }) {
   const [snapshot, setSnapshot] = useState<MemorySnapshot | null>(null)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(true)
@@ -123,6 +127,21 @@ export default function ProjectMemoryPanel({ projectId }: { projectId: string })
     } finally { lock.current = false; if (mounted.current) setBusy(false) }
   }
 
+  async function prepareAgentDraft(task: ProjectTask) {
+    await verifyOrdinaryProject(projectId)
+    const current = await readProjectMemory(projectId)
+    await verifyOrdinaryProject(projectId)
+    if (!mounted.current || current.deleted || busy || lock.current) throw new Error('Project memory is not available.')
+    const selectedTask = current.tasks?.find(row => row.id === task.id && row.version === task.version)
+    if (!selectedTask) throw new Error('The task changed. Reload the project memory before preparing a draft.')
+    const draft = formatProjectTaskDraft(selectedTask)
+    const key = taskDraftKey(projectId)
+    const prompts = usePrompt.getState()
+    if (prompts.getDraft(key)) throw new Error('An unsent Agent draft already exists. Send or clear it before loading this task.')
+    prompts.setDraft(key, draft)
+    document.getElementById('project-task-composer')?.scrollIntoView({ block: 'center' })
+  }
+
   const [copyStatus, setCopyStatus] = useState('')
   useEffect(() => { setCopyStatus('') }, [snapshot?.revision, selected])
   async function copyPreview() {
@@ -149,8 +168,16 @@ export default function ProjectMemoryPanel({ projectId }: { projectId: string })
     {busy && <p role="status" className="text-sm">Working…</p>}
     {snapshot?.deleted && <p role="status">Project memory has been deleted.</p>}
     {snapshot && !snapshot.deleted && <>
+      <ProjectBackupPanel
+        key={projectId}
+        projectId={projectId}
+        snapshot={snapshot}
+        busy={busy}
+        authorize={() => verifyOrdinaryProject(projectId)}
+        onRestored={setSnapshot}
+      />
       <ProjectSearchPanel snapshot={snapshot} busy={busy} />
-      <ProjectTasksPanel snapshot={snapshot} busy={busy} onChange={mutate} />
+      <ProjectTasksPanel snapshot={snapshot} busy={busy} onChange={mutate} onPrepareAgentDraft={agentComposerAvailable ? prepareAgentDraft : undefined} />
       <ProjectCanvasPanel snapshot={snapshot} busy={busy} onChange={mutate} />
       <ProjectSourceIntakePanel snapshot={snapshot} busy={busy} onChange={mutate} />
       <ProjectResearchBriefPanel key={projectId + ":" + snapshot.revision} snapshot={snapshot} busy={busy} onChange={mutate} />

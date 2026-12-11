@@ -24,6 +24,10 @@ export function validateRepositoryGraph(manifest:RepositoryManifest,input:unknow
 export type MemorySnapshot={projectId:string;revision:number;deleted:boolean;notes:MemoryNote[];links:MemoryLink[];checkpoint?:ProjectCheckpoint;repositoryEvidence?:RepositoryEvidence;repositoryGraph?:StoredRepositoryGraph;adaptation?:ProjectAdaptation;canvas?:CanvasDocument[];tasks?:ProjectTask[]};
 export type MemoryAction=AdaptiveAction|ProjectTaskAction|CanvasAction|{type:"import-source-ideas";raw:string}|{type:'save-source-idea';title:string;body:string;review:SourceReview}|{type:'edit-source-idea';id:string;title:string;body:string;review:SourceReview}|{type:'add';kind:MemoryKind;title:string;body:string}|{type:'edit';id:string;kind:MemoryKind;title:string;body:string}|{type:'remove';id:string}|({type:'link'|'unlink'} & MemoryLink)|{type:'save-checkpoint';checkpoint:CheckpointInput}|{type:'clear-checkpoint'}|{type:'import-repository';manifest:RepositoryManifest}|{type:'clear-repository'}|{type:'save-repository-graph';graph:RepositoryGraph};
 export type ContextPreview={text:string;includedNotes:number;omittedNotes:number;omittedLinks:number;includedPreferences?:number;omittedPreferences?:number};
+export const PROJECT_BACKUP_MAX_BYTES:number;
+export function exportProjectBackup(state:MemorySnapshot):Promise<string>;
+export function inspectProjectBackup(raw:string):Promise<MemorySnapshot>;
+export function restoreProjectBackup(projectId:string,raw:string,authorize:()=>Promise<void>,factory?:IDBFactory):Promise<MemorySnapshot>;
 export const KINDS:readonly MemoryKind[];
 export const RELATIONS:readonly MemoryRelation[];
 export function readProjectMemory(projectId:string,factory?:IDBFactory):Promise<MemorySnapshot>;

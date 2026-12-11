@@ -176,7 +176,7 @@ function ProjectPageContent() {
           </div>
 
           {/* Chat Input */}
-          <div className="mb-6">
+          <div className="mb-6" id="project-task-composer">
             {mode === 'agent' ? (
               <TaskComposer
                 key={projectId}
@@ -194,8 +194,8 @@ function ProjectPageContent() {
             )}
           </div>
 
-          {!secure && <ProjectMemoryPanel key={projectId} projectId={projectId} />}
-          {!secure && <ProjectEvidencePanel key={projectId} projectId={projectId} threads={projectThreads} />}
+          {!secure && <ProjectMemoryPanel key={projectId} projectId={projectId} agentComposerAvailable={mode === 'agent'} />}
+          {!secure && <ProjectEvidencePanel key={projectId} projectId={projectId} threads={Object.values(threads)} />}
 
           {/* Conversation Section */}
           {projectThreads.length > 0 && (
