@@ -13,6 +13,7 @@ import ChatInput from '@/containers/ChatInput'
 import { MessageItem } from '@/containers/MessageItem'
 import { PiInteractionDialog } from '@/containers/dialogs/PiInteractionDialog'
 import { AgentWorkspaceLayout } from '@/containers/AgentWorkspaceLayout'
+import AgentEngineeringReview from '@/containers/AgentEngineeringReview'
 import ConversationHeader from '@/components/ConversationHeader'
 import { useReasoningAutoScroll } from '@/hooks/useReasoningAutoScroll'
 import { useTools } from '@/hooks/useTools'
@@ -312,6 +313,16 @@ function AgentThread({ id, thread }: { id: string; thread?: Thread }) {
               request={dialog}
             />
           )}
+          {!environment && <AgentEngineeringReview
+            messages={view.messages}
+            busy={view.streaming || view.starting || Boolean(pending)}
+            onPrepare={(draft) => {
+              const prompts = usePrompt.getState()
+              if (prompts.getDraft(id)) return false
+              prompts.setDraft(id, draft)
+              return true
+            }}
+          />}
           <ChatInput
             mode="agent"
             threadId={id}

@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
+import ProjectPublicResearchPanel from '@/containers/ProjectPublicResearchPanel'
+import { getServiceHub } from '@/hooks/useServiceHub'
 import { candidateAssessment, classifySource, normalizeSourceReview, previewSourceImport, SOURCE_IMPORT_MAX_BYTES, SOURCE_STARTER_JSONL, SOURCE_DECISIONS, type SourceDecision } from '@/lib/jarvis/source-intake.mjs'
 import type { MemoryAction, MemorySnapshot } from '@/lib/jarvis/project-memory.mjs'
 
@@ -40,6 +42,7 @@ export default function ProjectSourceIntakePanel({snapshot,busy,onChange}:{
     }finally{setSaving(false)}
   }
   const blocked=busy||saving
+  const draftOccupied=Boolean(editing || url || title || idea || expected || bytes || license || decision !== 'investigate')
   let source: ReturnType<typeof classifySource> | undefined
   try {source=classifySource(url)} catch { /* Wait for a complete explicit link. */ }
   function clear(){setEditing(null);setUrl('');setTitle('');setIdea('');setExpected('');setBytes('');setLicense('');setDecision('investigate')}
@@ -61,6 +64,19 @@ export default function ProjectSourceIntakePanel({snapshot,busy,onChange}:{
   return <section aria-label="Project source inbox" className="space-y-2 rounded-md border p-3">
     <h3 className="text-sm font-medium">Project source inbox</h3>
     <p className="text-xs text-muted-foreground">Save a GitHub, Hugging Face or individual social post link, an idea and the test it must pass. Nothing is fetched, downloaded, executed or sent. Your review is not an independent verification.</p>
+    <ProjectPublicResearchPanel key={snapshot.projectId} busy={blocked}
+      draftOccupied={draftOccupied}
+      authorize={async () => {
+        const policies = await getServiceHub().chatExec().secureEnvironments()
+        if (!policies || Object.prototype.hasOwnProperty.call(policies, snapshot.projectId)) {
+          throw new Error('Public research is unavailable in this project.')
+        }
+      }}
+      onStage={(hit, checkedAt) => {
+        setUrl(hit.url); setTitle(hit.id); setLicense(hit.license)
+        setIdea([hit.description, 'Catalog metadata from ' + hit.provider + ', retrieved ' + checkedAt + '. Source contents and claims were not verified.'].filter(Boolean).join('\n\n'))
+        setFeedback('Research result staged. Add an acceptance criterion, then review and save.')
+      }} />
     <form className="space-y-2" onSubmit={e=>{e.preventDefault();void save()}}>
       <label className="block text-sm">Source URL<input className="block w-full rounded border bg-background p-2" value={url} onChange={e=>{setUrl(e.target.value);setBytes('')}} disabled={blocked} required /></label>
       {source && <p className="text-xs break-all">{source.kind} · {source.project} · {source.revision||(source.kind==='social-post'?'reference only':'mutable reference')}</p>}
@@ -75,7 +91,9 @@ export default function ProjectSourceIntakePanel({snapshot,busy,onChange}:{
       <label className="block text-sm">License as reported by source<input className="block w-full rounded border bg-background p-2" value={license} onChange={e=>setLicense(e.target.value)} disabled={blocked} /></label>
       {source?.kind==='hf-model' && <label className="block text-sm">Exact file bytes as reported (optional)<input inputMode="numeric" className="block w-full rounded border bg-background p-2" value={bytes} onChange={e=>setBytes(e.target.value)} disabled={blocked} /></label>}
       <Button size="sm" type="submit" disabled={blocked}>{editing?'Save source review':'Save source idea'}</Button>
-      {editing&&<Button size="sm" variant="outline" type="button" disabled={blocked} onClick={clear}>Cancel edit</Button>}
+      {draftOccupied && <Button size="sm" variant="outline" type="button" disabled={blocked} onClick={() => {
+        clear(); setFeedback('')
+      }}>{editing ? 'Cancel edit' : 'Clear review draft'}</Button>}
     </form>
     {feedback&&<p role="status" className="text-xs">{feedback}</p>}
     <details className="space-y-2 rounded border p-2">
