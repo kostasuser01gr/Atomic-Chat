@@ -799,10 +799,17 @@
       "sha256": "a3b6067eebf224ed471bef5ab64022710091653a5354c98e6f4a9bbc579dd643",
       "url": "https://github.com/shadcn-ui/ui",
       "kind": "verified_source",
-      "coverage": "ready_new",
-      "reason": "Pinned Empty composition guidance applies to the existing shared media gallery empty state.",
+      "coverage": "persisted_runtime_pending",
+      "reason": "Named accessible empty-state region integrated in the shared media gallery; runtime tests pending.",
       "source_pin": "c666d3cf934de461faf5ebfb24717cf06ab3bbd5",
-      "source_license": "MIT"
+      "source_license": "MIT",
+      "continuity": "persisted_runtime_pending",
+      "cycle": 30,
+      "functional_coverage": "partial",
+      "follow_up": {
+        "status": "blocked",
+        "reason": "Scoped to shared media gallery; runtime and assistive-technology validation pending."
+      }
     },
     {
       "key": "https://github.com/sibawono/wireddisplay",

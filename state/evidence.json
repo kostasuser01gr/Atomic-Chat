@@ -1040,6 +1040,44 @@
         ]
       },
       "scope": "Existing Hub search only; no new dependencies or search behavior changes."
+    },
+    "30": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 30,
+      "source": "https://github.com/shadcn-ui/ui",
+      "item": "Accessible shared media gallery empty-state composition",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "be877092d60a0d3db8daaa27c6599662c9c0d467",
+      "readback": {
+        "branch": "main",
+        "observed_head": "be877092d60a0d3db8daaa27c6599662c9c0d467",
+        "artifacts": [
+          {
+            "path": "web-app/src/containers/images/ImageEmptyState.tsx",
+            "blob_sha": "e23041b0f7a239cf8d2972e7d632d52a3bc9143c",
+            "sha256": "d32225ec21d8b5da5d2adaae2d246a40b13240b6a3ecfac40606058fb1ca9b16"
+          },
+          {
+            "path": "web-app/src/containers/images/__tests__/ImageEmptyState.test.tsx",
+            "blob_sha": "113b246e1c0aaac0dc4a74b7456e4d12d9bf0dfc",
+            "sha256": "62a26e38eff1c9e13bb3ba41045be87997f644b8f6bfecf9bee13417a7c2c04c"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-30-media-gallery-empty-state.md",
+            "blob_sha": "8db1771e9dbd5a1e49d62f886111d64709f6a9ed",
+            "sha256": "4ad457232a3f12fe726a834642251fa42c39cfd282a38c4cf0c97d745cb79eae"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No eligible existing Vitest workflow on main under GitHub-only, no workflow or deploy changes.",
+        "files": [
+          "web-app/src/containers/images/__tests__/ImageEmptyState.test.tsx"
+        ]
+      },
+      "scope": "Shared media gallery empty state only; no new dependencies or automatic actions."
     }
   }
 }
