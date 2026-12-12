@@ -798,9 +798,11 @@
       "key": "https://github.com/shadcn-ui/ui",
       "sha256": "a3b6067eebf224ed471bef5ab64022710091653a5354c98e6f4a9bbc579dd643",
       "url": "https://github.com/shadcn-ui/ui",
-      "kind": "unverified_source",
-      "coverage": "blocked",
-      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+      "kind": "verified_source",
+      "coverage": "ready_new",
+      "reason": "Pinned Empty composition guidance applies to the existing shared media gallery empty state.",
+      "source_pin": "c666d3cf934de461faf5ebfb24717cf06ab3bbd5",
+      "source_license": "MIT"
     },
     {
       "key": "https://github.com/sibawono/wireddisplay",
