@@ -30,7 +30,7 @@ export function RemoveProjectFileDialog({
   onConfirm,
 }: RemoveProjectFileDialogProps) {
   const { t } = useTranslation()
-  const removeButtonRef = useRef<HTMLButtonElement>(null)
+  const cancelButtonRef = useRef<HTMLButtonElement>(null)
   // Keeps the name on screen while the dialog animates closed.
   const [shownName, setShownName] = useState(fileName ?? '')
   if (fileName !== null && fileName !== shownName) setShownName(fileName)
@@ -40,7 +40,7 @@ export function RemoveProjectFileDialog({
       <DialogContent
         onOpenAutoFocus={(e) => {
           e.preventDefault()
-          removeButtonRef.current?.focus()
+          cancelButtonRef.current?.focus({ preventScroll: true })
         }}
       >
         <DialogHeader>
@@ -53,12 +53,12 @@ export function RemoveProjectFileDialog({
         </DialogHeader>
         <DialogFooter className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2">
           <DialogClose asChild>
-            <Button variant="ghost" size="sm" className="w-full sm:w-auto">
+            <Button ref={cancelButtonRef} type="button" variant="ghost" size="sm" className="w-full sm:w-auto">
               {t('common:cancel')}
             </Button>
           </DialogClose>
           <Button
-            ref={removeButtonRef}
+            type="button"
             variant="destructive"
             size="sm"
             className="w-full sm:w-auto"
