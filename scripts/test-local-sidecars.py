@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from atomic_output_capacity import inspect_output_capacity
 from live_test_support import (
     LiveTestError,
     assert_chat_sse_order,
@@ -292,7 +293,28 @@ def main() -> int:
         / "fixtures"
         / "live-sidecars",
     )
+    parser.add_argument(
+        "--min-free-bytes",
+        type=int,
+        help="opt in to a read-only free-space check before starting any sidecar",
+    )
     args = parser.parse_args()
+
+    if args.min_free_bytes is not None:
+        if args.min_free_bytes < 0:
+            parser.error("--min-free-bytes must be non-negative")
+        try:
+            capacity = inspect_output_capacity(args.output_dir, args.min_free_bytes)
+        except (OSError, RuntimeError, ValueError):
+            print("FAIL unable to inspect free disk space for the output directory", file=sys.stderr)
+            return 4
+        if not capacity.sufficient:
+            print(
+                f"FAIL output filesystem has {capacity.free_bytes} free bytes; "
+                f"minimum is {capacity.minimum_free_bytes}",
+                file=sys.stderr,
+            )
+            return 3
 
     requested = args.backend or ["all"]
     names = list(SIDECARS) if "all" in requested else list(dict.fromkeys(requested))
