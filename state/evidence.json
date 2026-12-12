@@ -291,6 +291,56 @@
         "status": "blocked",
         "reason": "Logit API and runtime/checkpoint compatibility require verification before native integration."
       }
+    },
+    "14": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 14,
+      "source": "https://github.com/tt-a1i/archify",
+      "item": "project_architecture_dependency_review",
+      "source_snapshot": "e49d268e89f10970039b2e14975a2da39720fa73",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "c483e43856caf87e107da05c0e86165b2ce212e7",
+      "readback": {
+        "branch": "main",
+        "observed_head": "c483e43856caf87e107da05c0e86165b2ce212e7",
+        "artifacts": [
+          {
+            "path": "web-app/src/lib/architecture/review.ts",
+            "blob_sha": "e8d7fec11676352ed619634fdefffb8cddc8c45b",
+            "sha256": "d8c83521b2349dcf4893f6b8703fb5d620e33d3132999999da19120e7eec0699"
+          },
+          {
+            "path": "web-app/src/containers/ProjectArchitectureReview.tsx",
+            "blob_sha": "1759f774da93d656618793e82ad2f4ae3fba2c22",
+            "sha256": "47c8d8cba3e8d42f1e346a06d90c020557803675b36894a1e8754eeaa3d596d1"
+          },
+          {
+            "path": "web-app/src/lib/architecture/review.test.ts",
+            "blob_sha": "63c037c4584cd39225f486b126225e8a1662e0b6",
+            "sha256": "e1f6f8a965619fd104090f34300c56aafaf0afc4a52bc7d2a4047c0eb8f0c18d"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-14-architecture-review.md",
+            "blob_sha": "742e71a8505768a91ca42faed74409b8ddbf08e6",
+            "sha256": "73f624454de40fc2c2ece26267da285bcb9bf23e88279f802a342f65832244f1"
+          },
+          {
+            "path": "web-app/src/routes/project/$projectId.tsx",
+            "blob_sha": "a7144d45bcabda06291ae62c26563781539435bb",
+            "sha256": "5550082f1b7f99e5b63eb83d6c07bd7cc5ddc2eb121f54b29862e94dc21e5991"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No authorized workflow for the Vitest suite on main; local execution excluded.",
+        "test_file": "web-app/src/lib/architecture/review.test.ts"
+      },
+      "scope_remaining": {
+        "status": "blocked",
+        "reason": "Automatic repository discovery, clickable file navigation, graph layout and standalone interactive HTML/browser validation are not implemented; require a permissioned local project index and an eligible browser runner."
+      }
     }
   }
 }

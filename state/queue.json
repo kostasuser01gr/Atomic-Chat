@@ -764,12 +764,20 @@
       "sha256": "26de699d3e5c651e05d363a4e06a9e9b192f6eaa38e28f37c810ff0579a397e5",
       "url": "https://github.com/tt-a1i/archify",
       "kind": "verified_source",
-      "coverage": "ready_new",
+      "coverage": "persisted_runtime_pending",
       "license": "Apache-2.0",
       "scope": [
         "Typed architecture map specification",
         "Validated interactive HTML, linked file evidence and missing-dependency review"
-      ]
+      ],
+      "continuity": "persisted_runtime_pending",
+      "cycle": 14,
+      "functional_coverage": "partial",
+      "follow_up": {
+        "status": "blocked",
+        "reason": "Automatic repository discovery, clickable file navigation, graph layout and standalone interactive HTML/browser validation are not implemented; require a permissioned local project index and an eligible browser runner."
+      },
+      "reason": "Project architecture review validates a bounded v1 map and compares manually supplied file/line evidence with declared relations."
     },
     {
       "key": "https://github.com/unslothai/unsloth",
