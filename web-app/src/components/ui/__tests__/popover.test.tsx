@@ -86,6 +86,21 @@ describe('Popover Components', () => {
   })
 
   describe('PopoverContent', () => {
+    it('can constrain and scroll content within the available popover size', async () => {
+      const user = userEvent.setup()
+      render(
+        <Popover>
+          <PopoverTrigger>Open recipe</PopoverTrigger>
+          <PopoverContent fitViewport>Recipe settings</PopoverContent>
+        </Popover>
+      )
+      await user.click(screen.getByRole('button', { name: 'Open recipe' }))
+      const content = await screen.findByText('Recipe settings')
+      expect(content).toHaveClass('max-w-[var(--radix-popover-content-available-width,95vw)]')
+      expect(content).toHaveClass('max-h-[var(--radix-popover-content-available-height,85vh)]')
+      expect(content).toHaveClass('overflow-y-auto', 'overscroll-contain')
+    })
+
     it('renders PopoverContent with correct styling and data-slot', async () => {
       const user = userEvent.setup()
 

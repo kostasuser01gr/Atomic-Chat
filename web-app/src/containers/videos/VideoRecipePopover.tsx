@@ -109,7 +109,7 @@ export const VideoRecipePopover = memo(function VideoRecipePopover({
           <span>{t('videos:viewer.recipe')}</span>
         </Button>
       </PopoverTrigger>
-      <PopoverContent align="start" className="w-80 space-y-3 p-3">
+      <PopoverContent fitViewport align="start" className="w-80 space-y-3 p-3">
         <div className="space-y-1">
           <div className="flex items-center justify-between">
             <span className="text-xs font-medium">
