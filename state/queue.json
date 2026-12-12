@@ -784,14 +784,22 @@
       "sha256": "1970f2aab6a882fb2b18d8e3305081d5b50772de6f5a2dbddd25b94cbd4d6837",
       "url": "https://github.com/unslothai/unsloth",
       "kind": "verified_source",
-      "coverage": "ready_new",
+      "coverage": "persisted_runtime_pending",
       "aliases": [
         "https://lnkd.in/gyaDBTxK"
       ],
       "family": "Unsloth GGUF",
       "scope": [
         "Optional local GGUF fine-tuning, compatibility and memory preflight; no automatic installs or training"
-      ]
+      ],
+      "continuity": "persisted_runtime_pending",
+      "cycle": 15,
+      "functional_coverage": "partial",
+      "follow_up": {
+        "status": "blocked",
+        "reason": "Native GGUF fine-tuning, runtime compatibility checks and automatic offload planning require verification on the exact backend/hardware."
+      },
+      "reason": "Hardware settings compare independently supplied free VRAM, RAM and disk to documented training peak budgets."
     },
     {
       "key": "https://github.com/vercel-labs/agent-browser",

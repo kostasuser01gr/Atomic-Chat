@@ -341,6 +341,55 @@
         "status": "blocked",
         "reason": "Automatic repository discovery, clickable file navigation, graph layout and standalone interactive HTML/browser validation are not implemented; require a permissioned local project index and an eligible browser runner."
       }
+    },
+    "15": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 15,
+      "source": "https://github.com/unslothai/unsloth",
+      "item": "gguf_training_resource_review",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "69fedd4a235a74ff6d98e82f43f24e17d9e33ee0",
+      "readback": {
+        "branch": "main",
+        "observed_head": "69fedd4a235a74ff6d98e82f43f24e17d9e33ee0",
+        "artifacts": [
+          {
+            "path": "web-app/src/lib/training-resources.ts",
+            "blob_sha": "2ea8971bdc46423b986aff6cf373ac5f24ad661c",
+            "sha256": "4e662981878eba0681cbe947e68af7e58726151a08c0e8a063a4faa16d6b6992"
+          },
+          {
+            "path": "web-app/src/containers/TrainingResourceReview.tsx",
+            "blob_sha": "757c7d495f081ca5d51a26e66e8ef930e6e6701e",
+            "sha256": "8673fec4ac800e6fd0c1f8910936b8e4ddad494ec4522c63fe6039fd5258dadc"
+          },
+          {
+            "path": "web-app/src/lib/__tests__/training-resources.test.ts",
+            "blob_sha": "6ce8790dfcaeca8551058d7c062bcf163448573a",
+            "sha256": "a0a3b863fe726c14ed3e9e22d951c6af0716e6aa9e7d8435a41d5855a6e22383"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-15-training-resource-review.md",
+            "blob_sha": "175f9a199525d00c5f02944af67fa3e7823f7970",
+            "sha256": "9f7aa5ae652c2df77b5cefeba93228b0241a33d0fbabd15490565971f9d4d222"
+          },
+          {
+            "path": "web-app/src/routes/settings/hardware.tsx",
+            "blob_sha": "e49ab1556bc6d1bb221ce1b89a31f770ca2ed30a",
+            "sha256": "fb622719047e10859b65f9d8c29b07b7c580f7dcf07fdba5339b3dc97fd28716"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No authorized workflow for the Vitest suite on main; local execution excluded.",
+        "test_file": "web-app/src/lib/__tests__/training-resources.test.ts"
+      },
+      "scope_remaining": {
+        "status": "blocked",
+        "reason": "Native GGUF fine-tuning, runtime compatibility checks and automatic offload planning require verification on the exact backend/hardware."
+      }
     }
   }
 }
