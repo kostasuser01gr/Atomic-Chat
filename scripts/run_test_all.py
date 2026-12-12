@@ -9,6 +9,8 @@ import subprocess
 import time
 from dataclasses import dataclass
 
+from atomic_runtime_profile import verification_runtime
+
 ANSI_ESCAPE = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]")
 
 
@@ -155,6 +157,8 @@ def print_summary(
 
     print("\n" + "=" * 68)
     print("TEST-ALL SUMMARY")
+    runtime = verification_runtime()
+    print(f"Runtime: machine {runtime.machine}; Python {runtime.python_bits}-bit")
     print("=" * 68)
     for phase in phases:
         phase_status = "PASS" if phase.returncode == 0 else "FAIL"
