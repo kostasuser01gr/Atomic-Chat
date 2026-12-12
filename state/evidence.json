@@ -94,6 +94,46 @@
         "reason": "No authorized workflow on main runs the new Python test suite; constitution excludes local execution and workflow changes.",
         "test_file": "scripts/test_atomic_verified_artifact.py"
       }
+    },
+    "10": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 10,
+      "source": "https://docs.python.org/3/library/platform.html",
+      "item": "machine_and_python_width",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "9c0e5d99bb04861d1887e273ae2be1cb8ae09fc0",
+      "readback": {
+        "branch": "main",
+        "observed_head": "9c0e5d99bb04861d1887e273ae2be1cb8ae09fc0",
+        "artifacts": [
+          {
+            "path": "scripts/atomic_runtime_profile.py",
+            "blob_sha": "12fd28cc156790553db67799135b3bce2f4f6268",
+            "sha256": "c07e682443e88c56b3499bfb502bb1b74951bfaf9c7a889e125c58b8ea44d7cf"
+          },
+          {
+            "path": "scripts/run_test_all.py",
+            "blob_sha": "36e5e560f5d5762cc9e745baff7d6fb20a59aa44",
+            "sha256": "5c802e15a032004ce1c82fcb5f8a17faa509ad77e40694c70d006fee49f1754c"
+          },
+          {
+            "path": "scripts/test_atomic_runtime_profile.py",
+            "blob_sha": "819cde42b56ee1ca88b9b12afd2520aa6c660d0a",
+            "sha256": "24c287a43c961204f13590379de96dcf3d802f553fe564dfc62d7f0e93abcf33"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-10-runtime-profile.md",
+            "blob_sha": "08693a78193880d6495d711d1646ad926ca2a179",
+            "sha256": "78836722219b6871174f3646d13eed3925fbc87d98b221824853d0ea2a267536"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No authorized workflow on main runs these Python tests; no local execution allowed.",
+        "test_file": "scripts/test_atomic_runtime_profile.py"
+      }
     }
   }
 }

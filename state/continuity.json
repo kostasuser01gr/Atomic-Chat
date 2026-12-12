@@ -6,13 +6,13 @@
   "last_persisted_id": null,
   "next_recovery": null,
   "hold": null,
-  "source_cycles_executed": 2,
-  "queue_sha256": "58e1c87ddcc5ca34f206764237a29f25e40f7ca339f6b0a5d400462de20f3060",
+  "source_cycles_executed": 3,
+  "queue_sha256": "46d6ad5996d454b9a25f67ed854cef65064bc33dd4678124d119cd53a34a8728",
   "historical_gap": {
     "cycle": 7,
     "status": "missing_pending_verification",
     "path": "state/evidence.json",
-    "sha256": "79dd701a5fb472ad6c87585880c0806453b6fc65cf1cbd59f5b71abb9ea3be69",
+    "sha256": "e5dfe1d24ed317d4a4c3f7f8f27812697b3c79db6f00daff91b0c827b9df9292",
     "recovery_exception": 8
   },
   "recovery_order": [
@@ -29,5 +29,5 @@
       "status": "persisted_runtime_pending"
     }
   ],
-  "last_applied_id": 9
+  "last_applied_id": 10
 }

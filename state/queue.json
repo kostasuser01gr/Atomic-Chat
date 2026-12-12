@@ -118,9 +118,10 @@
       "sha256": "8418a7a3e82f16c545de9ed4fb2e6095add5f4f3ca7dbf42963e0d9882b893a7",
       "url": "https://docs.python.org/3/library/platform.html",
       "kind": "verified_source",
-      "coverage": "partial_coverage",
-      "cycle": 7,
-      "reason": "Python documentation verified; historical Atomic code and tests absent on destination branch."
+      "coverage": "persisted_runtime_pending",
+      "cycle": 10,
+      "reason": "Runtime profile integration read back on main; Python tests not run. Historical cycle 7 remains uncertified.",
+      "continuity": "persisted_runtime_pending"
     },
     {
       "key": "https://docs.python.org/3/library/shutil.html",
