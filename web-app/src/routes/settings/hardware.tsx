@@ -18,6 +18,7 @@ import { syncActiveModelsFromEngines } from '@/utils/activeModelsSync'
 import { Button } from '@/components/ui/button'
 import { DriverOutdatedBanner } from '@/containers/DriverOutdatedBanner'
 import { buildFallbackDevices } from '@/lib/gpuFallback'
+import TrainingResourceReview from '@/containers/TrainingResourceReview'
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export const Route = createFileRoute(route.settings.hardware as any)({
@@ -189,6 +190,8 @@ function HardwareContent() {
             </div>
           ) : (
             <div className="flex flex-col justify-between gap-4 gap-y-3 w-full">
+              <TrainingResourceReview />
+
               {/* OS Information */}
               <Card title={t('settings:hardware.os')}>
                 <CardItem
