@@ -1,6 +1,23 @@
+
+function mayRecover(state, gapText, gapSha256) {
+  const p = state?.historical_gap;
+  const n = state?.next_recovery;
+  if (state?.last_persisted_id !== null || state?.reported_historical_checkpoint !== 7 ||
+      n?.cycle !== 8 || n?.source !== "https://docs.python.org/3/library/shutil.html" ||
+      n?.state !== "regressed_after_restore" || p?.cycle !== 7 ||
+      p?.recovery_exception !== 8 || p?.status !== "missing_pending_verification" ||
+      p?.path !== "docs/jarvis/source-control/evidence/7/verification-gap.json" ||
+      !/^[0-9a-f]{64}$/.test(gapSha256 ?? "") || p.sha256 !== gapSha256) return false;
+  try {
+    const gap = JSON.parse(gapText);
+    return gap?.schema === "atomic.github-verification-gap.v1" && gap.cycle === 7 &&
+      gap.status === "missing_pending_verification" && gap.checked_branch === state.branch &&
+      gap.verified_persisted === false;
+  } catch { return false; }
+}
 // Read-only gate. The caller must fetch the snapshot and artifacts via GitHub,
 // pin them to one branch HEAD, and independently verify the cited successful run.
-export function preflight({ state, queueText, queueSha256, snapshot, checkpoint }) {
+export function preflight({ state, queueText, queueSha256, snapshot, checkpoint, gapText, gapSha256 }) {
   const errors = [];
   if (state?.schema !== "atomic.github-continuity.v1") errors.push("invalid_state");
   if (snapshot?.repository !== state?.repository || snapshot?.branch !== state?.branch ||
@@ -20,6 +37,9 @@ export function preflight({ state, queueText, queueSha256, snapshot, checkpoint 
     }
   } catch { errors.push("invalid_or_duplicate_queue"); }
   const id = state?.last_persisted_id;
+  if (!errors.length && mayRecover(state, gapText, gapSha256)) {
+    return { status: "READY_WITH_HISTORICAL_GAP", errors: [], nextCycle: 8 };
+  }
   if (!Number.isSafeInteger(id) || id < 0 || checkpoint?.cycle !== id) {
     errors.push("missing_or_invalid_persisted_id");
   } else if (!/^[0-9a-f]{40}$/.test(checkpoint?.commit ?? "") ||

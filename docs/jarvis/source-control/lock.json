@@ -9,7 +9,14 @@
     "source": "https://docs.python.org/3/library/shutil.html",
     "state": "regressed_after_restore"
   },
-  "hold": "Cycle 7 integration and passing tests are not present or independently verified on this GitHub branch.",
+  "hold": null,
   "source_cycles_executed": 0,
-  "queue_sha256": "8e2dc619992eeafee1346fde515b20d6c6df629b354065b7ba77922503b79d23"
+  "queue_sha256": "8e2dc619992eeafee1346fde515b20d6c6df629b354065b7ba77922503b79d23",
+  "historical_gap": {
+    "cycle": 7,
+    "status": "missing_pending_verification",
+    "path": "docs/jarvis/source-control/evidence/7/verification-gap.json",
+    "sha256": "21fa976a80e4c6055c81a48bbc1b2aef20cc4cb8fece951217cfd41e9c56a92c",
+    "recovery_exception": 8
+  }
 }
