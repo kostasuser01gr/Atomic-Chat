@@ -1,3 +1,4 @@
+import { CiIncidentReview } from '@/containers/CiIncidentReview'
 import { piStatus } from '@/services/pi-agent/tauri'
 import { currentDesktopPlatform } from '@/constants/integrations'
 import { createFileRoute } from '@tanstack/react-router'
@@ -931,6 +932,8 @@ function General() {
                 />
               </Card>
             )}
+
+            <CiIncidentReview />
 
             {/* Support — commented out */}
             {false && (
