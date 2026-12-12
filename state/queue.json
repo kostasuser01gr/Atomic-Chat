@@ -565,9 +565,11 @@
       "key": "https://github.com/motiondivision/motion",
       "sha256": "d0d951d500e0a6ae2a0e61f3201cbd296b20de18ae9f7a5c2978a0f05911519a",
       "url": "https://github.com/motiondivision/motion",
-      "kind": "unverified_source",
-      "coverage": "blocked",
-      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+      "kind": "verified_source",
+      "coverage": "ready_new",
+      "reason": "Verified Motion reduced-motion config; honor OS preference for animated sidebar navigation via the existing library.",
+      "source_pin": "e8b778f696cc243e930c4030bce1367a9849ed44",
+      "source_license": "MIT"
     },
     {
       "key": "https://github.com/mvanhorn/last30days-skill",
