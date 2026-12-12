@@ -268,9 +268,11 @@
       "key": "https://github.com/braedonsaunders/codeflow",
       "sha256": "60c6a33d4b033cc5f1bff95a1d66a59fe5e0b12a36455c4d0710927fc80d66f0",
       "url": "https://github.com/braedonsaunders/codeflow",
-      "kind": "unverified_source",
-      "coverage": "blocked",
-      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+      "kind": "verified_source",
+      "coverage": "ready_new",
+      "reason": "Primary CodeFlow README and pinned MIT license verified; bounded graph reachability fits the existing project architecture spec.",
+      "source_pin": "b70af01cfd1a1cec4b02075b124fdd1ec8cc33be",
+      "source_license": "MIT"
     },
     {
       "key": "https://github.com/browser-use/browser-use",
