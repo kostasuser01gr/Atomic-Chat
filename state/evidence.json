@@ -954,6 +954,54 @@
         ]
       },
       "scope": "Motion animations in navigation subtree only; opacity and CSS transitions unaffected."
+    },
+    "28": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 28,
+      "source": "https://github.com/floating-ui/floating-ui",
+      "item": "fit media recipe popovers inside available space",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "c0c3845016ed0220e9a8e0ba57ebf34aed584776",
+      "readback": {
+        "branch": "main",
+        "observed_head": "c0c3845016ed0220e9a8e0ba57ebf34aed584776",
+        "artifacts": [
+          {
+            "path": "web-app/src/components/ui/popover.tsx",
+            "blob_sha": "a622e4ced4288972f71aac261f1f97aa6f2a27c2",
+            "sha256": "ae4581449fb12b15609b368e42fae154f250b2309845321bb0381eebb7d65e7b"
+          },
+          {
+            "path": "web-app/src/components/ui/__tests__/popover.test.tsx",
+            "blob_sha": "2eb6ba0809a85a415761281b6d82bcb5014f2f0c",
+            "sha256": "1c40d298347ec07eb15035383852b37ca24b4836d33a073da48058c3e066b2b3"
+          },
+          {
+            "path": "web-app/src/containers/images/ImageRecipePopover.tsx",
+            "blob_sha": "12cbbcfb2f4e7c8f2d8082c9f0cefd5f3522825a",
+            "sha256": "23e475c6fddc3e9aa7841add5b6d331d54e739b807c83f37107653a0900a00b0"
+          },
+          {
+            "path": "web-app/src/containers/videos/VideoRecipePopover.tsx",
+            "blob_sha": "0e47a9fef276720fe65ec15e6126377ca1b07a32",
+            "sha256": "a11b9a1f98bcfc15029322b5c9c611b0bf19aeabc88f860d54eff73bdf3a5016"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-28-media-recipe-popover-fit.md",
+            "blob_sha": "1dc95c9b6e8a43b4687852287f0b642ee2a20365",
+            "sha256": "2a3c950a8bfde05299bf4102212bc3a9b03ec3b0a285edae9458de50396de8df"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No eligible existing Vitest workflow on main under GitHub-only, no workflow or deploy changes.",
+        "files": [
+          "web-app/src/components/ui/__tests__/popover.test.tsx"
+        ]
+      },
+      "scope": "Image/video recipe popovers only; no dependency, storage or operation changes."
     }
   }
 }
