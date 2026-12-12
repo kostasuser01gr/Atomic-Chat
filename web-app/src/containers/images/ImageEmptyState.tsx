@@ -1,4 +1,4 @@
-import { memo } from 'react'
+import { memo, useId } from 'react'
 import {
   IconDownload,
   IconMovie,
@@ -37,20 +37,23 @@ export const ImageEmptyState = memo(function ImageEmptyState({
   const { t } = useTranslation()
   const ns = NAMESPACE[modality]
   const Icon = ICON[modality]
+  const id = useId()
   return (
-    <div
+    <section
+      aria-labelledby={`${id}-title`}
+      aria-describedby={`${id}-description`}
       className="flex h-full flex-col items-center justify-center gap-5 px-10 py-8 text-center"
       data-testid="image-empty-state"
       data-modality={modality}
     >
       <div className="grid size-16 place-items-center rounded-2xl bg-secondary text-muted-foreground">
-        <Icon size={30} stroke={1.5} />
+        <Icon aria-hidden="true" focusable="false" size={30} stroke={1.5} />
       </div>
       <div className="space-y-1.5">
-        <p className="font-studio text-lg font-medium">
+        <h2 id={`${id}-title`} className="font-studio text-lg font-medium">
           {t(`${ns}:gallery.empty.title`)}
-        </p>
-        <p className="max-w-md text-sm leading-snug text-muted-foreground">
+        </h2>
+        <p id={`${id}-description`} className="max-w-md text-sm leading-snug text-muted-foreground">
           {t(
             modelPicked
               ? `${ns}:gallery.empty.description`
@@ -59,12 +62,12 @@ export const ImageEmptyState = memo(function ImageEmptyState({
         </p>
       </div>
       {onDownloadModel && (
-        <Button onClick={onDownloadModel} data-testid="image-empty-download">
-          <IconDownload size={16} />
+        <Button type="button" onClick={onDownloadModel} data-testid="image-empty-download">
+          <IconDownload aria-hidden="true" focusable="false" size={16} />
           {t(`${ns}:setup.card.downloadModel`)}
         </Button>
       )}
-    </div>
+    </section>
   )
 })
 
