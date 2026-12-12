@@ -4,19 +4,15 @@
   "branch": "main",
   "reported_historical_checkpoint": 7,
   "last_persisted_id": null,
-  "next_recovery": {
-    "cycle": 9,
-    "source": "https://docs.python.org/3/library/shutil.html",
-    "state": "regressed_after_restore"
-  },
+  "next_recovery": null,
   "hold": null,
-  "source_cycles_executed": 1,
-  "queue_sha256": "596491c49f5c8266655c94287c26dbe5c2c8978bd1a217513795070f61999b41",
+  "source_cycles_executed": 2,
+  "queue_sha256": "58e1c87ddcc5ca34f206764237a29f25e40f7ca339f6b0a5d400462de20f3060",
   "historical_gap": {
     "cycle": 7,
     "status": "missing_pending_verification",
     "path": "state/evidence.json",
-    "sha256": "79a1554d5fe893fa58f80d13669504c932ee9e9591e048397a19ec131bbb51ea",
+    "sha256": "79dd701a5fb472ad6c87585880c0806453b6fc65cf1cbd59f5b71abb9ea3be69",
     "recovery_exception": 8
   },
   "recovery_order": [
@@ -30,8 +26,8 @@
       "cycle": 9,
       "source": "https://docs.python.org/3/library/shutil.html",
       "item": "copyfileobj",
-      "status": "regressed_after_restore"
+      "status": "persisted_runtime_pending"
     }
   ],
-  "last_applied_id": 8
+  "last_applied_id": 9
 }

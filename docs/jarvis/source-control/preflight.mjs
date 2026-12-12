@@ -30,6 +30,51 @@ function mayContinueRecovery(state, evidenceText, evidenceSha256, retained) {
   } catch { return false; }
 }
 
+
+// The caller supplies independent main ancestry and file observations for each
+// runtime-pending receipt. Persisted bytes do not certify runtime behavior.
+function mayContinueQueue(state, queueText, evidenceText, evidenceSha256, retainedCycles) {
+  if (state?.last_persisted_id !== null || !Number.isSafeInteger(state?.last_applied_id) ||
+      state.last_applied_id < 9 || state.next_recovery !== null ||
+      !/^[0-9a-f]{64}$/.test(evidenceSha256 ?? "") ||
+      state?.historical_gap?.sha256 !== evidenceSha256) return null;
+  try {
+    const evidence = JSON.parse(evidenceText);
+    const gap = evidence.cycles["7"];
+    if (evidence.schema !== "atomic.github-evidence.v1" ||
+        gap?.cycle !== 7 || gap?.status !== "missing_pending_verification" ||
+        gap?.verified_persisted !== false) return null;
+    const pending = Object.values(evidence.cycles).filter(x => x.status === "persisted_runtime_pending");
+    const observed = retainedCycles;
+    if (!Array.isArray(observed) || observed.length !== pending.length ||
+        ![8, 9, state.last_applied_id].every(id => pending.some(x => x.cycle === id))) return null;
+    for (const receipt of pending) {
+      const match = observed.find(x => x.cycle === receipt.cycle);
+      const artifacts = receipt.readback?.artifacts;
+      if (receipt.schema !== "atomic.github-implementation-receipt.v1" ||
+          receipt.verified_persisted !== false || receipt.runtime_tests?.status !== "NOT_RUN" ||
+          !/^[0-9a-f]{40}$/.test(receipt.code_commit ?? "") ||
+          receipt.readback?.branch !== "main" || receipt.readback?.observed_head !== receipt.code_commit ||
+          match?.commit !== receipt.code_commit || match.reachableFromHead !== true ||
+          !Array.isArray(artifacts) || artifacts.length === 0 ||
+          new Set(artifacts.map(x => x.path)).size !== artifacts.length ||
+          !Array.isArray(match.artifacts) || match.artifacts.length !== artifacts.length ||
+          !artifacts.every(a => /^[0-9a-f]{64}$/.test(a.sha256) &&
+            /^[0-9a-f]{40}$/.test(a.blob_sha) && match.artifacts.some(b =>
+              b.path === a.path && b.sha256 === a.sha256 && b.blob_sha === a.blob_sha))) return null;
+    }
+    const queue = JSON.parse(queueText);
+    for (const status of ["regressed_after_restore", "partial_coverage", "ready_new"]) {
+      const candidate = queue.sources.find(x => x.kind === "verified_source" &&
+        (x.coverage === status || (status === "regressed_after_restore" && x.continuity === status)) &&
+        !["blocked", "excluded", "persisted_runtime_pending", "verified_persisted"].includes(x.coverage));
+      if (candidate) return { status: "READY_WITH_RUNTIME_PENDING", errors: [],
+        nextCycle: state.last_applied_id + 1, nextSource: candidate.key };
+    }
+    return { status: "NO_ELIGIBLE_SOURCE", errors: [] };
+  } catch { return null; }
+}
+
 function mayRecover(state, gapText, gapSha256) {
   const p = state?.historical_gap;
   const n = state?.next_recovery;
@@ -50,7 +95,7 @@ function mayRecover(state, gapText, gapSha256) {
 }
 // Read-only gate. The caller must fetch the snapshot and artifacts via GitHub,
 // pin them to one branch HEAD, and independently verify the cited successful run.
-export function preflight({ state, queueText, queueSha256, snapshot, checkpoint, gapText, gapSha256, retained }) {
+export function preflight({ state, queueText, queueSha256, snapshot, checkpoint, gapText, gapSha256, retained, retainedCycles }) {
   const errors = [];
   if (state?.schema !== "atomic.github-continuity.v1") errors.push("invalid_state");
   if (snapshot?.repository !== state?.repository || snapshot?.branch !== state?.branch ||
@@ -70,6 +115,10 @@ export function preflight({ state, queueText, queueSha256, snapshot, checkpoint,
     }
   } catch { errors.push("invalid_or_duplicate_queue"); }
   const id = state?.last_persisted_id;
+  if (!errors.length) {
+    const result = mayContinueQueue(state, queueText, gapText, gapSha256, retainedCycles);
+    if (result) return result;
+  }
   if (!errors.length && mayContinueRecovery(state, gapText, gapSha256, retained)) {
     return { status: "READY_WITH_RUNTIME_PENDING", errors: [], nextCycle: 9 };
   }

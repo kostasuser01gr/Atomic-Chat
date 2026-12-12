@@ -54,6 +54,46 @@
         "reason": "No authorized workflow on main runs the new Python test suite; constitution excludes local execution and workflow changes.",
         "test_file": "scripts/test_atomic_output_capacity.py"
       }
+    },
+    "9": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 9,
+      "source": "https://docs.python.org/3/library/shutil.html",
+      "item": "copyfileobj",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "e9ef4cb33389fc30c673f51c1c8c96c59766899b",
+      "readback": {
+        "branch": "main",
+        "observed_head": "e9ef4cb33389fc30c673f51c1c8c96c59766899b",
+        "artifacts": [
+          {
+            "path": "scripts/atomic_verified_artifact.py",
+            "blob_sha": "d54f31b973824f59f34b5b66c64db9d4e1dbbecc",
+            "sha256": "c24f897fc04b089168bb9b4bf2975f6e8b0e7ebdf9681d0a37fd470f92857333"
+          },
+          {
+            "path": "scripts/record-cloud-live.py",
+            "blob_sha": "87d40a9e79b7d3a074f8860940e3e6f05074e2fa",
+            "sha256": "bcf79ac3a4a9edc5e9c1a17b8d98b54812aeeaf0482a0bcb5083a840a38f1f82"
+          },
+          {
+            "path": "scripts/test_atomic_verified_artifact.py",
+            "blob_sha": "db4285210d619df409776f2859946c6a3c0a06c0",
+            "sha256": "b4693e60ae787a9c2b9aa5163b416ac76140dd105d0dfd2d9a8a3c0c82a4fe89"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-9-verified-artifacts.md",
+            "blob_sha": "e35704aabd3445b3a84de7c483d5a1ce3fcc888f",
+            "sha256": "b09e471ba624b8f4c8aa9c414d418e474097e254ee084295fd7d5bd9558aad77"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No authorized workflow on main runs the new Python test suite; constitution excludes local execution and workflow changes.",
+        "test_file": "scripts/test_atomic_verified_artifact.py"
+      }
     }
   }
 }
