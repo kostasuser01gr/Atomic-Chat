@@ -419,9 +419,11 @@
       "key": "https://github.com/emilkowalski/sonner",
       "sha256": "72921887c5a9d5fca115c0cc8bb9b71928845405f21c68349f1820568b31a140",
       "url": "https://github.com/emilkowalski/sonner",
-      "kind": "unverified_source",
-      "coverage": "blocked",
-      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+      "kind": "verified_source",
+      "coverage": "ready_new",
+      "reason": "Verified Sonner’s stable toast identifier pattern; use it for status throughout one project file indexing batch.",
+      "source_pin": "8e4662b39255120b62138312058f5d77c0139a5e",
+      "source_license": "MIT"
     },
     {
       "key": "https://github.com/erictechpro/jarvis",
