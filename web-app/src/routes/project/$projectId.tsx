@@ -26,6 +26,7 @@ import {
 } from 'lucide-react'
 import { ProjectWorkingDirectory } from '@/containers/TaskWorkspacePicker'
 import ProjectFiles from '@/containers/ProjectFiles'
+import ProjectArchitectureReview from '@/containers/ProjectArchitectureReview'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -191,6 +192,8 @@ function ProjectPageContent() {
               />
             )}
           </div>
+
+          <ProjectArchitectureReview key={projectId} />
 
           {/* Conversation Section */}
           {projectThreads.length > 0 && (
