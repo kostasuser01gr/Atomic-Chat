@@ -1002,6 +1002,44 @@
         ]
       },
       "scope": "Image/video recipe popovers only; no dependency, storage or operation changes."
+    },
+    "29": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 29,
+      "source": "https://github.com/lucide-icons/lucide",
+      "item": "Accessible loading status and decorative icons in Hub search",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "068a28f10a79ee38fb4b7ec9fa03ef9078018ae7",
+      "readback": {
+        "branch": "main",
+        "observed_head": "068a28f10a79ee38fb4b7ec9fa03ef9078018ae7",
+        "artifacts": [
+          {
+            "path": "web-app/src/containers/hub/HubSearch.tsx",
+            "blob_sha": "b77e426ad2a8623334921e40661cc18406c019ca",
+            "sha256": "ac4e13977ba0af04233a7e8d737b0bf2e88c1bcdd6749c810298c70383b8d76b"
+          },
+          {
+            "path": "web-app/src/containers/hub/HubSearch.test.tsx",
+            "blob_sha": "9c247a59d28d282e7ec29f42d7edb7f50e0b74b9",
+            "sha256": "90560b8bb24e3a364364bd557ced5854434199ea22e7fa6980f922bf8d2d3cdf"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-29-hub-search-accessibility.md",
+            "blob_sha": "cf480d01e754e02e1bd70669533f6c00776e5b02",
+            "sha256": "30c10fe9b2fd63db63b554fc66a1721c923334e41ee7dbd9ba574755edafae55"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No eligible existing Vitest workflow on main under GitHub-only, no workflow or deploy changes.",
+        "files": [
+          "web-app/src/containers/hub/HubSearch.test.tsx"
+        ]
+      },
+      "scope": "Existing Hub search only; no new dependencies or search behavior changes."
     }
   }
 }

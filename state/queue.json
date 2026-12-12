@@ -527,10 +527,17 @@
       "sha256": "4f826eb69fc40d075e63ae339f8eb94c361d0d2ff386436049b7a72738b107d3",
       "url": "https://github.com/lucide-icons/lucide",
       "kind": "verified_source",
-      "coverage": "ready_new",
-      "reason": "Pinned React accessibility guidance applies to the existing Hub search.",
+      "coverage": "persisted_runtime_pending",
+      "reason": "Hub search exposes loading text to assistive technology while SVGs remain decorative. Runtime tests pending.",
       "source_pin": "bc3f40176b3c9a1a1a926652a1c4de414d8d6356",
-      "source_license": "ISC; legacy Feather-derived icons MIT"
+      "source_license": "ISC; legacy Feather-derived icons MIT",
+      "continuity": "persisted_runtime_pending",
+      "cycle": 29,
+      "functional_coverage": "partial",
+      "follow_up": {
+        "status": "blocked",
+        "reason": "Scoped to Hub search; runtime tests and screen-reader validation pending."
+      }
     },
     {
       "key": "https://github.com/magicuidesign/magicui",
