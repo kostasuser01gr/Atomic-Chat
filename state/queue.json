@@ -318,10 +318,17 @@
       "sha256": "a2517a52a15e4947e4390390522c9bece96ae34419f999920591ca5b5f1bc595",
       "url": "https://github.com/clauderic/dnd-kit",
       "kind": "verified_source",
-      "coverage": "ready_new",
-      "reason": "Verified dnd-kit’s keyboard sensor and accessibility patterns; make existing project sorting more accessible without changing dependencies.",
+      "coverage": "persisted_runtime_pending",
+      "reason": "Named keyboard reorder controls and sortable keyboard coordinates integrated in project navigation. Runtime verification pending.",
       "source_pin": "b2804db3368f775117b0228c315606be47b78653",
-      "source_license": "MIT"
+      "source_license": "MIT",
+      "continuity": "persisted_runtime_pending",
+      "cycle": 26,
+      "functional_coverage": "partial",
+      "follow_up": {
+        "status": "blocked",
+        "reason": "Scope limited to sidebar project sorting; a browser interaction run is still needed."
+      }
     },
     {
       "key": "https://github.com/cloakhq/cloakbrowser",

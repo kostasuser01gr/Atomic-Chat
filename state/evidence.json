@@ -878,6 +878,44 @@
         ]
       },
       "scope": "Project Files feedback only; no dependency, provider, data handling or permissions changes."
+    },
+    "26": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 26,
+      "source": "https://github.com/clauderic/dnd-kit",
+      "item": "keyboard reorder for sidebar projects",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "171663d5dbb0a2481518339bace9c35f65292e60",
+      "readback": {
+        "branch": "main",
+        "observed_head": "171663d5dbb0a2481518339bace9c35f65292e60",
+        "artifacts": [
+          {
+            "path": "web-app/src/components/left-sidebar/NavProjects.tsx",
+            "blob_sha": "3cef553c5609d2b360fd68310d5ec95f622a62e0",
+            "sha256": "02dce20e9eb6298c509318f7cb843e35982048adfe45e1c5fd8c943339200612"
+          },
+          {
+            "path": "web-app/src/components/left-sidebar/__tests__/NavProjects.test.tsx",
+            "blob_sha": "f3fb969a5731ea60bff6746f27da26cf27464669",
+            "sha256": "c286749aa426a6bcb1860f26e07c39f1ed234ecc94800aff7863403a51d94961"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-26-keyboard-project-sort.md",
+            "blob_sha": "dd1fd9d6f08f758b7fb17eb74720730f8192e7a9",
+            "sha256": "e6005a42e1c1eb15f129c7aa6a0ee6106ed43aae253fac58dab9932d03195017"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No eligible existing Vitest workflow on main under GitHub-only, no workflow or deploy changes.",
+        "files": [
+          "web-app/src/components/left-sidebar/__tests__/NavProjects.test.tsx"
+        ]
+      },
+      "scope": "Sidebar project grips and coordinate calculation only; unchanged persistence, pointer gestures and dependencies."
     }
   }
 }
