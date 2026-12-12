@@ -12,6 +12,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from atomic_verified_artifact import publish_verified_artifact
 from live_test_support import (
     LiveTestError,
     assert_chat_sse_order,
@@ -281,9 +282,8 @@ def record_provider(provider: Provider, output_dir: Path) -> Path:
     output_dir.mkdir(parents=True, exist_ok=True)
     safe_name = re.sub(r"[^A-Za-z0-9_.-]", "_", provider.name)
     output_path = output_dir / f"{safe_name}.json"
-    output_path.write_text(
-        json.dumps(cassette, indent=2, sort_keys=True) + "\n", encoding="utf-8"
-    )
+    payload = (json.dumps(cassette, indent=2, sort_keys=True) + "\n").encode("utf-8")
+    publish_verified_artifact(output_path, payload)
     return output_path
 
 
