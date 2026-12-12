@@ -317,9 +317,11 @@
       "key": "https://github.com/clauderic/dnd-kit",
       "sha256": "a2517a52a15e4947e4390390522c9bece96ae34419f999920591ca5b5f1bc595",
       "url": "https://github.com/clauderic/dnd-kit",
-      "kind": "unverified_source",
-      "coverage": "blocked",
-      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+      "kind": "verified_source",
+      "coverage": "ready_new",
+      "reason": "Verified dnd-kit’s keyboard sensor and accessibility patterns; make existing project sorting more accessible without changing dependencies.",
+      "source_pin": "b2804db3368f775117b0228c315606be47b78653",
+      "source_license": "MIT"
     },
     {
       "key": "https://github.com/cloakhq/cloakbrowser",
