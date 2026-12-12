@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input'
 import { Button } from '@/components/ui/button'
 import { IconChevronDown, IconLoader2, IconRefresh } from '@tabler/icons-react'
 import { cn } from '@/lib/utils'
+import { rankModelSuggestions } from '@/lib/model-suggestion-search'
 import { useTranslation } from '@/i18n/react-i18next-compat'
 
 // Hook for the dropdown position
@@ -319,9 +320,7 @@ export function ModelCombobox({
 
   // Optimized model filtering
   const filteredModels = useMemo(() => {
-    if (!inputValue.trim()) return models
-    const searchValue = inputValue.toLowerCase()
-    return models.filter((model) => model.toLowerCase().includes(searchValue))
+    return rankModelSuggestions(models, inputValue)
   }, [models, inputValue])
 
   // Reset highlighted index when filtered models change
