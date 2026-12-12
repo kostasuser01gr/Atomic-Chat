@@ -162,11 +162,19 @@
       "sha256": "950c8ca56570d070017e4f49b7aceaae3190562397661057d8a231601e3b8fb6",
       "url": "https://dribbble.com/shots/27915114-AI-Agent-Fleet-Management-Observability-Dashboard-UI",
       "kind": "verified_source",
-      "coverage": "ready_new",
+      "coverage": "persisted_runtime_pending",
       "author": "George Railean",
       "scope": [
         "Design reference for fleet health and observability; original implementation, no copied assets"
-      ]
+      ],
+      "continuity": "persisted_runtime_pending",
+      "functional_coverage": "partial",
+      "cycle": 12,
+      "reason": "Local setup blocker ranking and filters integrated into the existing Server Overview. The reference's dependency views and fleet-wide run telemetry are not implemented.",
+      "follow_up": {
+        "status": "blocked",
+        "reason": "Verified fleet dependency and run-state data are not present in the local integration status path."
+      }
     },
     {
       "key": "https://elicit.org",

@@ -178,6 +178,60 @@
         "status": "blocked",
         "reason": "No verified engine/checkpoint compatibility or modality parity on Atomic main."
       }
+    },
+    "12": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 12,
+      "source": "https://dribbble.com/shots/27915114-AI-Agent-Fleet-Management-Observability-Dashboard-UI",
+      "item": "ranked_agent_setup_blockers",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "0c797d48161915c1a4b953868794cd9538e2834c",
+      "readback": {
+        "branch": "main",
+        "observed_head": "0c797d48161915c1a4b953868794cd9538e2834c",
+        "artifacts": [
+          {
+            "path": "web-app/src/containers/server/ServerAgents.tsx",
+            "blob_sha": "b56b57ad6181fb13596de4b5ad5b0ba6329a952d",
+            "sha256": "089609e49f3b92fef6e9c9365f39205572d820f673d840a9ed4b5199360baffa"
+          },
+          {
+            "path": "web-app/src/containers/server/__tests__/ServerAgents.test.tsx",
+            "blob_sha": "e830a9a6c645d7a174e918da4cbdcf430d3adc45",
+            "sha256": "f9d13c1833ea2ae1c38493625acf25a1ee14c7689a7fbae5ca2f31cb316e61eb"
+          },
+          {
+            "path": "web-app/src/locales/en/api.json",
+            "blob_sha": "2df6a5e2e6737fdd023e570c4b25aa7eb76519bd",
+            "sha256": "a2915c47b9d2e7b6c290f3b98ae3121c8aa3003295bd42e309dc094e91447162"
+          },
+          {
+            "path": "web-app/src/lib/agent-fleet-blockers.ts",
+            "blob_sha": "9af188c4399ddba1cb7c4b4f545a685eeeafeb48",
+            "sha256": "9aa0cee3d7c5735e01321604dd3365864f069b6001b763f33bc4cff5b7d9b4d3"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-12-agent-blockers.md",
+            "blob_sha": "82f02bbc03829dc55b744ad5f15a60493c701f62",
+            "sha256": "a33cb06ba39d4e79444be8d245a74154b81ce82a7267a5a56dbe1114a39f883f"
+          },
+          {
+            "path": "web-app/src/locales/fr/api.json",
+            "blob_sha": "6beb50642e496db8395c5409eac9fda8a0bdba67",
+            "sha256": "1683867dcbc6548e8409b584c6a94df73afd1da8d7d53240816c5acb9f9119a9"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No eligible workflow for this Vitest suite on main; no authorized local execution.",
+        "test_file": "web-app/src/containers/server/__tests__/ServerAgents.test.tsx"
+      },
+      "scope_remaining": {
+        "status": "blocked",
+        "reason": "Verified fleet dependency and run-state data are not present in the local integration status path."
+      }
     }
   }
 }
