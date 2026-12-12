@@ -1,3 +1,4 @@
+import LoraBaseReview from '@/containers/hub/LoraBaseReview'
 import { useEffect, useState, type ReactNode } from 'react'
 import { useTranslation } from '@/i18n/react-i18next-compat'
 import { Button } from '@/components/ui/button'
@@ -257,7 +258,10 @@ export function LorasHub({
         showImport={false}
         busy={searching}
       />
-      <div className="min-w-0 space-y-3 overflow-y-auto p-4">{content}</div>
+      <div className="min-w-0 space-y-3 overflow-y-auto p-4">
+        <LoraBaseReview />
+        {content}
+      </div>
     </div>
   )
 }
