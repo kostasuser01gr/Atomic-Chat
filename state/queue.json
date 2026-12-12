@@ -813,6 +813,14 @@
       "family": "OmniDeBERTa"
     },
     {
+      "key": "https://huggingface.co/TontaubeAI/TontaubeV1.1-int4",
+      "sha256": "6289786832e8c6dcc1e833cce0e4de9ada745b2010fba255766cf2c66cbcefaf",
+      "url": "https://huggingface.co/TontaubeAI/TontaubeV1.1-int4",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Public reference from owner-provided material; verify original content and allowed integration scope first."
+    },
+    {
       "key": "https://ilovepdf.com",
       "sha256": "44c8ec4c4ac158e18725c14884641c8868df92f8f57aa3a75dfc55890c9128bf",
       "url": "https://ilovepdf.com",
@@ -1167,6 +1175,14 @@
       ]
     },
     {
+      "key": "https://www.instagram.com/huwprosser",
+      "sha256": "b705bf241f66a1645c0bb5938e083aed5715d8c4994e9a1f4a7ef8744283370d",
+      "url": "https://www.instagram.com/huwprosser/",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Public reference from owner-provided material; verify original content and allowed integration scope first."
+    },
+    {
       "key": "https://www.knowledgator.com/blog/omnideberta",
       "sha256": "89cec4938d5f9e6cf1768e8e13a873846b70f1c48ff925cc91651d11e0b02f58",
       "url": "https://www.knowledgator.com/blog/omnideberta",
@@ -1179,12 +1195,100 @@
       "family": "OmniDeBERTa"
     },
     {
+      "key": "https://x.com/_avichawla/status/2131299997039882668",
+      "sha256": "fb82d5e4087c9ac39b4417d5e490a6aec5238a94eee986e408bc16d1667fd25c",
+      "url": "https://x.com/_avichawla/status/2131299997039882668",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Public reference from owner-provided material; verify original content and allowed integration scope first."
+    },
+    {
+      "key": "https://x.com/0x0sojalsec/status/2128604858278379655",
+      "sha256": "f858ec05402d2a767545d457c1ff10fbba0b5af7bd5f5c2b40c47b249b2b1b85",
+      "url": "https://x.com/0x0SojalSec/status/2128604858278379655",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Public reference from owner-provided material; verify original content and allowed integration scope first."
+    },
+    {
+      "key": "https://x.com/0xsero/status/2127248668579315981",
+      "sha256": "59d98f6cb27f2082ce10f5e869414008eef84dc8a666a7a926d4b444a4042080",
+      "url": "https://x.com/0xSero/status/2127248668579315981",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Public reference from owner-provided material; verify original content and allowed integration scope first."
+    },
+    {
+      "key": "https://x.com/abernier_/status/2131085987946115449",
+      "sha256": "c164469c36cccd50b310b037f853e2932713503f1473b3bca707fc0e8e7eaf7a",
+      "url": "https://x.com/abernier_/status/2131085987946115449",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Public reference from owner-provided material; verify original content and allowed integration scope first."
+    },
+    {
+      "key": "https://x.com/felipebossolani/status/2130786574262579472",
+      "sha256": "7de8d64c0a04faa309cc5be3c163fa73d9bdfd6fc3daf80085d36435341c84ea",
+      "url": "https://x.com/FelipeBossolani/status/2130786574262579472",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Public reference from owner-provided material; verify original content and allowed integration scope first."
+    },
+    {
+      "key": "https://x.com/gregbell/status/2126991324570390620",
+      "sha256": "68e14d3a13c81990bfa0fa7ab22d288f431a695a70dfd02be49380c252cbb774",
+      "url": "https://x.com/gregbell/status/2126991324570390620",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Public reference from owner-provided material; verify original content and allowed integration scope first."
+    },
+    {
       "key": "https://x.com/home",
       "sha256": "f25a5b1255e5cc86a2cc327b5f2c310d02f00b9783904d41f96aca6da5a27aee",
       "url": "https://x.com/home",
       "kind": "unverified_source",
       "coverage": "blocked",
       "reason": "Primary snapshot or access still to be validated in this reconstruction."
+    },
+    {
+      "key": "https://x.com/kirtandopamine/status/2131086059702501622",
+      "sha256": "e2926cff524ecb0f42be79bb8b3ef74c0fdde69b27f1746d58552415165fe67e",
+      "url": "https://x.com/kirtandopamine/status/2131086059702501622",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Public reference from owner-provided material; verify original content and allowed integration scope first."
+    },
+    {
+      "key": "https://x.com/mernit/status/2131109984410718342",
+      "sha256": "c832161f46d9e7127816457bbf8dfe43cea619ac4a7fbeac96edc1276a8d1e5b",
+      "url": "https://x.com/mernit/status/2131109984410718342",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Public reference from owner-provided material; verify original content and allowed integration scope first."
+    },
+    {
+      "key": "https://x.com/prakashs720/status/2127071968465965522",
+      "sha256": "309aa3ce124de63b2d5f979e2aec5f61c660817dcbdc883e053040139f5cdd9d",
+      "url": "https://x.com/PrakashS720/status/2127071968465965522",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Public reference from owner-provided material; verify original content and allowed integration scope first."
+    },
+    {
+      "key": "https://x.com/theprocracker/status/2131182985953337413",
+      "sha256": "5366008e78b993f3a0bc01c2ca22a59f4f181156482d47e0bb959d14e9817696",
+      "url": "https://x.com/theprocracker/status/2131182985953337413",
+      "kind": "unverified_source",
+      "coverage": "excluded",
+      "reason": "Anonymized potentially offensive agent routing is out of scope."
+    },
+    {
+      "key": "https://x.com/tom_doerr/status/2131003665326440909",
+      "sha256": "fc7b58a36761ef0a40d3bdc93f1ac362721e5af3734ca53b70c3bcd29389176c",
+      "url": "https://x.com/tom_doerr/status/2131003665326440909",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Public reference from owner-provided material; verify original content and allowed integration scope first."
     }
   ],
   "ideas": [
@@ -1251,5 +1355,11 @@
         "Previous-version comparison: quality, latency and tokens"
       ]
     }
-  ]
+  ],
+  "reconciliation": {
+    "baseline_commit": "cd10da2024c94471a2633a7dd562cca1365fca32",
+    "baseline_retained": 140,
+    "conversation_history": "partial_index_plus_visible_owner_inputs",
+    "nonpublic_feeds": "Not published in this public repository"
+  }
 }
