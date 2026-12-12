@@ -566,10 +566,17 @@
       "sha256": "d0d951d500e0a6ae2a0e61f3201cbd296b20de18ae9f7a5c2978a0f05911519a",
       "url": "https://github.com/motiondivision/motion",
       "kind": "verified_source",
-      "coverage": "ready_new",
-      "reason": "Verified Motion reduced-motion config; honor OS preference for animated sidebar navigation via the existing library.",
+      "coverage": "persisted_runtime_pending",
+      "reason": "Motion navigation subtree now follows the device preference for reduced motion. Runtime verification pending.",
       "source_pin": "e8b778f696cc243e930c4030bce1367a9849ed44",
-      "source_license": "MIT"
+      "source_license": "MIT",
+      "continuity": "persisted_runtime_pending",
+      "cycle": 27,
+      "functional_coverage": "partial",
+      "follow_up": {
+        "status": "blocked",
+        "reason": "Scope limited to Motion transforms/layout in the sidebar. Browser and device checks pending."
+      }
     },
     {
       "key": "https://github.com/mvanhorn/last30days-skill",

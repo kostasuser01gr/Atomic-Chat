@@ -916,6 +916,44 @@
         ]
       },
       "scope": "Sidebar project grips and coordinate calculation only; unchanged persistence, pointer gestures and dependencies."
+    },
+    "27": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 27,
+      "source": "https://github.com/motiondivision/motion",
+      "item": "device reduced motion in sidebar navigation",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "2023ed27d88caa0c76475d33929c1702c5483139",
+      "readback": {
+        "branch": "main",
+        "observed_head": "2023ed27d88caa0c76475d33929c1702c5483139",
+        "artifacts": [
+          {
+            "path": "web-app/src/components/left-sidebar/index.tsx",
+            "blob_sha": "f97cbb5fd7cf56439e282d35773c1f2fe17fdc7a",
+            "sha256": "ed3437a1080d4de27e1e413b5678094d093c3b12db1bd650b9c90b4c87d0fc6b"
+          },
+          {
+            "path": "web-app/src/components/left-sidebar/__tests__/LeftSidebar.test.tsx",
+            "blob_sha": "983bc85a3d8c6b5748ee8bbad66a525a78a0ebc2",
+            "sha256": "63b443b01caeaa80fb0ce947dbccfebde0c325979345228d2ebdcf55b3af7363"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-27-sidebar-reduced-motion.md",
+            "blob_sha": "85e8c844616d8ea61c5914e8b6e8a0f6c8cd9c69",
+            "sha256": "d554859caf34aca0b82d451ce0c4d76038f10b2eb3c11cf067baa32edf16fcd2"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No eligible existing Vitest workflow on main under GitHub-only, no workflow or deploy changes.",
+        "files": [
+          "web-app/src/components/left-sidebar/__tests__/LeftSidebar.test.tsx"
+        ]
+      },
+      "scope": "Motion animations in navigation subtree only; opacity and CSS transitions unaffected."
     }
   }
 }
