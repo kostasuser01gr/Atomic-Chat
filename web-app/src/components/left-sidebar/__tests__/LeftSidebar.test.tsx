@@ -4,6 +4,18 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { useLocation } from '@tanstack/react-router'
 import { LeftSidebar } from '..'
 
+vi.mock('motion/react', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('motion/react')>()
+  return {
+    ...actual,
+    MotionConfig: ({ reducedMotion, children }: React.ComponentProps<typeof actual.MotionConfig>) => (
+      <div data-testid="sidebar-motion-policy" data-reduced-motion={reducedMotion}>
+        {children}
+      </div>
+    ),
+  }
+})
+
 const navigate = vi.hoisted(() => vi.fn())
 
 vi.mock('@tanstack/react-router', () => ({
@@ -195,6 +207,15 @@ describe('LeftSidebar', () => {
     platform.httpsProxy = true
     badges.integrationsBadgeSeen = true
     at('/')
+  })
+
+  it('lets the device preference govern Motion in the navigation shell', () => {
+    at('/hub/')
+    render(<LeftSidebar />)
+    const shell = screen.getByTestId('sidebar-motion-policy')
+    expect(shell).toHaveAttribute('data-reduced-motion', 'user')
+    expect(within(shell).getByTestId('sidebar-content')).toBeInTheDocument()
+    expect(within(shell).getByRole('navigation', { name: 'common:navigation.primary' })).toBeInTheDocument()
   })
 
   describe('navigation rail', () => {

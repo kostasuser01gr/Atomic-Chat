@@ -1,3 +1,4 @@
+import { MotionConfig } from 'motion/react'
 import { startNewChat, projectDestination, useChatMode } from '@/lib/pi/navigation'
 import { useLocation, useNavigate } from '@tanstack/react-router'
 import {
@@ -272,7 +273,7 @@ export function LeftSidebar() {
   }
 
   return (
-    <>
+    <MotionConfig reducedMotion="user">
       <NavigationRail section={section} />
       <WindowTitlebar section={section} />
       <div
@@ -326,6 +327,6 @@ export function LeftSidebar() {
         onSave={handleCreateProject}
       />
       <SearchDialog open={searchOpen} onOpenChange={setSearchOpen} />
-    </>
+    </MotionConfig>
   )
 }
