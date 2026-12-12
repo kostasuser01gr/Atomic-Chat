@@ -374,14 +374,21 @@
       "sha256": "ffda5b0730f2848dafc98d45f5156dcb26f7675d5a49ba42d1813993af9e82ee",
       "url": "https://github.com/dequelabs/axe-core",
       "kind": "verified_source",
-      "coverage": "ready_new",
-      "reason": "Primary axe-core rule inventory verified. Scope limited to an original explicit-color WCAG contrast precheck, no axe dependency and no DOM scan.",
+      "coverage": "persisted_runtime_pending",
+      "reason": "Original manual opaque-color AA precheck integrated and read back; tests not run.",
       "source_revision": "6890d81f92f698fd384f967827ac65a9413af196",
       "source_readme_sha256": "ac624f3b92a539dafa4752ee42052078e2498975f8cbfaffcec614c7840c101b",
       "license": "MPL-2.0",
       "scope": [
         "Read-only foreground/background contrast for opaque colors in existing interface settings."
-      ]
+      ],
+      "cycle": 22,
+      "continuity": "persisted_runtime_pending",
+      "functional_coverage": "partial",
+      "follow_up": {
+        "status": "blocked",
+        "reason": "No automated DOM scan, gradient/blending analysis, other rule families, or axe-core engine installation."
+      }
     },
     {
       "key": "https://github.com/dip/cmdk",
