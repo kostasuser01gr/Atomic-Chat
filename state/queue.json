@@ -38,9 +38,16 @@
       "key": "https://arxiv.org/abs/2612.11176",
       "sha256": "20293d2b353ca364b94e63f70e733d6b60cd31b1c95ee769c04fdd6a0bddd12c",
       "url": "https://arxiv.org/abs/2612.11176",
-      "kind": "unverified_source",
-      "coverage": "blocked",
-      "reason": "Primary snapshot or access still to be validated in this reconstruction."
+      "kind": "verified_source",
+      "coverage": "ready_new",
+      "aliases": [
+        "https://lnkd.in/gb8r63SM"
+      ],
+      "family": "OmniDeBERTa",
+      "scope": [
+        "Cross-modal encoder for text, images and speech",
+        "Evaluate compact embedding, runtime and index compatibility without downloading models automatically"
+      ]
     },
     {
       "key": "https://beam.cloud",
@@ -123,7 +130,11 @@
       "coverage": "partial_coverage",
       "continuity": "regressed_after_restore",
       "cycle": 8,
-      "reason": "Previously reported; code and verification not found on the destination branch."
+      "reason": "Previously reported; code and verification not found on the destination branch.",
+      "recovery_cycles": [
+        8,
+        9
+      ]
     },
     {
       "key": "https://downdetector.com",
@@ -137,9 +148,12 @@
       "key": "https://dribbble.com/shots/27915114-AI-Agent-Fleet-Management-Observability-Dashboard-UI",
       "sha256": "950c8ca56570d070017e4f49b7aceaae3190562397661057d8a231601e3b8fb6",
       "url": "https://dribbble.com/shots/27915114-AI-Agent-Fleet-Management-Observability-Dashboard-UI",
-      "kind": "unverified_source",
-      "coverage": "blocked",
-      "reason": "Primary snapshot or access still to be validated in this reconstruction."
+      "kind": "verified_source",
+      "coverage": "ready_new",
+      "author": "George Railean",
+      "scope": [
+        "Design reference for fleet health and observability; original implementation, no copied assets"
+      ]
     },
     {
       "key": "https://elicit.org",
@@ -720,17 +734,27 @@
       "key": "https://github.com/tt-a1i/archify",
       "sha256": "26de699d3e5c651e05d363a4e06a9e9b192f6eaa38e28f37c810ff0579a397e5",
       "url": "https://github.com/tt-a1i/archify",
-      "kind": "unverified_source",
-      "coverage": "blocked",
-      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+      "kind": "verified_source",
+      "coverage": "ready_new",
+      "license": "Apache-2.0",
+      "scope": [
+        "Typed architecture map specification",
+        "Validated interactive HTML, linked file evidence and missing-dependency review"
+      ]
     },
     {
       "key": "https://github.com/unslothai/unsloth",
       "sha256": "1970f2aab6a882fb2b18d8e3305081d5b50772de6f5a2dbddd25b94cbd4d6837",
       "url": "https://github.com/unslothai/unsloth",
-      "kind": "unverified_source",
-      "coverage": "blocked",
-      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+      "kind": "verified_source",
+      "coverage": "ready_new",
+      "aliases": [
+        "https://lnkd.in/gyaDBTxK"
+      ],
+      "family": "Unsloth GGUF",
+      "scope": [
+        "Optional local GGUF fine-tuning, compatibility and memory preflight; no automatic installs or training"
+      ]
     },
     {
       "key": "https://github.com/vercel-labs/agent-browser",
@@ -770,7 +794,11 @@
       "url": "https://huggingface.co/collections/knowledgator/omnideberta-6b16979f305fbb0d598921eb",
       "kind": "unverified_source",
       "coverage": "blocked",
-      "reason": "Primary snapshot or access still to be validated in this reconstruction."
+      "reason": "Original target identified; contents could not independently be read.",
+      "aliases": [
+        "https://lnkd.in/ghcJbSUa"
+      ],
+      "family": "OmniDeBERTa"
     },
     {
       "key": "https://huggingface.co/spaces/knowledgator/OmniDeBERTa",
@@ -778,7 +806,11 @@
       "url": "https://huggingface.co/spaces/knowledgator/OmniDeBERTa",
       "kind": "unverified_source",
       "coverage": "blocked",
-      "reason": "Primary snapshot or access still to be validated in this reconstruction."
+      "reason": "Original target identified; contents could not independently be read.",
+      "aliases": [
+        "https://lnkd.in/gpSpE6Fs"
+      ],
+      "family": "OmniDeBERTa"
     },
     {
       "key": "https://ilovepdf.com",
@@ -944,9 +976,15 @@
       "key": "https://sarthakai.substack.com/p/6-ways-to-use-jev-to-make-ai-agents",
       "sha256": "dc554f59c1a992e6306c7eac9c14175bff663eb10c240b2db59c4b2725ec2fd8",
       "url": "https://sarthakai.substack.com/p/6-ways-to-use-jev-to-make-ai-agents",
-      "kind": "unverified_source",
-      "coverage": "blocked",
-      "reason": "Primary snapshot or access still to be validated in this reconstruction."
+      "kind": "verified_source",
+      "coverage": "ready_new",
+      "related_short_link": {
+        "url": "https://lnkd.in/eV3mQPEV",
+        "status": "redirect_not_independently_reconfirmed"
+      },
+      "scope": [
+        "Typed decision-routing reference, bounded abstention and tool proposals without authorization"
+      ]
     },
     {
       "key": "https://scispace.com",
@@ -1072,9 +1110,15 @@
       "key": "https://unsloth.ai/docs/get-started/fine-tuning-llms-guide/gguf-training",
       "sha256": "8b958b628ec040320a5cac64378527c81f40295ca6403d0c7d753e68ca1112a3",
       "url": "https://unsloth.ai/docs/get-started/fine-tuning-llms-guide/gguf-training",
-      "kind": "unverified_source",
-      "coverage": "blocked",
-      "reason": "Primary snapshot or access still to be validated in this reconstruction."
+      "kind": "verified_source",
+      "coverage": "ready_new",
+      "aliases": [
+        "https://lnkd.in/gf6Yz2YB"
+      ],
+      "family": "Unsloth GGUF",
+      "scope": [
+        "Official reference for quantization, memory and offloading constraints"
+      ]
     },
     {
       "key": "https://vibe.gives",
@@ -1112,9 +1156,15 @@
       "key": "https://www.freecodecamp.org/news/how-to-debug-cicd-pipelines-handbook",
       "sha256": "3c7cd7b545db1c2d83f62006fddd2f8926d9c134c300ac97f3ffc9e0e5dfbae5",
       "url": "https://www.freecodecamp.org/news/how-to-debug-cicd-pipelines-handbook",
-      "kind": "unverified_source",
-      "coverage": "blocked",
-      "reason": "Primary snapshot or access still to be validated in this reconstruction."
+      "kind": "verified_source",
+      "coverage": "ready_new",
+      "aliases": [
+        "https://lnkd.in/gS9X75AT"
+      ],
+      "author": "Opaluwa Emidowojo",
+      "scope": [
+        "Defensive CI diagnostics: redacted logs, metrics, traces and postmortems"
+      ]
     },
     {
       "key": "https://www.knowledgator.com/blog/omnideberta",
@@ -1122,7 +1172,11 @@
       "url": "https://www.knowledgator.com/blog/omnideberta",
       "kind": "unverified_source",
       "coverage": "blocked",
-      "reason": "Primary snapshot or access still to be validated in this reconstruction."
+      "reason": "Original target identified; contents could not independently be read.",
+      "aliases": [
+        "https://lnkd.in/ghaBSn9i"
+      ],
+      "family": "OmniDeBERTa"
     },
     {
       "key": "https://x.com/home",
@@ -1153,7 +1207,49 @@
       "sha256": "d794aebd435277e977dda67647d1ecb3892b2877ae6d3b4b94164148b96b0026",
       "kind": "unverified_idea",
       "coverage": "blocked",
-      "reason": "User-provided brief; generic hashtag links are not primary sources."
+      "reason": "User-provided brief; generic hashtag links are not primary sources.",
+      "technical_references": [
+        {
+          "url": "https://github.com/promptfoo/promptfoo",
+          "key": "https://github.com/promptfoo/promptfoo",
+          "sha256": "baf9cbcdf7e11126e6bf76a85a8076b429c3d5d7545a100d57dac21524ab50c0",
+          "kind": "verified_source",
+          "role": "technical_reference",
+          "purpose": "Defensive output-contract and regression evaluation"
+        },
+        {
+          "url": "https://github.com/confident-ai/deepeval",
+          "key": "https://github.com/confident-ai/deepeval",
+          "sha256": "b2dde8d2b4d70b66557fd25e6f5b2cf7d27e3433e6ca7d897adb86fb8f213e3b",
+          "kind": "verified_source",
+          "role": "technical_reference",
+          "purpose": "Answer quality and evidence-linked metrics"
+        },
+        {
+          "url": "https://github.com/vibrantlabsai/ragas",
+          "key": "https://github.com/vibrantlabsai/ragas",
+          "sha256": "1ea1685ac7b2b0f44c0cb921a97d96fbc1519fa78372f43d307f7ab612125ee0",
+          "kind": "verified_source",
+          "role": "technical_reference",
+          "purpose": "RAG faithfulness and retrieval metrics",
+          "aliases": [
+            "https://github.com/explodinggradients/ragas"
+          ]
+        },
+        {
+          "url": "https://github.com/langfuse/langfuse",
+          "key": "https://github.com/langfuse/langfuse",
+          "sha256": "a5d406dab37933d67579c1c918c0902379288f8ff41333f8bc5f56123c0e0c76",
+          "kind": "verified_source",
+          "role": "technical_reference",
+          "purpose": "Traces and evaluation observability"
+        }
+      ],
+      "scope": [
+        "Per-change format checks",
+        "Pre-release quality and retrieval evaluation",
+        "Previous-version comparison: quality, latency and tokens"
+      ]
     }
   ]
 }
