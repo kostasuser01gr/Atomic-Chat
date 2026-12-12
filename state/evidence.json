@@ -390,6 +390,55 @@
         "status": "blocked",
         "reason": "Native GGUF fine-tuning, runtime compatibility checks and automatic offload planning require verification on the exact backend/hardware."
       }
+    },
+    "16": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 16,
+      "source": "https://sarthakai.substack.com/p/6-ways-to-use-jev-to-make-ai-agents",
+      "item": "tool_recommendation_benchmark",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "c92d5dd4fb92b73f2fbb7d58d078696092802d5e",
+      "readback": {
+        "branch": "main",
+        "observed_head": "c92d5dd4fb92b73f2fbb7d58d078696092802d5e",
+        "artifacts": [
+          {
+            "path": "web-app/src/lib/decision/proposal-benchmark.ts",
+            "blob_sha": "f1b6f921c50b2810f85ccb8eed2d9aba64041e47",
+            "sha256": "79c07b802fa8eee23faab73ca921a5223de8d970f785b3ba8072eef4806de038"
+          },
+          {
+            "path": "web-app/src/containers/connectors/ProposalBenchmark.tsx",
+            "blob_sha": "99242941415f40ebd161954a9db1d5cb4fd18fa5",
+            "sha256": "8dfef98d18074c28b4e623904cac2b85de0d6c7574055c96d8e626a849e537ae"
+          },
+          {
+            "path": "web-app/src/lib/decision/__tests__/proposal-benchmark.test.ts",
+            "blob_sha": "95ed9b8ed046525c7810fd523422c6e1e27c9fee",
+            "sha256": "24f3bd2ded3b4115417f789e319dbb065fbae26a5938689a68b987cb3d0ea14e"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-16-tool-recommendation-benchmark.md",
+            "blob_sha": "de445f9e1fc2fc0793917da45864d2d72fec88b5",
+            "sha256": "19439906282352281f3224d2b9ed40efa04f5853a9b46e746aa71aaf63ccdfc4"
+          },
+          {
+            "path": "web-app/src/routes/connectors/index.tsx",
+            "blob_sha": "f808086cb3d236a4dbd459e2e7dec6dba4d98260",
+            "sha256": "07601e48a9f0fc488f3a1836997dc5b34aa966b6e61402daa37c11a9ebc4daa0"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No authorized workflow for the Vitest suite on main; local execution excluded.",
+        "test_file": "web-app/src/lib/decision/__tests__/proposal-benchmark.test.ts"
+      },
+      "scope_remaining": {
+        "status": "blocked",
+        "reason": "Live model, input/output routing and measured production calibration are not implemented; no paid Jev integration or permission changes."
+      }
     }
   }
 }

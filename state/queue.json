@@ -1030,14 +1030,22 @@
       "sha256": "dc554f59c1a992e6306c7eac9c14175bff663eb10c240b2db59c4b2725ec2fd8",
       "url": "https://sarthakai.substack.com/p/6-ways-to-use-jev-to-make-ai-agents",
       "kind": "verified_source",
-      "coverage": "ready_new",
+      "coverage": "persisted_runtime_pending",
       "related_short_link": {
         "url": "https://lnkd.in/eV3mQPEV",
         "status": "redirect_not_independently_reconfirmed"
       },
       "scope": [
         "Typed decision-routing reference, bounded abstention and tool proposals without authorization"
-      ]
+      ],
+      "continuity": "persisted_runtime_pending",
+      "cycle": 16,
+      "functional_coverage": "partial",
+      "follow_up": {
+        "status": "blocked",
+        "reason": "Live model, input/output routing and measured production calibration are not implemented; no paid Jev integration or permission changes."
+      },
+      "reason": "Connectors bench compares supplied recommendation scores against labels, separates unsafe recommendations, withholding, and abstention."
     },
     {
       "key": "https://scispace.com",
