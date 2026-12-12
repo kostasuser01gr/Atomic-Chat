@@ -134,6 +134,50 @@
         "reason": "No authorized workflow on main runs these Python tests; no local execution allowed.",
         "test_file": "scripts/test_atomic_runtime_profile.py"
       }
+    },
+    "11": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 11,
+      "source": "https://arxiv.org/abs/2612.11176",
+      "item": "embedding_batch_integrity",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "ae1d66557096ce76bffdfa8ca00afdaff91e2288",
+      "readback": {
+        "branch": "main",
+        "observed_head": "ae1d66557096ce76bffdfa8ca00afdaff91e2288",
+        "artifacts": [
+          {
+            "path": "extensions/vector-db-extension/src/embedding-batch.ts",
+            "blob_sha": "27c822d7b8f68e46b6eccc9eeff1da334dfa176b",
+            "sha256": "594cc0086749bcd7a6a379d088bfa0f570c66915bca7e401ae7c655ddb196596"
+          },
+          {
+            "path": "extensions/vector-db-extension/src/index.ts",
+            "blob_sha": "234fd29148d997fc2372761314cc1e9b999ebb67",
+            "sha256": "74d9b13030b9c0379c305d8f3fb927ad3d4332df5592e12637acbde380c84bb7"
+          },
+          {
+            "path": "extensions/vector-db-extension/src/index.test.ts",
+            "blob_sha": "bb7ef99460680fba24e9aa67f8e860f6f1cf10a9",
+            "sha256": "d0653ac59ed996cc11a91ce77e61feeb155a25b3c056a2077e22f562f9bfbb12"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-11-embedding-batch.md",
+            "blob_sha": "b4c758ac422cccdb1e455a05b0c2a27143fa1459",
+            "sha256": "65400c324ba5e39867319932c3240174074d2a2ae1d8efd581d0b365f54c2e75"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No eligible workflow for the vector-db extension Vitest suite on main; local execution is not authorized.",
+        "test_file": "extensions/vector-db-extension/src/index.test.ts"
+      },
+      "scope_remaining": {
+        "status": "blocked",
+        "reason": "No verified engine/checkpoint compatibility or modality parity on Atomic main."
+      }
     }
   }
 }

@@ -39,7 +39,7 @@
       "sha256": "20293d2b353ca364b94e63f70e733d6b60cd31b1c95ee769c04fdd6a0bddd12c",
       "url": "https://arxiv.org/abs/2612.11176",
       "kind": "verified_source",
-      "coverage": "ready_new",
+      "coverage": "persisted_runtime_pending",
       "aliases": [
         "https://lnkd.in/gb8r63SM"
       ],
@@ -47,7 +47,15 @@
       "scope": [
         "Cross-modal encoder for text, images and speech",
         "Evaluate compact embedding, runtime and index compatibility without downloading models automatically"
-      ]
+      ],
+      "continuity": "persisted_runtime_pending",
+      "functional_coverage": "partial",
+      "cycle": 11,
+      "reason": "Persisted safe batch validation in document RAG. Actual OmniDeBERTa runtime and multimodal retrieval remain blocked pending a verified Atomic-compatible engine and checkpoint; do not treat as full adoption.",
+      "follow_up": {
+        "status": "blocked",
+        "reason": "No verified engine/checkpoint compatibility or modality parity on Atomic main."
+      }
     },
     {
       "key": "https://beam.cloud",
