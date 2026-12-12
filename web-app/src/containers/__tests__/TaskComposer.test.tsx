@@ -117,6 +117,38 @@ describe('creating a task', () => {
     )
   })
 
+  it('requires both brief fields and sends them only with explicit submission', async () => {
+    render(<TaskComposer project={project} />)
+    const send = screen.getByRole('button')
+    fireEvent.click(screen.getByRole('checkbox'))
+    fireEvent.click(send)
+    expect(screen.getByRole('alert')).toBeInTheDocument()
+    expect(create).not.toHaveBeenCalled()
+    const [scope, verification] = screen.getAllByRole('textbox')
+    fireEvent.change(scope, { target: { value: 'Review documentation only' } })
+    fireEvent.change(verification, { target: { value: 'Check the referenced files' } })
+    fireEvent.click(send)
+    await waitFor(() => expect(navigate).toHaveBeenCalledTimes(1))
+    const request = useInitialMessage.getState().consume('task')?.text
+    expect(request).toContain('Review this project')
+    expect(request).toContain('Review documentation only')
+    expect(request).toContain('Check the referenced files')
+    expect(create.mock.calls[0][1]).toBe('Review this project')
+  })
+
+  it('does not send an optional brief with another project', async () => {
+    const { rerender } = render(<TaskComposer project={project} />)
+    fireEvent.click(screen.getByRole('checkbox'))
+    const [scope, verification] = screen.getAllByRole('textbox')
+    fireEvent.change(scope, { target: { value: 'Private project scope' } })
+    fireEvent.change(verification, { target: { value: 'Private criteria' } })
+    rerender(<TaskComposer project={{ ...project, id: 'other' }} />)
+    expect(screen.getByRole('checkbox')).not.toBeChecked()
+    fireEvent.click(screen.getByRole('button'))
+    await waitFor(() => expect(navigate).toHaveBeenCalledTimes(1))
+    expect(useInitialMessage.getState().consume('task')?.text).toBe('Review this project')
+  })
+
   it('can choose and reset the project folder from Files before starting a task', async () => {
     render(
       <>

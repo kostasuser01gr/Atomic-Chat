@@ -1,4 +1,11 @@
 {
+  "taskBrief": {
+    "enable": "Add scope and verification criteria",
+    "hint": "These fields are sent only when you submit the task. They do not change permissions.",
+    "scope": "Task scope",
+    "verification": "How to verify the result",
+    "incomplete": "Enter both scope and verification criteria, or turn off the task brief."
+  },
   "pi": {
     "tokenCount": "{{count}} tokens",
     "allowSite": "Allow reads from this site in this task",

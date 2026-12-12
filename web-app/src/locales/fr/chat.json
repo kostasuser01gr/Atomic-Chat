@@ -1,4 +1,11 @@
 {
+  "taskBrief": {
+    "enable": "Ajouter un périmètre et des critères de vérification",
+    "hint": "Ces champs sont envoyés uniquement à la soumission de la tâche. Ils ne modifient pas les autorisations.",
+    "scope": "Périmètre de la tâche",
+    "verification": "Comment vérifier le résultat",
+    "incomplete": "Indiquez le périmètre et les critères de vérification, ou désactivez la fiche de tâche."
+  },
   "pi": {
     "steer": "À la prochaine étape",
     "follow_up": "Après la réponse",
