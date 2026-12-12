@@ -1172,14 +1172,22 @@
       "sha256": "8b958b628ec040320a5cac64378527c81f40295ca6403d0c7d753e68ca1112a3",
       "url": "https://unsloth.ai/docs/get-started/fine-tuning-llms-guide/gguf-training",
       "kind": "verified_source",
-      "coverage": "ready_new",
+      "coverage": "persisted_runtime_pending",
       "aliases": [
         "https://lnkd.in/gf6Yz2YB"
       ],
       "family": "Unsloth GGUF",
       "scope": [
         "Official reference for quantization, memory and offloading constraints"
-      ]
+      ],
+      "continuity": "persisted_runtime_pending",
+      "cycle": 17,
+      "functional_coverage": "partial",
+      "follow_up": {
+        "status": "blocked",
+        "reason": "Authenticity and hashes of real files, automatic offload training and adapter runtime compatibility require an authorized backend/runtime test."
+      },
+      "reason": "LoRA Hub checks whether user-supplied ordered base GGUF fingerprints match recorded training fingerprints."
     },
     {
       "key": "https://vibe.gives",

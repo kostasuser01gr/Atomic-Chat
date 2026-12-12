@@ -439,6 +439,55 @@
         "status": "blocked",
         "reason": "Live model, input/output routing and measured production calibration are not implemented; no paid Jev integration or permission changes."
       }
+    },
+    "17": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 17,
+      "source": "https://unsloth.ai/docs/get-started/fine-tuning-llms-guide/gguf-training",
+      "item": "lora_ordered_base_fingerprint_review",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "9bdfefc1186a3ab5237f268c5577190a61fcb27a",
+      "readback": {
+        "branch": "main",
+        "observed_head": "9bdfefc1186a3ab5237f268c5577190a61fcb27a",
+        "artifacts": [
+          {
+            "path": "web-app/src/lib/lora-base-review.ts",
+            "blob_sha": "1b2263e31a78ed8053f2e5660945a87d2dc94c4c",
+            "sha256": "900ffa8c4fea82fd70ab3e8fca56ff77e4f4bf8c40cffb5afad3b913aca1c793"
+          },
+          {
+            "path": "web-app/src/containers/hub/LoraBaseReview.tsx",
+            "blob_sha": "221cd06a3531b571a83cbc8cc1d584b0fad58896",
+            "sha256": "cad0f0530149e5af718c187833677d2f012d53cc86ddaa03673aff69697de0c6"
+          },
+          {
+            "path": "web-app/src/lib/__tests__/lora-base-review.test.ts",
+            "blob_sha": "0c3ba00cb2e3e840147071cf026e022a9b63ffc0",
+            "sha256": "b006e00b026e39dbe04d5ecc6d0bc63da1772542c0450d3fbfc454ca41dd97aa"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-17-lora-base-fingerprints.md",
+            "blob_sha": "5d8cb6074c2240d8a581d1072eabc9e9bb658dcd",
+            "sha256": "473d47360e11e0dae3fa5eed53dbc0bea66e93b2dc81ec4dd0eb4bbb25a13b5b"
+          },
+          {
+            "path": "web-app/src/containers/hub/LorasHub.tsx",
+            "blob_sha": "23e225b1db3b81d3ad5d676f47177b13ae861b50",
+            "sha256": "c502eb6f8c9f74e6778e57f65d861050487ba1a88bcef3fdb103393413b117e3"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No authorized workflow for the Vitest suite on main; local execution excluded.",
+        "test_file": "web-app/src/lib/__tests__/lora-base-review.test.ts"
+      },
+      "scope_remaining": {
+        "status": "blocked",
+        "reason": "Authenticity and hashes of real files, automatic offload training and adapter runtime compatibility require an authorized backend/runtime test."
+      }
     }
   }
 }
