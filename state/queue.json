@@ -526,9 +526,11 @@
       "key": "https://github.com/lucide-icons/lucide",
       "sha256": "4f826eb69fc40d075e63ae339f8eb94c361d0d2ff386436049b7a72738b107d3",
       "url": "https://github.com/lucide-icons/lucide",
-      "kind": "unverified_source",
-      "coverage": "blocked",
-      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+      "kind": "verified_source",
+      "coverage": "ready_new",
+      "reason": "Pinned React accessibility guidance applies to the existing Hub search.",
+      "source_pin": "bc3f40176b3c9a1a1a926652a1c4de414d8d6356",
+      "source_license": "ISC; legacy Feather-derived icons MIT"
     },
     {
       "key": "https://github.com/magicuidesign/magicui",
