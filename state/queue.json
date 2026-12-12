@@ -373,9 +373,15 @@
       "key": "https://github.com/dequelabs/axe-core",
       "sha256": "ffda5b0730f2848dafc98d45f5156dcb26f7675d5a49ba42d1813993af9e82ee",
       "url": "https://github.com/dequelabs/axe-core",
-      "kind": "unverified_source",
-      "coverage": "blocked",
-      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+      "kind": "verified_source",
+      "coverage": "ready_new",
+      "reason": "Primary axe-core rule inventory verified. Scope limited to an original explicit-color WCAG contrast precheck, no axe dependency and no DOM scan.",
+      "source_revision": "6890d81f92f698fd384f967827ac65a9413af196",
+      "source_readme_sha256": "ac624f3b92a539dafa4752ee42052078e2498975f8cbfaffcec614c7840c101b",
+      "license": "MPL-2.0",
+      "scope": [
+        "Read-only foreground/background contrast for opaque colors in existing interface settings."
+      ]
     },
     {
       "key": "https://github.com/dip/cmdk",
