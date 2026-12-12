@@ -5,6 +5,7 @@ import { Card, CardItem } from '@/containers/Card'
 import { useTranslation } from '@/i18n/react-i18next-compat'
 import { ThemeSwitcher } from '@/containers/ThemeSwitcher'
 import { FontSizeSwitcher } from '@/containers/FontSizeSwitcher'
+import { TextContrastCheck } from '@/containers/TextContrastCheck'
 import { AccentColorPicker } from '@/containers/AccentColorPicker'
 import { useInterfaceSettings } from '@/hooks/useInterfaceSettings'
 import { Button } from '@/components/ui/button'
@@ -88,6 +89,7 @@ function InterfaceSettings() {
                 }
               />
             </Card>
+            <TextContrastCheck />
           </div>
         </div>
       </div>
