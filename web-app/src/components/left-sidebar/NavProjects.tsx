@@ -50,6 +50,7 @@ import {
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
 import {
   SortableContext,
+  sortableKeyboardCoordinates,
   verticalListSortingStrategy,
   useSortable,
 } from '@dnd-kit/sortable'
@@ -135,8 +136,8 @@ const ProjectItem = memo(function ProjectItem({
               type="button"
               {...attributes}
               {...listeners}
-              aria-label={t('common:projects.dragToReorder')}
-              className="text-muted-foreground/50 flex h-6 w-4 shrink-0 cursor-grab touch-none items-center justify-center opacity-0 transition-opacity group-hover/project-row:opacity-100 active:cursor-grabbing"
+              aria-label={`${t('common:projects.dragToReorder')}: ${item.name}`}
+              className="text-muted-foreground/50 flex h-6 w-4 shrink-0 cursor-grab touch-none items-center justify-center opacity-0 transition-opacity group-hover/project-row:opacity-100 focus-visible:opacity-100 focus-visible:outline focus-visible:outline-2 active:cursor-grabbing"
             >
               <GripVertical className="size-3.5" />
             </button>
@@ -344,7 +345,7 @@ export function NavProjects({ onCreate }: { onCreate: () => void }) {
         distance: 4,
       },
     }),
-    useSensor(KeyboardSensor)
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   )
 
   const handleDragEnd = (event: DragEndEvent) => {

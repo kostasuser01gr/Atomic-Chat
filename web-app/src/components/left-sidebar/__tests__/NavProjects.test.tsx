@@ -114,6 +114,20 @@ describe('NavProjects', () => {
     }
   )
 
+  it('exposes an identifiable visible-on-focus reorder grip for each project', () => {
+    renderProjects()
+    for (const project of PROJECTS) {
+      const row = within(screen.getByText(project.name).closest('li')!)
+      const grip = row.getByRole('button', {
+        name: `common:projects.dragToReorder: ${project.name}`,
+      })
+      expect(grip.tabIndex).toBe(0)
+      expect(grip).toHaveClass('focus-visible:opacity-100')
+      grip.focus()
+      expect(document.activeElement).toBe(grip)
+    }
+  })
+
   it('keeps project management actions in the overflow menu', async () => {
     renderProjects()
     fireEvent.keyDown(
