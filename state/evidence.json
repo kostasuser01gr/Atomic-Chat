@@ -586,6 +586,55 @@
         "status": "blocked",
         "reason": "Reply and quote, multi-skill suggestions, structured permission cards, event subscriptions, mobile and agent-mode parity are not implemented or runtime-certified."
       }
+    },
+    "20": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 20,
+      "source": "https://github.com/braedonsaunders/codeflow",
+      "item": "project_chat_reverse_dependency_impact",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "d07ab09fbc885f67b7098fc3f6074332f0d783fc",
+      "readback": {
+        "branch": "main",
+        "observed_head": "d07ab09fbc885f67b7098fc3f6074332f0d783fc",
+        "artifacts": [
+          {
+            "path": "web-app/src/components/ConversationHeader.tsx",
+            "blob_sha": "e18a76694c4a1364c36642926fd441eaef54b3d2",
+            "sha256": "446809391bb2b513ef420cbb003f7bee9d15fe75ef25a065681bc7afeb139d85"
+          },
+          {
+            "path": "web-app/src/lib/architecture/impact.ts",
+            "blob_sha": "6e2847b45157cdbef6c24fa2b110b51ce9404e8e",
+            "sha256": "59ef4f13634e65b7e38a2eb813b9f8490f7a63939eb752185016ff919c0d974a"
+          },
+          {
+            "path": "web-app/src/containers/ConversationImpactReview.tsx",
+            "blob_sha": "e0ede073314c186a95a7e8307f50e7fc33931593",
+            "sha256": "72a04be34b9dd604a322d164bc19b1c9720ad66347f1e3b88de233e7d8c25982"
+          },
+          {
+            "path": "web-app/src/lib/__tests__/architecture-impact.test.ts",
+            "blob_sha": "7136fcd3c24052f5ab65226106ea8470e622085e",
+            "sha256": "944f286febfcf6589bc511a730323791ca8167b66e2df7e271400f14cfcad654"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-20-codeflow-chat-impact.md",
+            "blob_sha": "2a402456db7e9c6b23c761a34ccaeb58d50113b2",
+            "sha256": "896981a9543abaf9acbf5d68ae491660909a5f170edbc664b7924b6691751a5e"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No authorized Vitest workflow on main; local execution excluded.",
+        "test_file": "web-app/src/lib/__tests__/architecture-impact.test.ts"
+      },
+      "scope_remaining": {
+        "status": "blocked",
+        "reason": "Automated repository scanning, file opening, live PR analysis, ownership, visual layout and reports were not implemented in this slice."
+      }
     }
   }
 }

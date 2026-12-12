@@ -269,10 +269,17 @@
       "sha256": "60c6a33d4b033cc5f1bff95a1d66a59fe5e0b12a36455c4d0710927fc80d66f0",
       "url": "https://github.com/braedonsaunders/codeflow",
       "kind": "verified_source",
-      "coverage": "ready_new",
-      "reason": "Primary CodeFlow README and pinned MIT license verified; bounded graph reachability fits the existing project architecture spec.",
+      "coverage": "persisted_runtime_pending",
+      "reason": "Project Chat header Impact review computes bounded dependency reachability from the existing Architecture Review v1 spec.",
       "source_pin": "b70af01cfd1a1cec4b02075b124fdd1ec8cc33be",
-      "source_license": "MIT"
+      "source_license": "MIT",
+      "continuity": "persisted_runtime_pending",
+      "cycle": 20,
+      "functional_coverage": "partial",
+      "follow_up": {
+        "status": "blocked",
+        "reason": "Automated repository scanning, file opening, live PR analysis, ownership, visual layout and reports were not implemented in this slice."
+      }
     },
     {
       "key": "https://github.com/browser-use/browser-use",
