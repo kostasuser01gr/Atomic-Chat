@@ -1226,14 +1226,22 @@
       "sha256": "3c7cd7b545db1c2d83f62006fddd2f8926d9c134c300ac97f3ffc9e0e5dfbae5",
       "url": "https://www.freecodecamp.org/news/how-to-debug-cicd-pipelines-handbook",
       "kind": "verified_source",
-      "coverage": "ready_new",
+      "coverage": "persisted_runtime_pending",
       "aliases": [
         "https://lnkd.in/gS9X75AT"
       ],
       "author": "Opaluwa Emidowojo",
       "scope": [
         "Defensive CI diagnostics: redacted logs, metrics, traces and postmortems"
-      ]
+      ],
+      "continuity": "persisted_runtime_pending",
+      "cycle": 18,
+      "functional_coverage": "partial",
+      "follow_up": {
+        "status": "blocked",
+        "reason": "Live aggregation of logs, metrics and traces plus postmortem automation not implemented in this slice."
+      },
+      "reason": "Settings General reviews bounded pasted CI logs, returning reference line numbers and fixed diagnostic hints without retaining raw content."
     },
     {
       "key": "https://www.instagram.com/huwprosser",

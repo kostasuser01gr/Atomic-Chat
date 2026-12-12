@@ -488,6 +488,55 @@
         "status": "blocked",
         "reason": "Authenticity and hashes of real files, automatic offload training and adapter runtime compatibility require an authorized backend/runtime test."
       }
+    },
+    "18": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 18,
+      "source": "https://www.freecodecamp.org/news/how-to-debug-cicd-pipelines-handbook",
+      "item": "bounded_ci_incident_review",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "a6617630a926ee7a0550790315bc1e5be2d81a60",
+      "readback": {
+        "branch": "main",
+        "observed_head": "a6617630a926ee7a0550790315bc1e5be2d81a60",
+        "artifacts": [
+          {
+            "path": "web-app/src/lib/ci-incident-review.ts",
+            "blob_sha": "393a04a920e5bfc438dcd4f112c4625b242585dd",
+            "sha256": "9f329d23dcbb318ac27aafe7b7565d14737734d979e9d97b82f2a05b79217e63"
+          },
+          {
+            "path": "web-app/src/containers/CiIncidentReview.tsx",
+            "blob_sha": "7b805216bc9c7d31f1bcae1c0265c166b4e30b8d",
+            "sha256": "22fbc6bb29b6ea9689fa16d6ad8d0ce9667fb69fb0f4a595d51e5057c15780ba"
+          },
+          {
+            "path": "web-app/src/lib/__tests__/ci-incident-review.test.ts",
+            "blob_sha": "66d666ca5956ff124ad246e835a3eea51097ef99",
+            "sha256": "b0a03c7cd167a6210af3839d9caf9be3a662994a60d5850a46c88fbd3012069e"
+          },
+          {
+            "path": "web-app/src/routes/settings/general.tsx",
+            "blob_sha": "fa4b1db6dda54f4be6392cf52403c18c0f904f9b",
+            "sha256": "5b586b63286c0aa48a2ed2d5947c3ccd509699375d52537baa484d998861a7a3"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-18-ci-incident-review.md",
+            "blob_sha": "9073bc459918546c03d56a6d0fed63324ee13e34",
+            "sha256": "4a507931e8ec99dd30179d37d71dfdaf7095e81de554196b35efab2165856d7c"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No authorized Vitest workflow on main; local execution excluded.",
+        "test_file": "web-app/src/lib/__tests__/ci-incident-review.test.ts"
+      },
+      "scope_remaining": {
+        "status": "blocked",
+        "reason": "Live aggregation of logs, metrics and traces plus postmortem automation not implemented in this slice."
+      }
     }
   }
 }
