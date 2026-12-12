@@ -12,6 +12,8 @@ import {
 import * as vecdb from '../../../src-tauri/plugins/tauri-plugin-vector-db/guest-js/index'
 import * as ragApi from '../../../src-tauri/plugins/tauri-plugin-rag/guest-js/index'
 
+import { decodeEmbeddingBatch } from './embedding-batch'
+
 function isMissingFilesTable(error: unknown): boolean {
   let serialized: string
   try {
@@ -276,13 +278,7 @@ export default class VectorDBExt extends VectorDBExtension {
       .find((ext) => ext?.embed)) as EmbeddingEngine | undefined
     if (!llm?.embed) throw new Error('llamacpp extension not available')
 
-    const res = await llm.embed(texts)
-    const data: Array<{ embedding: number[]; index: number }> = res?.data || []
-    const out: number[][] = new Array(texts.length)
-    for (const item of data) {
-      out[item.index] = item.embedding
-    }
-    return out
+    return decodeEmbeddingBatch(await llm.embed(texts), texts.length)
   }
 
   async ingestFile(

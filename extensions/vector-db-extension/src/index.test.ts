@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 const failures = vi.hoisted(() => ({ listAttachments: undefined as unknown }))
+let replyOverride: ((texts: string[]) => unknown) | undefined
 
 // In-memory stand-in for the vector-db Tauri plugin so the assertions are
 // about what ends up stored and what the caller gets back.
@@ -81,6 +82,7 @@ let embeddedTexts: string[] = []
 beforeEach(() => {
   store.reset()
   embeddedTexts = []
+  replyOverride = undefined
   failures.listAttachments = undefined
   ;(globalThis as any).window.core = {
     extensionManager: {
@@ -89,6 +91,7 @@ beforeEach(() => {
           ? {
               embed: async (texts: string[]) => {
                 embeddedTexts.push(...texts)
+                if (replyOverride) return replyOverride(texts)
                 return {
                   data: texts.map((t, index) => ({
                     index,
@@ -129,6 +132,40 @@ describe('ingestFileForProject', () => {
       { text: 'gamma', embedding: vectorFor('gamma') },
     ])
   })
+})
+
+describe('embedding batch admission', () => {
+  const file = { path: '/docs/notes.md', name: 'notes.md', type: 'text/markdown' }
+  const opts = { chunkSize: 512, chunkOverlap: 0 }
+
+  it('associates out-of-order vectors with the original chunks', async () => {
+    const ext = new VectorDBExt('vector-db', '@janhq/vector-db-extension')
+    replyOverride = (texts) => ({
+      data: texts.map((text, index) => ({ index, embedding: vectorFor(text) })).reverse(),
+    })
+    const info = await ext.ingestFileForProject('p1', file, opts)
+    expect(store.chunks.get('project_p1')?.get(info.id)?.[0].embedding).toEqual(vectorFor('alpha'))
+  })
+
+  it.each(['missing', 'duplicate', 'dimension', 'non-finite'])(
+    'rejects %s vectors before project or thread writes',
+    async (problem) => {
+      const ext = new VectorDBExt('vector-db', '@janhq/vector-db-extension')
+      replyOverride = (texts) => {
+        const data = texts.map((text, index) => ({ index, embedding: vectorFor(text) }))
+        if (problem === 'missing') data.pop()
+        if (problem === 'duplicate') data[1].index = 0
+        if (problem === 'dimension') data[1].embedding.pop()
+        if (problem === 'non-finite') data[1].embedding[0] = NaN
+        return { data }
+      }
+      await expect(ext.ingestFileForProject('p1', file, opts)).rejects.toThrow('Invalid embedding batch')
+      await expect(ext.ingestFile('t1', file, opts)).rejects.toThrow('Invalid embedding batch')
+      expect(store.collections.size).toBe(0)
+      expect(store.files.size).toBe(0)
+      expect(store.chunks.size).toBe(0)
+    }
+  )
 })
 
 describe('listAttachmentsForProject', () => {
