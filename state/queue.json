@@ -395,10 +395,17 @@
       "sha256": "1dbbe7ced0eeca8ad7d774acf837b24769e1dd85222fba8e43e889fa40265233",
       "url": "https://github.com/dip/cmdk",
       "kind": "verified_source",
-      "coverage": "ready_new",
-      "reason": "Verified primary documentation for ranked filtering; scope is the existing model combobox without new dependencies.",
+      "coverage": "persisted_runtime_pending",
+      "reason": "Ranked search added to the existing model combobox; runtime verification pending.",
       "source_pin": "dd2250ed608443e8f32bafc5fa2d1d07a3746aa3",
-      "source_license": "MIT"
+      "source_license": "MIT",
+      "continuity": "persisted_runtime_pending",
+      "cycle": 23,
+      "functional_coverage": "partial",
+      "follow_up": {
+        "status": "blocked",
+        "reason": "No global command palette or cmdk dependency; scope was native model suggestions only."
+      }
     },
     {
       "key": "https://github.com/dream-num/univer",

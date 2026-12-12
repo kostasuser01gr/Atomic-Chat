@@ -738,6 +738,49 @@
         "status": "blocked",
         "reason": "No automated DOM scan, gradient/blending analysis, other rule families, or axe-core engine installation."
       }
+    },
+    "23": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 23,
+      "source": "https://github.com/dip/cmdk",
+      "item": "native ranked model combobox search",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "2400e1b258d56d2c69f17a0dcc9c9435bc91053b",
+      "readback": {
+        "branch": "main",
+        "observed_head": "2400e1b258d56d2c69f17a0dcc9c9435bc91053b",
+        "artifacts": [
+          {
+            "path": "web-app/src/lib/model-suggestion-search.ts",
+            "blob_sha": "a945ebab1ce1a60643417205de9ea911158067ce",
+            "sha256": "0df978674b502f242030cde3cc1831eb4201e6e754d689242d8b9e9cbf20b2a8"
+          },
+          {
+            "path": "web-app/src/lib/__tests__/model-suggestion-search.test.ts",
+            "blob_sha": "076912ee61ece3891c1b89e753fe3061130f05b5",
+            "sha256": "8f8df0552afdbe6c2675829f44cfa6aae6ee8f5934321c6f32a4dfdbce0d289c"
+          },
+          {
+            "path": "web-app/src/containers/ModelCombobox.tsx",
+            "blob_sha": "b289c92209458c075a09cda55633b800c8cc65f1",
+            "sha256": "d8d6571d452b09129d04c5a6d39fc4d496e563db41d793b228cfeeb7f0e47424"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-23-model-suggestion-search.md",
+            "blob_sha": "45a39530396a677c174d05b121c6d184eb5c6936",
+            "sha256": "c52f7eea7aa8fbfd9c165a6e3d07443f5d036f0c6f4f61f264b33e4b03306274"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No eligible existing Vitest workflow on main under GitHub-only, no workflow or deploy changes.",
+        "files": [
+          "web-app/src/lib/__tests__/model-suggestion-search.test.ts"
+        ]
+      },
+      "scope": "Exact, prefix, substring and model-ID segment ranks only; no command palette, installs or selection changes."
     }
   }
 }
