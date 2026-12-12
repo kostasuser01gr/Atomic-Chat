@@ -619,9 +619,11 @@
       "key": "https://github.com/pmndre/pine",
       "sha256": "5885901cf484b89faba77733888f138539b3ca6844e50bdbe3485a89aafb7a82",
       "url": "https://github.com/pmndre/pine",
-      "kind": "unverified_source",
-      "coverage": "blocked",
-      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+      "kind": "verified_source",
+      "coverage": "ready_new",
+      "reason": "Primary Pine v0.87.0 release and pinned MIT license verified; chat preview can be reimplemented without executing source or installing dependencies.",
+      "source_pin": "c17e95dd203701ba6e0232308fb0a816273d758d",
+      "source_license": "MIT"
     },
     {
       "key": "https://github.com/projectjarvistech/ultron-main",
