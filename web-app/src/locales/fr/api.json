@@ -177,6 +177,11 @@
     "guideMe": "Me guider"
   },
   "agents": {
+    "setupBlockers": "Obstacles de configuration détectés",
+    "allTools": "Tous les outils",
+    "blockerMissing": "Application manquante ({{count}})",
+    "blockerSetup": "À configurer ({{count}})",
+    "blockerNoMatch": "Aucun outil ne correspond à cet obstacle et à cette recherche.",
     "title": "Agents et outils",
     "subtitle": "Gardez votre workflow. Passez à un modèle local.",
     "search": "Rechercher des agents",

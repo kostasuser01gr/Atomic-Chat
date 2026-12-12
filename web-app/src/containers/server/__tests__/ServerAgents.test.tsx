@@ -222,6 +222,26 @@ describe('Overview, agents and tools', () => {
     ).toBeInTheDocument()
   })
 
+  it('groups detected blockers, filters the cards, and clears the selection', () => {
+    useLaunchStore.setState({ installed: { codex: true, pi: false, kilo: false } })
+    render(<ServerAgents />)
+    const group = screen.getByRole('group', { name: 'api:agents.setupBlockers' })
+    const controls = within(group).getAllByRole('button')
+    expect(controls.map(button => button.textContent)).toEqual([
+      'api:agents.allTools',
+      'api:agents.blockerMissing:{"count":2}',
+      'api:agents.blockerSetup:{"count":1}',
+    ])
+    fireEvent.click(controls[1])
+    expect(controls[1]).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getAllByRole('heading', { level: 3 }).map(h => h.textContent))
+      .toEqual(['Kilo Code', 'pi'])
+    fireEvent.click(controls[0])
+    expect(screen.getByRole('heading', { name: 'Codex CLI' })).toBeInTheDocument()
+    expect(actions.install).not.toHaveBeenCalled()
+    expect(actions.connect).not.toHaveBeenCalled()
+  })
+
   it('opens the guide at the endpoint for the user’s own application', () => {
     render(<ServerAgents />)
 

@@ -17,6 +17,7 @@ import { useAgentStatus } from '@/hooks/useAgentStatus'
 import { useServerSetup } from '@/hooks/useServerSetup'
 import { useTranslation } from '@/i18n/react-i18next-compat'
 import { detectIntegrationAgentsOnce } from '@/lib/integration-agent-detection'
+import { summarizeSetupBlockers, type SetupBlocker } from '@/lib/agent-fleet-blockers'
 import { isGuidedAgent } from '@/lib/integration-agent-setup'
 import { useLaunchStore } from '@/stores/launch-store'
 
@@ -38,6 +39,7 @@ export function ServerAgents() {
   const installed = useLaunchStore((state) => state.installed)
   const phase = useLaunchStore((state) => state.phase)
   const [query, setQuery] = useState('')
+  const [blocker, setBlocker] = useState<SetupBlocker | null>(null)
   // First-run setup's "Pick your tool" points at the cards.
   const picking = useGuideHint('agents', 0)
 
@@ -46,7 +48,19 @@ export function ServerAgents() {
   }, [])
 
   const needle = query.trim().toLowerCase()
-  const visible = SERVER_AGENTS.filter((agent) =>
+  const fleet = SERVER_AGENTS.map((agent) => ({
+    agent,
+    status: statusOf(agent),
+  }))
+  const blockers = summarizeSetupBlockers(fleet.map(({ agent, status }) => ({
+    id: agent.id,
+    guided: isGuidedAgent(agent),
+    detected: installed[agent.id],
+    state: status.state,
+    pending: Boolean(phase[agent.id]),
+  })))
+  const visible = fleet.filter(({ agent }) =>
+    (!blocker || blockers.byId.get(agent.id) === blocker) &&
     `${agent.name} ${agent.description}`.toLowerCase().includes(needle)
   )
 
@@ -80,9 +94,27 @@ export function ServerAgents() {
           </Link>
         </div>
       </div>
+      {(blockers.groups.length > 0 || blocker) && (
+        <div className="flex flex-wrap items-center gap-2" role="group"
+          aria-label={t('api:agents.setupBlockers')}>
+          <span className="text-sm text-muted-foreground">
+            {t('api:agents.setupBlockers')}
+          </span>
+          <button type="button" className="sp-button" aria-pressed={blocker === null}
+            onClick={() => setBlocker(null)}>
+            {t('api:agents.allTools')}
+          </button>
+          {blockers.groups.map(({ reason, count }) => (
+            <button type="button" className="sp-button" key={reason}
+              aria-pressed={blocker === reason}
+              onClick={() => setBlocker(blocker === reason ? null : reason)}>
+              {t(reason === 'missing' ? 'api:agents.blockerMissing' : 'api:agents.blockerSetup', { count })}
+            </button>
+          ))}
+        </div>
+      )}
       <div className="sp-tools-grid">
-        {visible.map((agent) => {
-          const status = statusOf(agent)
+        {visible.map(({ agent, status }) => {
           return (
             <article
               className={status.configured ? 'sp-tool is-connected' : 'sp-tool'}
@@ -192,7 +224,9 @@ export function ServerAgents() {
         })}
       </div>
       {visible.length === 0 && (
-        <p className="sp-empty">{t('api:agents.noMatch', { query })}</p>
+        <p className="sp-empty">{blocker
+          ? t('api:agents.blockerNoMatch')
+          : t('api:agents.noMatch', { query })}</p>
       )}
       <button
         type="button"
