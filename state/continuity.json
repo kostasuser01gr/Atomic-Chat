@@ -15,8 +15,8 @@
   "historical_gap": {
     "cycle": 7,
     "status": "missing_pending_verification",
-    "path": "docs/jarvis/source-control/evidence/7/verification-gap.json",
-    "sha256": "69bbcf6687cbb52acc6bf57dc8222307d89d10e164158f0b08a709a6c3a26393",
+    "path": "state/evidence.json",
+    "sha256": "3027ee53e0d0bd2de14df0098bb1c0a7446219f013cf7673bfbdc5d72ca5de29",
     "recovery_exception": 8
   }
 }

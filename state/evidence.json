@@ -1,0 +1,19 @@
+{
+  "schema": "atomic.github-evidence.v1",
+  "cycles": {
+    "7": {
+      "schema": "atomic.github-verification-gap.v1",
+      "cycle": 7,
+      "status": "missing_pending_verification",
+      "verified_persisted": false,
+      "checked_branch": "main",
+      "checked_head": "d72af4e746c5915df6bad9063b54ab2376bac66b",
+      "checks": {
+        "historical_receipt_path": "docs/jarvis/source-control/evidence/7/verification.json",
+        "receipt_history_entries": 0,
+        "previous_candidate_lookup": "not_found"
+      },
+      "reason": "The historical integration files and passing test receipts were not recovered from GitHub. This is a record of the gap, not evidence of implementation or preservation."
+    }
+  }
+}

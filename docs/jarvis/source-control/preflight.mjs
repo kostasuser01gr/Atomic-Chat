@@ -6,10 +6,12 @@ function mayRecover(state, gapText, gapSha256) {
       n?.cycle !== 8 || n?.source !== "https://docs.python.org/3/library/shutil.html" ||
       n?.state !== "regressed_after_restore" || p?.cycle !== 7 ||
       p?.recovery_exception !== 8 || p?.status !== "missing_pending_verification" ||
-      p?.path !== "docs/jarvis/source-control/evidence/7/verification-gap.json" ||
+      p?.path !== "state/evidence.json" ||
       !/^[0-9a-f]{64}$/.test(gapSha256 ?? "") || p.sha256 !== gapSha256) return false;
   try {
-    const gap = JSON.parse(gapText);
+    const index = JSON.parse(gapText);
+    if (index?.schema !== "atomic.github-evidence.v1") return false;
+    const gap = index?.cycles?.["7"];
     return gap?.schema === "atomic.github-verification-gap.v1" && gap.cycle === 7 &&
       gap.status === "missing_pending_verification" && gap.checked_branch === state.branch &&
       gap.verified_persisted === false;

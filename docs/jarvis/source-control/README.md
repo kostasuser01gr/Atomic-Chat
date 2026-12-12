@@ -1,7 +1,10 @@
-# Atomic source ledger reconstruction
+# Atomic source control
 
-The default branch `main` is the authoritative destination for new records. The queue is a best-effort reconstruction from named public source inputs, not an export of the prior ledger. Entries blocked pending verification are not implemented. Review inaccessible sources and exclusions separately. The source manifest and hashes are checked by a read-only preflight, using GitHub observations pinned to a single HEAD. Do not fetch or execute code from queue entries blindly.
+The default branch `main` is the authoritative destination. The read-only gate in `preflight.mjs` expects a GitHub snapshot pinned to one HEAD.
 
-The historical report of cycle 7 and its reported commit are **not a GitHub acceptance receipt**. The previously used integration branch is not on this remote. No verified cycle-7 integration artifacts or test evidence were found on the destination at `d72af4e746c5915df6bad9063b54ab2376bac66b`. The actual `last_persisted_id` is unset, and the historical gap is recorded in `evidence/7/verification-gap.json`. The recovery policy permits only cycle 8 (`shutil`) under `READY_WITH_HISTORICAL_GAP` while the cursor is unset; it does not mark cycle 7 complete. Do not move the cursor until cycle 8 has code, passing relevant tests after the final change, and GitHub readback.
+- `state/queue.json`: owner-assigned source queue, deduplicated and partially reconstructed. Separately typed ideas do not increase the link count.
+- `state/continuity.json`: continuity checkpoint. Advance only after passing relevant tests and independent GitHub readback of source changes.
+- `state/evidence.json`: per-cycle evidence index. Cycle 7 is missing evidence, not complete. Only the recorded cycle 8 recovery can start while the cursor is unset.
+- `state/discovered_candidates.json`: separate discovery intake. Does not count toward the owner queue and does not start an implementation cycle. A candidate may be adopted only by explicit approval or with a documented, direct dependency on the active source, without widening that source's scope.
 
-Tests for this change are detached in-memory preflight checks, not GitHub Actions or tests of the historical cycle.
+Do not run third-party code or use automatic discovery to bypass source approval. No deploy, new workflow, or updates outside `main`.
