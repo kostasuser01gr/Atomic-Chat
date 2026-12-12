@@ -1,4 +1,13 @@
 {
+  "decisionReview": {
+    "title": "Vérification de décision",
+    "description": "Collez un résultat AnyJev ou jusqu’à 8 résultats pour la même question. Rien n’est envoyé ni exécuté.",
+    "input": "JSON de décision",
+    "review": "Vérifier le résultat",
+    "invalid": "Résultat invalide. Chaque élément doit contenir une réponse et une distribution de probabilités complète (probs).",
+    "abstain": "Abstention : les résultats divergent ou les scores sont trop proches.",
+    "candidate": "Recommandation uniquement : {{answer}} (score minimal : {{score}}). Ces scores ne mesurent pas une exactitude calibrée."
+  },
   "llamacppMtpDownloadingDraft": "Téléchargement de la tête de brouillon MTP…",
   "llamacppMtpGemmaSupportedPrefix": "Gemma 4 31B et 26B-A4B sont également pris en charge — leur tête de brouillon MTP est téléchargée automatiquement depuis ",
   "llamacppMtpGemmaSupportedSuffix": ".",

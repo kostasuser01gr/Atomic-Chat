@@ -1,4 +1,13 @@
 {
+  "decisionReview": {
+    "title": "Decision review",
+    "description": "Paste an AnyJev result or an array of up to 8 results for the same question. Nothing is sent or executed.",
+    "input": "Decision JSON",
+    "review": "Review result",
+    "invalid": "Invalid result. Each item must have an answer and a complete probability distribution (probs).",
+    "abstain": "Abstain: the results disagree or the scores are too close.",
+    "candidate": "Recommendation only: {{answer}} (lowest score: {{score}}). Scores are not calibrated accuracy."
+  },
   "llamacppMtpDownloadingDraft": "Downloading MTP draft head…",
   "llamacppMtpGemmaSupportedPrefix": "Gemma 4 31B and 26B-A4B are also supported — their MTP draft head is downloaded automatically from ",
   "llamacppMtpGemmaSupportedSuffix": ".",
