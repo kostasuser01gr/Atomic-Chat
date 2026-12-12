@@ -1,0 +1,22 @@
+{
+  "schema": "atomic.github-continuity.v1",
+  "repository": "kostasuser01gr/Atomic-Chat",
+  "branch": "main",
+  "reported_historical_checkpoint": 7,
+  "last_persisted_id": null,
+  "next_recovery": {
+    "cycle": 8,
+    "source": "https://docs.python.org/3/library/shutil.html",
+    "state": "regressed_after_restore"
+  },
+  "hold": null,
+  "source_cycles_executed": 0,
+  "queue_sha256": "8e2dc619992eeafee1346fde515b20d6c6df629b354065b7ba77922503b79d23",
+  "historical_gap": {
+    "cycle": 7,
+    "status": "missing_pending_verification",
+    "path": "docs/jarvis/source-control/evidence/7/verification-gap.json",
+    "sha256": "69bbcf6687cbb52acc6bf57dc8222307d89d10e164158f0b08a709a6c3a26393",
+    "recovery_exception": 8
+  }
+}
