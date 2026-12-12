@@ -686,14 +686,21 @@
       "sha256": "be80ae1bec07939fd6bf87931ff33e611ce0f1a8496ebde2892fb3167caf9144",
       "url": "https://github.com/rlaope/oh-my-hermes",
       "kind": "verified_source",
-      "coverage": "ready_new",
-      "reason": "Primary MIT documentation verified; scope limited to explicitly submitted task briefs in existing project Chat.",
+      "coverage": "persisted_runtime_pending",
+      "reason": "An optional user-authored scope and verification brief is integrated in the existing project chat task composer; GitHub readback passed, Vitest not run.",
       "source_revision": "939d8c83bbb3fa612f0a3709c9be5777f7939374",
       "source_readme_sha256": "5939f119f65c79c4bd610cbed968eda48e1e44b08f421e71f59aaa8e0fc103cc",
       "license": "MIT",
       "scope": [
         "Optional, bounded task scope and verification criteria in the existing project chat task composer; no additional execution authority."
-      ]
+      ],
+      "cycle": 21,
+      "continuity": "persisted_runtime_pending",
+      "functional_coverage": "partial",
+      "follow_up": {
+        "status": "blocked",
+        "reason": "Oh-My-Hermes agent runtime, approval checkpoints, orchestration, runtime evidence verification, and separate clients are not adopted."
+      }
     },
     {
       "key": "https://github.com/rtk-ai/rtk",

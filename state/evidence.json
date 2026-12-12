@@ -635,6 +635,60 @@
         "status": "blocked",
         "reason": "Automated repository scanning, file opening, live PR analysis, ownership, visual layout and reports were not implemented in this slice."
       }
+    },
+    "21": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 21,
+      "source": "https://github.com/rlaope/oh-my-hermes",
+      "item": "project_chat_task_brief",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "9084e93224f04b43b4dfd8f53daa82fbb77ebfba",
+      "readback": {
+        "branch": "main",
+        "observed_head": "9084e93224f04b43b4dfd8f53daa82fbb77ebfba",
+        "artifacts": [
+          {
+            "path": "web-app/src/containers/TaskComposer.tsx",
+            "blob_sha": "b6f022306e409fe840a36ad5c6ec5db89fc19d57",
+            "sha256": "1cbb4142992a2808c67790efc54780e07af489e8475d84beceb019b74ed8a1d9"
+          },
+          {
+            "path": "web-app/src/lib/pi/task-brief.ts",
+            "blob_sha": "c1165832ef5d1ab6cf12c99663c5f5bf20f92f34",
+            "sha256": "fcd7cc750cc4e22e77c7055707d806dd65fe27a40347c17785d4967342039a73"
+          },
+          {
+            "path": "web-app/src/containers/__tests__/TaskComposer.test.tsx",
+            "blob_sha": "65f6e8336bbf868bc1d3cc3177f566ab8c00b8f5",
+            "sha256": "71bbabc4c80b1e484c19d29467430ab1a872d2dee865e79ffcac12c6df4a6313"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-21-oh-my-hermes-task-brief.md",
+            "blob_sha": "a916f778a981a6bfb3cf55bb26b69914337228b4",
+            "sha256": "8d9b982be341be277b0fb6f7cfe488def2e6b20b919d4cda600b6a4459dd9cc2"
+          },
+          {
+            "path": "web-app/src/locales/en/chat.json",
+            "blob_sha": "d37528af6e5884915fa5ddd8dfa58e8ae393c08e",
+            "sha256": "82d1d6dd5ffe4d2b41dc6bdafb2f7f7de25977a40611c927b4af84df9da519ff"
+          },
+          {
+            "path": "web-app/src/locales/fr/chat.json",
+            "blob_sha": "1eafbb3760eb2b2544cf32f079054c259f7b937c",
+            "sha256": "202db29836ac7e3e606a77a661ccb81278ae781855c54823eadb506028ef1664"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No authorized Vitest workflow on main; local execution excluded.",
+        "test_file": "web-app/src/containers/__tests__/TaskComposer.test.tsx"
+      },
+      "scope_remaining": {
+        "status": "blocked",
+        "reason": "Oh-My-Hermes agent runtime, approval checkpoints, orchestration, runtime evidence verification, and separate clients are not adopted."
+      }
     }
   }
 }
