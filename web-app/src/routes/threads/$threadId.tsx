@@ -1,3 +1,4 @@
+import { ThreadMessageNavigator } from '@/containers/ThreadMessageNavigator'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Navigate, createFileRoute, useParams, useSearch, useNavigate } from '@tanstack/react-router'
 import { cn, getModelDisplayName } from '@/lib/utils'
@@ -214,6 +215,7 @@ function ThreadDetail() {
   const { t } = useTranslation()
   const serviceHub = useServiceHub()
   const { threadId } = useParams({ from: Route.id })
+  const messageViewportRef = useRef<HTMLDivElement>(null)
   const search = useSearch({ from: Route.id })
   const searchThreadModel = search.threadModel
   const setCurrentThreadId = useThreads((state) => state.setCurrentThreadId)
@@ -1893,13 +1895,33 @@ function ThreadDetail() {
           <div className="flex items-center justify-end w-full pr-2">
             {/* The model is picked from the composer; the header keeps the
                 context gauge, which appears once the conversation has begun. */}
-            {chatMessages.length > 0 && <HeaderContextSize />}
+            {chatMessages.length > 0 && (
+              <>
+                <ThreadMessageNavigator
+                  key={threadId}
+                  messages={chatMessages}
+                  onJump={(id) => {
+                    const nodes = messageViewportRef.current?.querySelectorAll<HTMLDivElement>(
+                      '[data-thread-navigation-id]'
+                    )
+                    const match = Array.from(nodes ?? []).find(
+                      (node) => node.dataset.threadNavigationId === id
+                    )
+                    if (!match) return false
+                    match.scrollIntoView({ block: 'center' })
+                    match.focus({ preventScroll: true })
+                    return true
+                  }}
+                />
+                <HeaderContextSize />
+              </>
+            )}
           </div>
         </ConversationHeader>
         <div className="flex flex-1 overflow-hidden">
           <div className="flex flex-1 flex-col h-full overflow-hidden min-w-0">
             {/* Messages Area */}
-            <div className="flex-1 relative">
+            <div ref={messageViewportRef} className="flex-1 relative">
               <Conversation className="absolute inset-0 text-start">
                 <ConversationContent
                   className={cn('mx-auto w-full max-w-3xl md:w-4/5 xl:w-4/6')}
@@ -1911,24 +1933,26 @@ function ThreadDetail() {
                     const isLastMessage = index === chatMessages.length - 1
                     const isFirstMessage = index === 0
                     const item = (
-                      <MessageItem
-                        key={message.id}
-                        message={message}
-                        isFirstMessage={isFirstMessage}
-                        isLastMessage={isLastMessage}
-                        status={inputStatus}
-                        requestActive={requestActive}
-                        reasoningContainerRef={reasoningContainerRef}
-                        onReasoningScroll={onReasoningScroll}
-                        onRegenerate={handleRegenerate}
-                        onEdit={handleEditMessage}
-                        onDelete={handleDeleteMessage}
-                        isAnimating={!pendingContinueMessage}
-                        hideActions={!!pendingContinueMessage}
-                        agentAttachmentReferences={agentAttachmentReferencesByMessageId.get(
-                          message.id
-                        )}
-                      />
+                      <div key={message.id} tabIndex={-1} data-thread-navigation-id={message.id}>
+                        <MessageItem
+                          key={message.id}
+                          message={message}
+                          isFirstMessage={isFirstMessage}
+                          isLastMessage={isLastMessage}
+                          status={inputStatus}
+                          requestActive={requestActive}
+                          reasoningContainerRef={reasoningContainerRef}
+                          onReasoningScroll={onReasoningScroll}
+                          onRegenerate={handleRegenerate}
+                          onEdit={handleEditMessage}
+                          onDelete={handleDeleteMessage}
+                          isAnimating={!pendingContinueMessage}
+                          hideActions={!!pendingContinueMessage}
+                          agentAttachmentReferences={agentAttachmentReferencesByMessageId.get(
+                            message.id
+                          )}
+                        />
+                      </div>
                     )
                     // The messages above the divider are summarized: the
                     // model gets the summary in their place.
