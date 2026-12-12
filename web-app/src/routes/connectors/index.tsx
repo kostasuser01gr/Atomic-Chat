@@ -13,6 +13,7 @@ import {
 import HeaderPage from '@/containers/HeaderPage'
 import { Card, CardItem } from '@/containers/Card'
 import { ConnectorCard } from '@/containers/connectors/ConnectorCard'
+import ProposalBenchmark from '@/containers/connectors/ProposalBenchmark'
 import AddEditMCPServer from '@/containers/dialogs/AddEditMCPServer'
 import ConnectorSecretDialog from '@/containers/dialogs/ConnectorSecretDialog'
 import ConnectorToolsDialog from '@/containers/dialogs/ConnectorToolsDialog'
@@ -543,6 +544,8 @@ function ConnectorsPage() {
                 </a>
               </p>
             </section>
+
+            <ProposalBenchmark />
 
             <section className="flex flex-col gap-3">
               <Card title={t('mcp-connectors:advancedSection')}>
