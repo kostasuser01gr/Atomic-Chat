@@ -537,6 +537,55 @@
         "status": "blocked",
         "reason": "Live aggregation of logs, metrics and traces plus postmortem automation not implemented in this slice."
       }
+    },
+    "19": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 19,
+      "source": "https://github.com/pmndre/pine",
+      "item": "current_thread_message_preview_and_jump",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "afb84996932381320807734ed006a9881afcb3eb",
+      "readback": {
+        "branch": "main",
+        "observed_head": "afb84996932381320807734ed006a9881afcb3eb",
+        "artifacts": [
+          {
+            "path": "web-app/src/routes/threads/$threadId.tsx",
+            "blob_sha": "9a0759d3ba31622357420ceb241ea12bc893750f",
+            "sha256": "ba1f503066bb24e1a127125f2f1726bc7bede871c0be5dbdbe345cc3e30d267e"
+          },
+          {
+            "path": "web-app/src/lib/thread-message-preview.ts",
+            "blob_sha": "659faa75872ae913aba7393800148d453a54f153",
+            "sha256": "7268c5515078b8d31ac2a90259ddd59f027dbeb1a74c89336e21c612d6351411"
+          },
+          {
+            "path": "web-app/src/containers/ThreadMessageNavigator.tsx",
+            "blob_sha": "a3e9e4e9bedc27e21505cc9d1ea4428853b83f61",
+            "sha256": "d9e2d8c465dd8caec1d240b3305ca137724e2df4ff7c0bbbfc22205f299a93bd"
+          },
+          {
+            "path": "web-app/src/lib/__tests__/thread-message-preview.test.ts",
+            "blob_sha": "05c90fe124cca732d7f628a1ca9132fec2828454",
+            "sha256": "a494c22a1f08adef1a97eb24c9547a18c9d3ea4ac0c059effedd365c947457d6"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-19-pine-thread-navigation.md",
+            "blob_sha": "05c2fad75c1181d9e3fc2b81653f1a1604f2694a",
+            "sha256": "a68d78cc2e671ba7ca9354620dd0efe166a4d3caf153bac1ea47a50ac2b447e7"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No authorized Vitest workflow on main; local execution excluded.",
+        "test_file": "web-app/src/lib/__tests__/thread-message-preview.test.ts"
+      },
+      "scope_remaining": {
+        "status": "blocked",
+        "reason": "Reply and quote, multi-skill suggestions, structured permission cards, event subscriptions, mobile and agent-mode parity are not implemented or runtime-certified."
+      }
     }
   }
 }

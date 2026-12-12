@@ -620,10 +620,17 @@
       "sha256": "5885901cf484b89faba77733888f138539b3ca6844e50bdbe3485a89aafb7a82",
       "url": "https://github.com/pmndre/pine",
       "kind": "verified_source",
-      "coverage": "ready_new",
-      "reason": "Primary Pine v0.87.0 release and pinned MIT license verified; chat preview can be reimplemented without executing source or installing dependencies.",
+      "coverage": "persisted_runtime_pending",
+      "reason": "Existing Chat thread can find and jump to a recent displayed text message.",
       "source_pin": "c17e95dd203701ba6e0232308fb0a816273d758d",
-      "source_license": "MIT"
+      "source_license": "MIT",
+      "continuity": "persisted_runtime_pending",
+      "cycle": 19,
+      "functional_coverage": "partial",
+      "follow_up": {
+        "status": "blocked",
+        "reason": "Reply and quote, multi-skill suggestions, structured permission cards, event subscriptions, mobile and agent-mode parity are not implemented or runtime-certified."
+      }
     },
     {
       "key": "https://github.com/projectjarvistech/ultron-main",
