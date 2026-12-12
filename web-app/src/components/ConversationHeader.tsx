@@ -1,7 +1,9 @@
 import { useEffect, type ReactNode } from 'react'
 import HeaderPage from '@/containers/HeaderPage'
 import { currentDesktopPlatform } from '@/constants/integrations'
-import { useNavigate } from '@tanstack/react-router'
+import { useNavigate, useParams } from '@tanstack/react-router'
+import { useThreads } from '@/hooks/useThreads'
+import { ConversationImpactReview } from '@/containers/ConversationImpactReview'
 import { useTranslation } from '@/i18n/react-i18next-compat'
 import {
   homeFor,
@@ -62,6 +64,9 @@ export default function ConversationHeader({
   projectId?: string
   showModeSwitch?: boolean
 }) {
+  const threadId = useParams({ strict: false, select: (params) => (params as { threadId?: string }).threadId })
+  const threadProject = useThreads((state) => threadId ? state.threads[threadId]?.metadata?.project?.id : undefined)
+  const activeProject = threadId ? threadProject : projectId
   const desktop = Boolean(currentDesktopPlatform())
   useEffect(() => {
     if (desktop) useChatMode.getState().select(mode)
@@ -73,6 +78,9 @@ export default function ConversationHeader({
         showModeSwitch && <ModeSwitch mode={mode} projectId={projectId} />
       }
     >
+      {activeProject && mode === 'chat' && (
+        <ConversationImpactReview key={JSON.stringify([activeProject, threadId])} />
+      )}
       {children}
     </HeaderPage>
   )
