@@ -683,9 +683,11 @@
       "key": "https://github.com/radix-ui/primitives",
       "sha256": "b9937e7a89a105c37964e899001a7faa91d5bb805edf7107bacf72391197d551",
       "url": "https://github.com/radix-ui/primitives",
-      "kind": "unverified_source",
-      "coverage": "blocked",
-      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+      "kind": "verified_source",
+      "coverage": "ready_new",
+      "reason": "Verified upstream Alert Dialog focus policy; apply cancel-first focus to existing destructive dialogs without adding dependencies.",
+      "source_pin": "a45c1dfac45c50e0ccfb0a1f6c3b7dae16e82ef1",
+      "source_license": "MIT"
     },
     {
       "key": "https://github.com/recharts/recharts",
