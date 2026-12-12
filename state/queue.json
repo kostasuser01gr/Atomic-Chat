@@ -394,9 +394,11 @@
       "key": "https://github.com/dip/cmdk",
       "sha256": "1dbbe7ced0eeca8ad7d774acf837b24769e1dd85222fba8e43e889fa40265233",
       "url": "https://github.com/dip/cmdk",
-      "kind": "unverified_source",
-      "coverage": "blocked",
-      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+      "kind": "verified_source",
+      "coverage": "ready_new",
+      "reason": "Verified primary documentation for ranked filtering; scope is the existing model combobox without new dependencies.",
+      "source_pin": "dd2250ed608443e8f32bafc5fa2d1d07a3746aa3",
+      "source_license": "MIT"
     },
     {
       "key": "https://github.com/dream-num/univer",
