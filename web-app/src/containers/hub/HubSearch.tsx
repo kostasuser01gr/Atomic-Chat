@@ -28,10 +28,13 @@ export function HubSearchInput({
   return (
     <>
       {busy ? (
-        <Loader className="size-4 shrink-0 animate-spin text-muted-foreground" />
+        <Loader aria-hidden="true" focusable="false" className="size-4 shrink-0 animate-spin text-muted-foreground" />
       ) : (
-        <IconSearch className="shrink-0 text-muted-foreground" size={14} />
+        <IconSearch aria-hidden="true" focusable="false" className="shrink-0 text-muted-foreground" size={14} />
       )}
+      <span className="sr-only" role="status">
+        {busy ? t('hub:loadingModels') : ''}
+      </span>
       <input
         ref={inputRef}
         placeholder={placeholder}
@@ -52,7 +55,7 @@ export function HubSearchInput({
             inputRef.current?.focus()
           }}
         >
-          <IconX size={14} className="text-muted-foreground" />
+          <IconX aria-hidden="true" focusable="false" size={14} className="text-muted-foreground" />
         </Button>
       )}
     </>
