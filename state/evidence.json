@@ -781,6 +781,59 @@
         ]
       },
       "scope": "Exact, prefix, substring and model-ID segment ranks only; no command palette, installs or selection changes."
+    },
+    "24": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 24,
+      "source": "https://github.com/radix-ui/primitives",
+      "item": "cancel-first focus in four destructive confirmations",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "c1349eaf5a83d562044e81f7a10039ac11df2a79",
+      "readback": {
+        "branch": "main",
+        "observed_head": "c1349eaf5a83d562044e81f7a10039ac11df2a79",
+        "artifacts": [
+          {
+            "path": "web-app/src/containers/dialogs/DeleteProjectDialog.tsx",
+            "blob_sha": "f19511325e2a2d9e01a5faf65917205defda107b",
+            "sha256": "06de93f42a46bfd1fc9b327b02fad5e8f6174bc1f8e388a12d8bb16721bf3e67"
+          },
+          {
+            "path": "web-app/src/containers/dialogs/DeleteThreadDialog.tsx",
+            "blob_sha": "8866d122ce9219a716975f33ac9536f529bb2e97",
+            "sha256": "f10e384d29b028ba3aaa1ef37940301e225d93731becf700b8b2dd9b14f28a9b"
+          },
+          {
+            "path": "web-app/src/containers/dialogs/DeleteMessageDialog.tsx",
+            "blob_sha": "b1c2098dff70e9cf6c074b567804ba1da34c2509",
+            "sha256": "00ab50df906f536e2a20cc30d336fe2880022b6785d3bb873f8ce5c61de99e99"
+          },
+          {
+            "path": "web-app/src/containers/dialogs/RemoveProjectFileDialog.tsx",
+            "blob_sha": "6701d5308326f7b48b496c593667b06e8da1a847",
+            "sha256": "613b857cde26cc1eb1fda102a6dc314b239a6ea3b458a6dde2bbffb6384c211b"
+          },
+          {
+            "path": "web-app/src/containers/dialogs/__tests__/DestructiveDialogFocus.test.tsx",
+            "blob_sha": "0675c1b9788c4c222f8842bd98032124e3a2cafc",
+            "sha256": "fade34c4b92ea92d495ab0cbaf646a0c21358f0e3e997d743504e9b1bb6c1986"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-24-cancel-first-dialog-focus.md",
+            "blob_sha": "6ed8ac487c61a6adc9ba10e0b4079b73ce1e367f",
+            "sha256": "03adf2d871ba3255de0a1db5f54d1788f9e58c34a20d170866324c65669c030f"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No eligible existing Vitest workflow on main under GitHub-only, no workflow or deploy changes.",
+        "files": [
+          "web-app/src/containers/dialogs/__tests__/DestructiveDialogFocus.test.tsx"
+        ]
+      },
+      "scope": "Existing project, thread, and message deletion dialogs plus project index file removal. No data removed, dependencies, new permissions or workflow change."
     }
   }
 }
