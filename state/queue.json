@@ -453,9 +453,11 @@
       "key": "https://github.com/floating-ui/floating-ui",
       "sha256": "036f10c675f649661da12741545ee1239451adc30000020c79c65d3653dd3803",
       "url": "https://github.com/floating-ui/floating-ui",
-      "kind": "unverified_source",
-      "coverage": "blocked",
-      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+      "kind": "verified_source",
+      "coverage": "ready_new",
+      "reason": "Verified Floating UI available-size middleware pattern; apply via existing Radix Popover variables in media recipe panels.",
+      "source_pin": "c3042f1f37d96dfadff1d8894daa31e120d89ed4",
+      "source_license": "MIT"
     },
     {
       "key": "https://github.com/goblinmine/homelab-diagram",
