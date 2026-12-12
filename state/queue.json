@@ -420,10 +420,17 @@
       "sha256": "72921887c5a9d5fca115c0cc8bb9b71928845405f21c68349f1820568b31a140",
       "url": "https://github.com/emilkowalski/sonner",
       "kind": "verified_source",
-      "coverage": "ready_new",
-      "reason": "Verified Sonner’s stable toast identifier pattern; use it for status throughout one project file indexing batch.",
+      "coverage": "persisted_runtime_pending",
+      "reason": "Project Files uses the existing Sonner package to carry indexing progress and result in one notification. Runtime verification pending.",
       "source_pin": "8e4662b39255120b62138312058f5d77c0139a5e",
-      "source_license": "MIT"
+      "source_license": "MIT",
+      "continuity": "persisted_runtime_pending",
+      "cycle": 25,
+      "functional_coverage": "partial",
+      "follow_up": {
+        "status": "blocked",
+        "reason": "Coverage is limited to the project indexing lifecycle; relevant runtime tests still need an eligible workflow."
+      }
     },
     {
       "key": "https://github.com/erictechpro/jarvis",

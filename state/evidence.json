@@ -834,6 +834,50 @@
         ]
       },
       "scope": "Existing project, thread, and message deletion dialogs plus project index file removal. No data removed, dependencies, new permissions or workflow change."
+    },
+    "25": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 25,
+      "source": "https://github.com/emilkowalski/sonner",
+      "item": "single toast lifecycle for project indexing",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "e92745bce672f2aa3de40c9d52f120a491ce2468",
+      "readback": {
+        "branch": "main",
+        "observed_head": "e92745bce672f2aa3de40c9d52f120a491ce2468",
+        "artifacts": [
+          {
+            "path": "web-app/src/containers/ProjectFiles.tsx",
+            "blob_sha": "1e29857358aa8a2844a1e7af9d1df001ae9ab6a2",
+            "sha256": "e1f8eae35162bcd3974a3d1997a901ffdec4d3f9919e85cb8e63c640a47b60c4"
+          },
+          {
+            "path": "web-app/src/containers/__tests__/ProjectFiles.test.tsx",
+            "blob_sha": "5b6409c3eb302dc28847d900a0028cc81d85304e",
+            "sha256": "0b55d1f795ca15221921e4f147fdf31f84e91d58439ff0d7a79082cf291b0d5c"
+          },
+          {
+            "path": "web-app/src/containers/__tests__/ProjectFiles.reentry.test.tsx",
+            "blob_sha": "49fa4578c9914abf1a2f3cb55c1f51fb88064c29",
+            "sha256": "9507443888568cffebf72ff688d302b08142dc722189acd26cf22f993a56d002"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-25-project-indexing-toast.md",
+            "blob_sha": "bd7c1a7a882f05eb610f1d86e06c3e4811fed3c4",
+            "sha256": "d5606321a76dfb10f3b9913ea53268f896b35131402d1de8a9e2a62790b63f97"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No eligible existing Vitest workflow on main under GitHub-only, no workflow or deploy changes.",
+        "files": [
+          "web-app/src/containers/__tests__/ProjectFiles.test.tsx",
+          "web-app/src/containers/__tests__/ProjectFiles.reentry.test.tsx"
+        ]
+      },
+      "scope": "Project Files feedback only; no dependency, provider, data handling or permissions changes."
     }
   }
 }
