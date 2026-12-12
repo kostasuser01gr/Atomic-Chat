@@ -232,6 +232,65 @@
         "status": "blocked",
         "reason": "Verified fleet dependency and run-state data are not present in the local integration status path."
       }
+    },
+    "13": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 13,
+      "source": "https://github.com/nokia-applied-research/anyjev",
+      "item": "offline_typed_decision_review",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "a4964794f89a9dcedf97468a1a3b6ff44bde5f63",
+      "readback": {
+        "branch": "main",
+        "observed_head": "a4964794f89a9dcedf97468a1a3b6ff44bde5f63",
+        "artifacts": [
+          {
+            "path": "web-app/src/lib/decision/review.ts",
+            "blob_sha": "4b228cb55a9dee34d90c1ca012b8ef8b6ad7f30b",
+            "sha256": "1f6265d84b790c63f36ec8e542c7ee5d9fab5eb20d26e7d8bc92d0762bb88fbb"
+          },
+          {
+            "path": "web-app/src/containers/server/DecisionReviewPanel.tsx",
+            "blob_sha": "5e446b020ac4d490a72a15f410d2a4296fe987fe",
+            "sha256": "17423fe93530994fd67ebdf72316254456c914bdcb5ef9923556d5e9647881db"
+          },
+          {
+            "path": "web-app/src/lib/decision/__tests__/review.test.ts",
+            "blob_sha": "1ba369a2afc2e87b17b95681e60c51ae1acf3d8c",
+            "sha256": "8c7cf71057682b80f5dc78ef731b02ae7eb44a1e888bb5414f6e6e313635a411"
+          },
+          {
+            "path": "web-app/src/routes/api/model.tsx",
+            "blob_sha": "89f21f091d5072ce7e16a440883f0c5f9a2d6528",
+            "sha256": "74f12b2131ab7c47185ea1089197b4df3974123d2423a370255b00a8c101ab38"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-13-decision-review.md",
+            "blob_sha": "6da3f24532783d5d22e127109a51cd802f5f17dc",
+            "sha256": "27b418e1b78d4134eb279b2497e86a227235f1a994cce17d2e3f70bfc3183ce0"
+          },
+          {
+            "path": "web-app/src/locales/fr/settings.json",
+            "blob_sha": "e2fcb9bb9b365ecbcee0a84a847c5c05af271143",
+            "sha256": "b649bd025e359416c691b6df60866cafd3f89d0bbd3f534a378e452aaf5461e3"
+          },
+          {
+            "path": "web-app/src/locales/en/settings.json",
+            "blob_sha": "f814bf5a92bcbe53bbe03adf978281fd26c29949",
+            "sha256": "5b0585463eb979a7e3b132cd1942a0654e8180f02f196de6951254760da77345"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No authorized workflow for the Vitest suite on main; local execution excluded.",
+        "test_file": "web-app/src/lib/decision/__tests__/review.test.ts"
+      },
+      "scope_remaining": {
+        "status": "blocked",
+        "reason": "Logit API and runtime/checkpoint compatibility require verification before native integration."
+      }
     }
   }
 }

@@ -549,7 +549,7 @@
       "sha256": "bffcda8963a87a2bf05780bb373b8d1ff9c2773264e92b5499d6588ff53ef931",
       "url": "https://github.com/nokia-applied-research/AnyJev",
       "kind": "verified_source",
-      "coverage": "ready_new",
+      "coverage": "persisted_runtime_pending",
       "revision": "35311c58955716cb8955ce1368a665988bc63735",
       "license": "Apache-2.0",
       "scope": [
@@ -557,7 +557,15 @@
         "Correct option-order and label bias; L0 is not calibrated confidence",
         "Abstain or escalate within a fixed budget",
         "Scores must not authorize actions"
-      ]
+      ],
+      "continuity": "persisted_runtime_pending",
+      "functional_coverage": "partial",
+      "cycle": 13,
+      "reason": "Offline advisory review of imported AnyJev/Tacit decisions retained on main. No native L0 inference or Tacit execution.",
+      "follow_up": {
+        "status": "blocked",
+        "reason": "Logit API and runtime/checkpoint compatibility require verification before native integration."
+      }
     },
     {
       "key": "https://github.com/nousresearch/hermes-agent",
