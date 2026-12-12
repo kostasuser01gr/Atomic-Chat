@@ -130,11 +130,15 @@
       "coverage": "partial_coverage",
       "continuity": "regressed_after_restore",
       "cycle": 8,
-      "reason": "Previously reported; code and verification not found on the destination branch.",
+      "reason": "Cycle 8 changes persisted, runtime tests pending. Cycle 9 still needs restoration.",
       "recovery_cycles": [
         8,
         9
-      ]
+      ],
+      "recovery_status": {
+        "8": "persisted_runtime_pending",
+        "9": "regressed_after_restore"
+      }
     },
     {
       "key": "https://downdetector.com",

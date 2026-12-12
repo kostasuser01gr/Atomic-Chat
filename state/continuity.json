@@ -5,18 +5,18 @@
   "reported_historical_checkpoint": 7,
   "last_persisted_id": null,
   "next_recovery": {
-    "cycle": 8,
+    "cycle": 9,
     "source": "https://docs.python.org/3/library/shutil.html",
     "state": "regressed_after_restore"
   },
   "hold": null,
-  "source_cycles_executed": 0,
-  "queue_sha256": "f57364edce98af6040877679963c44e396b9ae4c0ec51cbaebaece08eed741d8",
+  "source_cycles_executed": 1,
+  "queue_sha256": "596491c49f5c8266655c94287c26dbe5c2c8978bd1a217513795070f61999b41",
   "historical_gap": {
     "cycle": 7,
     "status": "missing_pending_verification",
     "path": "state/evidence.json",
-    "sha256": "3027ee53e0d0bd2de14df0098bb1c0a7446219f013cf7673bfbdc5d72ca5de29",
+    "sha256": "79a1554d5fe893fa58f80d13669504c932ee9e9591e048397a19ec131bbb51ea",
     "recovery_exception": 8
   },
   "recovery_order": [
@@ -24,7 +24,7 @@
       "cycle": 8,
       "source": "https://docs.python.org/3/library/shutil.html",
       "item": "disk_usage",
-      "status": "regressed_after_restore"
+      "status": "persisted_runtime_pending"
     },
     {
       "cycle": 9,
@@ -32,5 +32,6 @@
       "item": "copyfileobj",
       "status": "regressed_after_restore"
     }
-  ]
+  ],
+  "last_applied_id": 8
 }

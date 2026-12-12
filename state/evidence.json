@@ -14,6 +14,46 @@
         "previous_candidate_lookup": "not_found"
       },
       "reason": "The historical integration files and passing test receipts were not recovered from GitHub. This is a record of the gap, not evidence of implementation or preservation."
+    },
+    "8": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 8,
+      "source": "https://docs.python.org/3/library/shutil.html",
+      "item": "disk_usage",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "9980e9aae2f732653ef082ed6940224b7282126e",
+      "readback": {
+        "branch": "main",
+        "observed_head": "9980e9aae2f732653ef082ed6940224b7282126e",
+        "artifacts": [
+          {
+            "path": "scripts/atomic_output_capacity.py",
+            "blob_sha": "6e8c89f9e35e9a0a40c97308ea2c3a9f6161c876",
+            "sha256": "dfe4884b9df05bc85b6a02189ff3d1875e7baa796b68e5a2bc167aea469c6e6d"
+          },
+          {
+            "path": "scripts/test-local-sidecars.py",
+            "blob_sha": "a21fbbd189b5fb52320124256b99c29525de2cab",
+            "sha256": "6412bbcf87c294f163fea096c709a10b50306808525e064b41224969cd9179f9"
+          },
+          {
+            "path": "scripts/test_atomic_output_capacity.py",
+            "blob_sha": "ccd64e2ffd691e11b2ab2cb3e759721d3423379a",
+            "sha256": "a9a9ce3a0d25c8f075d00ef5f85faf46a9509f8329fa6b82e078e0ad2df6da60"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-8-output-capacity.md",
+            "blob_sha": "21289d53b32d7e7d41404a0c257de5f52c18b630",
+            "sha256": "b5e7cf5769d3e019c0338b5d1d0fce18337db391ddf33ce5ada6b99b72f3b58a"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No authorized workflow on main runs the new Python test suite; constitution excludes local execution and workflow changes.",
+        "test_file": "scripts/test_atomic_output_capacity.py"
+      }
     }
   }
 }
