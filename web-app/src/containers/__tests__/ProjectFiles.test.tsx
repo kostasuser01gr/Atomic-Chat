@@ -22,7 +22,13 @@ vi.mock('@/i18n/react-i18next-compat', () => ({
 }))
 
 vi.mock('sonner', () => ({
-  toast: { success: vi.fn(), error: vi.fn(), warning: vi.fn(), info: vi.fn() },
+  toast: {
+    loading: vi.fn(() => 'project-indexing'),
+    success: vi.fn(),
+    error: vi.fn(),
+    warning: vi.fn(),
+    info: vi.fn(),
+  },
 }))
 
 vi.mock('@/lib/extension', () => ({
@@ -246,7 +252,30 @@ describe('ProjectFiles', () => {
 
     await waitFor(() => expect(ingest).toHaveBeenCalledOnce())
     expect(await screen.findByText('notes.txt')).toBeInTheDocument()
+    expect(toast.loading).toHaveBeenCalledOnce()
+    expect(toast.success).toHaveBeenCalledWith(
+      'common:toast.fileUploaded.title',
+      expect.objectContaining({ id: 'project-indexing' })
+    )
     expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('updates the same progress notification when indexing fails', async () => {
+    seedServiceHub({
+      dialog: { open: vi.fn().mockResolvedValue(['/tmp/notes.txt']) } as unknown as ReturnType<ServiceHub['dialog']>,
+      uploads: {
+        ingestFileAttachmentForProject: vi.fn().mockResolvedValue({}),
+      } as unknown as ReturnType<ServiceHub['uploads']>,
+    })
+    render(<ProjectFiles projectId="p1" lng="en" />)
+    await screen.findByText('common:projects.filesDescription')
+    fireEvent.click(screen.getByRole('button', { name: /upload/i }))
+    await waitFor(() => expect(toast.error).toHaveBeenCalledWith(
+      'common:toast.uploadFailed.title',
+      expect.objectContaining({ id: 'project-indexing' })
+    ))
+    expect(toast.loading).toHaveBeenCalledOnce()
+    expect(toast.success).not.toHaveBeenCalled()
   })
 
   // AC-09: the first upload downloads the embedding model before it indexes

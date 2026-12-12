@@ -382,6 +382,8 @@ export default function ProjectFiles({ projectId, lng }: ProjectFilesProps) {
       )
       const { begin, finish } = useProjectUploads.getState()
       begin(projectId, ingestPaths)
+      // One Sonner notification follows this batch even if the Files panel remounts.
+      const toastId = toast.loading(t('common:projects.uploading'))
       let indexed = false
       try {
         for (const att of newAttachments) {
@@ -394,7 +396,8 @@ export default function ProjectFiles({ projectId, lng }: ProjectFilesProps) {
           indexed = true
         }
         toast.success(
-          t('common:toast.fileUploaded.title') ?? 'File uploaded successfully'
+          t('common:toast.fileUploaded.title') ?? 'File uploaded successfully',
+          { id: toastId, duration: 4000 }
         )
       } catch (error) {
         console.error('Failed to upload file:', error)
@@ -402,6 +405,7 @@ export default function ProjectFiles({ projectId, lng }: ProjectFilesProps) {
           t('common:toast.uploadFailed.title') ?? 'Failed to upload file',
           {
             description: formatAttachmentError(error),
+            id: toastId,
             duration: 30000,
           }
         )

@@ -41,6 +41,7 @@ vi.mock('@/i18n/react-i18next-compat', () => ({
 
 vi.mock('sonner', () => ({
   toast: {
+    loading: vi.fn(() => 'project-indexing'),
     success: vi.fn(),
     error: vi.fn(),
     warning: vi.fn(),
