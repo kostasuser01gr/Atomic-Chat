@@ -1,0 +1,1159 @@
+{
+  "schema": "atomic.github-queue.v1",
+  "history": "reconstruction_incomplete",
+  "sources": [
+    {
+      "key": "https://10minutemail.com",
+      "sha256": "6c411dc67fd3ee1a9c788bfd13351ebb3ce7ff4295851e9432492ea251fcccba",
+      "url": "https://10minutemail.com",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://alternativeto.net",
+      "sha256": "c5747d133f3bf73dd6aa5296a066809e476558cdd3c5c8afaf33c4817c14c01a",
+      "url": "https://alternativeto.net",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://archive.org",
+      "sha256": "e180504d9dcc741a2642637a9406a5a5ee37d09a2806c3377979ff94b187f387",
+      "url": "https://archive.org",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://archive.ph",
+      "sha256": "5eab502cfc164c01b87c9d40ba9dabf5f6ff71ea5ec1f98699d3350be41e53e8",
+      "url": "https://archive.ph",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://arxiv.org/abs/2612.11176",
+      "sha256": "20293d2b353ca364b94e63f70e733d6b60cd31b1c95ee769c04fdd6a0bddd12c",
+      "url": "https://arxiv.org/abs/2612.11176",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary snapshot or access still to be validated in this reconstruction."
+    },
+    {
+      "key": "https://beam.cloud",
+      "sha256": "2b69a69a0cd62b18f2ac82a7cf714fbc79fa5a5ddeca2d644df329fb6ad01e6f",
+      "url": "https://beam.cloud",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://carbon.now.sh",
+      "sha256": "7905c2eb30bc2130ff53a2805069c1c3df1018cd612fc9338ccf0495d2e54bfb",
+      "url": "https://carbon.now.sh",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://cleanup.pictures",
+      "sha256": "ebb04b1cfaffb0fcea59cb32366b7cebb87eac9fc87f462ba1545d03391bcb9c",
+      "url": "https://cleanup.pictures",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://codebeautify.org",
+      "sha256": "427d9bd6854c8f4903bd8d59122f494c0ef33ac1f977f1babadb0487118db6f0",
+      "url": "https://codebeautify.org",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://coffitivity.com",
+      "sha256": "620944ff9bc941920a2269352d6713057e87438a253cde1eebf7a08fae6d70f2",
+      "url": "https://coffitivity.com",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://connectedpapers.com",
+      "sha256": "575e4c2afe77473a2d9fe15a2628fdadedb0ab49e0fcde8f9b1511c67e0b1a89",
+      "url": "https://connectedpapers.com",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://consensus.app",
+      "sha256": "c6cb7546b946ad9b97bf444964d9bbe96fed3a356e16cc29b8b5650883666237",
+      "url": "https://consensus.app",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://doaj.org",
+      "sha256": "3804be253b5bee65a3c87ae1e61eb345e25ed41a64e5a4ed037eaacedaec5f6c",
+      "url": "https://doaj.org",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://docs.python.org/3/library/platform.html",
+      "sha256": "8418a7a3e82f16c545de9ed4fb2e6095add5f4f3ca7dbf42963e0d9882b893a7",
+      "url": "https://docs.python.org/3/library/platform.html",
+      "kind": "verified_source",
+      "coverage": "partial_coverage",
+      "cycle": 7,
+      "reason": "Python documentation verified; historical Atomic code and tests absent on destination branch."
+    },
+    {
+      "key": "https://docs.python.org/3/library/shutil.html",
+      "sha256": "4dabd212aba6ada7b53324430afd14797fd944a042b9a9b90702a8ebbd109f7b",
+      "url": "https://docs.python.org/3/library/shutil.html",
+      "kind": "verified_source",
+      "coverage": "partial_coverage",
+      "continuity": "regressed_after_restore",
+      "cycle": 8,
+      "reason": "Previously reported; code and verification not found on the destination branch."
+    },
+    {
+      "key": "https://downdetector.com",
+      "sha256": "da46a6114c79fe19b06f8b50d027e372cbf6e8f62bfaa48a199b2e99e38e1a77",
+      "url": "https://downdetector.com",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://dribbble.com/shots/27915114-AI-Agent-Fleet-Management-Observability-Dashboard-UI",
+      "sha256": "950c8ca56570d070017e4f49b7aceaae3190562397661057d8a231601e3b8fb6",
+      "url": "https://dribbble.com/shots/27915114-AI-Agent-Fleet-Management-Observability-Dashboard-UI",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary snapshot or access still to be validated in this reconstruction."
+    },
+    {
+      "key": "https://elicit.org",
+      "sha256": "f0d1fd2fc25ba714db8feac57b2a85d051576a58035e4b9f1cfc0cfb0aace9b7",
+      "url": "https://elicit.org",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://everynoise.com",
+      "sha256": "bcfe74aaab03eb188596ab8d700f5a1a0555d23b339c73a00d1f31f255b580c4",
+      "url": "https://everynoise.com",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://explainshell.com",
+      "sha256": "0283a2a66404a3acd7d0a5b7b98482e40d4b957ab69ac8510a87e89272400990",
+      "url": "https://explainshell.com",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://fast.com",
+      "sha256": "6d5da28b1bbddf0ece20ae38762a0d2b4685d746f3374e4ee0d6c92021d40b8c",
+      "url": "https://fast.com",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://file.io",
+      "sha256": "f05b2ebd889d544022b14e6902e7ec74fe01e052c7054f5ae5b66288103e4cfd",
+      "url": "https://file.io",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://github.com/0xcodez/duodesk",
+      "sha256": "2f4715b6c99f2139a9019f421aae9d71a3756fb12a818be20ad3c6e83ce60b43",
+      "url": "https://github.com/0xCodez/DuoDesk",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/ag-ui-protocol/ag-ui",
+      "sha256": "10a12acb9645adccd105406974d04d1490f697a3a63c208e8a3c043dd0096eb0",
+      "url": "https://github.com/ag-ui-protocol/ag-ui",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/alookai/alook",
+      "sha256": "05196ec7145b12b92c842e69b2fbbd04ba0e13847d77a9df23cfeec2e6596392",
+      "url": "https://github.com/alookai/alook",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/atomicbot-ai/atomic-chat",
+      "sha256": "3b54f9d45aa40ec18af83c6fa76a9f8ccb758e198b7f5995e020483ba65705b9",
+      "url": "https://github.com/AtomicBot-ai/Atomic-Chat",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/baarai/artex",
+      "sha256": "d698d5a02f6925fbfa9d01b4709ac0581449e413870187d9580938d5f63a10f8",
+      "url": "https://github.com/BaaRai/ARTEX",
+      "kind": "unverified_source",
+      "coverage": "excluded",
+      "reason": "Autonomous offensive security not in scope."
+    },
+    {
+      "key": "https://github.com/bilawalsidhu/gods-eye-view",
+      "sha256": "f3d0d1f85de671d55fee2b62c401a22e23f946d9bcaa9cce53754059354b41e8",
+      "url": "https://github.com/bilawalsidhu/gods-eye-view",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/braedonsaunders/codeflow",
+      "sha256": "60c6a33d4b033cc5f1bff95a1d66a59fe5e0b12a36455c4d0710927fc80d66f0",
+      "url": "https://github.com/braedonsaunders/codeflow",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/browser-use/browser-use",
+      "sha256": "c1af6b58492f9bf434d283140c089cd8bec568302933f45108ba7657de9dd41a",
+      "url": "https://github.com/browser-use/browser-use",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/browserbase/stagehand",
+      "sha256": "5e051ef34a6d633508301e7a61036f174aa9b50b28aafbd2c7a7467a2d68a694",
+      "url": "https://github.com/browserbase/stagehand",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/career-ops-hq/career-ops",
+      "sha256": "bb9a7497c136f753139e1ef0a70bbe44bc2a74c16a818aa3b72073439cc209c2",
+      "url": "https://github.com/career-ops-hq/career-ops",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/chromedevtools/chrome-devtools-mcp",
+      "sha256": "7cb0600d234b19c0331e9e01fec0e35cb63e8e3d59c0851a0fd3d85501ac4d40",
+      "url": "https://github.com/ChromeDevTools/chrome-devtools-mcp",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/clauderic/dnd-kit",
+      "sha256": "a2517a52a15e4947e4390390522c9bece96ae34419f999920591ca5b5f1bc595",
+      "url": "https://github.com/clauderic/dnd-kit",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/cloakhq/cloakbrowser",
+      "sha256": "7e23e27f5e0938bac4172f0332f9c73198ba1cd5a2a1f4a00c7f7bf84ab5374d",
+      "url": "https://github.com/CloakHQ/CloakBrowser",
+      "kind": "unverified_source",
+      "coverage": "excluded",
+      "reason": "Browser evasion not in scope."
+    },
+    {
+      "key": "https://github.com/coollabsio/coolify",
+      "sha256": "d9575f3020769f3b284b7b55104b4ae6facfb68a0e3c6e8b2c2f37f877f39088",
+      "url": "https://github.com/coollabsio/coolify",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/copilotkit/copilotkit",
+      "sha256": "80c1e78b3cbb6701cdd9e0f13f8a8e7c74d717dd764a46408efab79083fd849a",
+      "url": "https://github.com/CopilotKit/CopilotKit",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/d4vinci/scrapling",
+      "sha256": "a352cd98ee30cd20d69acba7cd0ee40020710a917e6ec1f0f5632b08e459b7e2",
+      "url": "https://github.com/D4Vinci/Scrapling",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/davidjerleke/embla-carousel",
+      "sha256": "9aa7ef7104e7e32ae792934faa91501b49275d163be2df9ef25417f88a89bc55",
+      "url": "https://github.com/davidjerleke/embla-carousel",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/deepset-ai/haystack",
+      "sha256": "24347d54513baa04c136b04bf248cbdc94170d51b844d2d320e3a1ee7461055a",
+      "url": "https://github.com/deepset-ai/haystack",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/dequelabs/axe-core",
+      "sha256": "ffda5b0730f2848dafc98d45f5156dcb26f7675d5a49ba42d1813993af9e82ee",
+      "url": "https://github.com/dequelabs/axe-core",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/dip/cmdk",
+      "sha256": "1dbbe7ced0eeca8ad7d774acf837b24769e1dd85222fba8e43e889fa40265233",
+      "url": "https://github.com/dip/cmdk",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/dream-num/univer",
+      "sha256": "d148e3d2c2843c2bb453066debf88fb43e2e78a99dd9482cf231a968172d1f3d",
+      "url": "https://github.com/dream-num/univer",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/emilkowalski/sonner",
+      "sha256": "72921887c5a9d5fca115c0cc8bb9b71928845405f21c68349f1820568b31a140",
+      "url": "https://github.com/emilkowalski/sonner",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/erictechpro/jarvis",
+      "sha256": "e72391a0b7321a7aa38d0046b1b5b5170fb2ac1d8623b6e959b44ef94144f38b",
+      "url": "https://github.com/EricTechPro/jarvis",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/floating-ui/floating-ui",
+      "sha256": "036f10c675f649661da12741545ee1239451adc30000020c79c65d3653dd3803",
+      "url": "https://github.com/floating-ui/floating-ui",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/goblinmine/homelab-diagram",
+      "sha256": "913b6b91ec35cb5a0543762145a962b8a93f03e6b2951ef821c8651c88e37f4e",
+      "url": "https://github.com/Goblinmine/homelab-diagram",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/google-labs-code/stitch-skills",
+      "sha256": "c87cd13d69aef69146c0179064e34d77ce45d8113a1f8d0786fe94da5e39e9e5",
+      "url": "https://github.com/google-labs-code/stitch-skills",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/hkuds/cli-anything",
+      "sha256": "374d489ad56f9cd1d0b59f05a8a3ff7693d8fb7a10d0e9e7f29cd68d89d69c16",
+      "url": "https://github.com/HKUDS/CLI-Anything",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/huggingface/smolagents",
+      "sha256": "cce197194374b868aaf4070c8a523203192ec07e76da7d1cbfb2cb5d47b884f0",
+      "url": "https://github.com/huggingface/smolagents",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/juliusbrussee/caveman",
+      "sha256": "10ae737f6885d841cb5092bc5b61c07ac4afe82955a8ec8d441dc90289aebbbe",
+      "url": "https://github.com/JuliusBrussee/caveman",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/langgenius/dify",
+      "sha256": "97dcab4759c83fdbf316e4dd1dbc5aed7f8c7b752701c0203ebe3b525cf02cc7",
+      "url": "https://github.com/langgenius/dify",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/letta-ai/letta",
+      "sha256": "7fe841355559703a02eb6fcda1ab91ecc0afbad7b3f8825a106c4ae7d29ae14b",
+      "url": "https://github.com/letta-ai/letta",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/lucide-icons/lucide",
+      "sha256": "4f826eb69fc40d075e63ae339f8eb94c361d0d2ff386436049b7a72738b107d3",
+      "url": "https://github.com/lucide-icons/lucide",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/magicuidesign/magicui",
+      "sha256": "c3d90e583057ceb46a6e523936a2a3feefb5013e709816a285c01c8ea6c3976b",
+      "url": "https://github.com/magicuidesign/magicui",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/microsoft/autogen",
+      "sha256": "d807807ac58742dd264bf1e90085cab2dcab2882313d506f74fcd17dca632abd",
+      "url": "https://github.com/microsoft/autogen",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/microsoft/playwright",
+      "sha256": "e8a6ea38f92e425fb6b626b97cb8c97da0a06b406644ff43dfd75c3a3d1e884a",
+      "url": "https://github.com/microsoft/playwright",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/modelcontextprotocol/python-sdk",
+      "sha256": "b275ec28fddd14c2c0674fab334689bc3766e24c04eecf2a3434e5265ed473d0",
+      "url": "https://github.com/modelcontextprotocol/python-sdk",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/modelscope/ultron",
+      "sha256": "ccfec9db14061e59b6d0a599ae83799d662301b96386c799d02b36c1de5e61f3",
+      "url": "https://github.com/modelscope/ultron",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/motiondivision/motion",
+      "sha256": "d0d951d500e0a6ae2a0e61f3201cbd296b20de18ae9f7a5c2978a0f05911519a",
+      "url": "https://github.com/motiondivision/motion",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/mvanhorn/last30days-skill",
+      "sha256": "b88590c43555a909e1ff4309ecbf7f5564518a8eeb8290dba5726961f2fe41cc",
+      "url": "https://github.com/mvanhorn/last30days-skill",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/neuphonic/neudecide",
+      "sha256": "3e408ba0c1ab317b27d54174ed2b12a985b4ee0f5103eeea3da4d45ad330aaa3",
+      "url": "https://github.com/neuphonic/neudecide",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary snapshot or access still to be validated in this reconstruction."
+    },
+    {
+      "key": "https://github.com/nextlevelbuild/ui-ux-pro-max",
+      "sha256": "f69fce9e750f187f5f4555838b0b9a5bf97529798cbf247147816a78917ac3ba",
+      "url": "https://github.com/nextlevelbuild/ui-ux-pro-max",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/nokia-applied-research/anyjev",
+      "sha256": "bffcda8963a87a2bf05780bb373b8d1ff9c2773264e92b5499d6588ff53ef931",
+      "url": "https://github.com/nokia-applied-research/AnyJev",
+      "kind": "verified_source",
+      "coverage": "ready_new",
+      "revision": "35311c58955716cb8955ce1368a665988bc63735",
+      "license": "Apache-2.0",
+      "scope": [
+        "Typed yes/no, choice, and score recommendations",
+        "Correct option-order and label bias; L0 is not calibrated confidence",
+        "Abstain or escalate within a fixed budget",
+        "Scores must not authorize actions"
+      ]
+    },
+    {
+      "key": "https://github.com/nousresearch/hermes-agent",
+      "sha256": "a17476e9d7955152138283110c7070bbcee5ac285cd06e6b5165969c461c4cb6",
+      "url": "https://github.com/NousResearch/hermes-agent",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/oxylabs/web-api-mcp",
+      "sha256": "4d03aa0eeecb3abfcbad06a9408a037fabd5b31ac32d0975f12812b8344463e8",
+      "url": "https://github.com/oxylabs/web-api-mcp",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/p-e-w/heretic",
+      "sha256": "3db40af345d5afa2a2657bdd86712a3441b19b5471de92fd9a3d68e7d8c3defa",
+      "url": "https://github.com/p-e-w/heretic",
+      "kind": "unverified_source",
+      "coverage": "excluded",
+      "reason": "Model safeguards removal not in scope."
+    },
+    {
+      "key": "https://github.com/panniantong/agent-reach",
+      "sha256": "3852ba1a81d2f266d5ecdc9f9bf7edc86988b409f5d2345baac36dbc6cf75023",
+      "url": "https://github.com/Panniantong/Agent-Reach",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/paperclipai/paperclip",
+      "sha256": "a5e43b1572bfaf36e2648a8679bb6d6c1304267e28a5add3ce5a3d2947a21312",
+      "url": "https://github.com/paperclipai/paperclip",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/penpot/penpot",
+      "sha256": "c0d4875dd605f77caf57f78d8bddc9a839734be99e675ce27c3151e4fab59d43",
+      "url": "https://github.com/penpot/penpot",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/pmndre/pine",
+      "sha256": "5885901cf484b89faba77733888f138539b3ca6844e50bdbe3485a89aafb7a82",
+      "url": "https://github.com/pmndre/pine",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/projectjarvistech/ultron-main",
+      "sha256": "0807b36023ef7d2cc996623e3d1a5b159bb64659d02ce9f6af88fa67753bb728",
+      "url": "https://github.com/ProjectJarvisTech/ULTRON-main",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/qorvyx/tmpmail",
+      "sha256": "9a00ff04c9fdd652a5b58966eb6e354f4a08f309f3a95ecd3328917b703b0956",
+      "url": "https://github.com/qorvyx/tmpmail",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/radix-ui/primitives",
+      "sha256": "b9937e7a89a105c37964e899001a7faa91d5bb805edf7107bacf72391197d551",
+      "url": "https://github.com/radix-ui/primitives",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/recharts/recharts",
+      "sha256": "6413cfebe059566d3b00401309dad12cd0fd10759edf2058854b715daeda35b9",
+      "url": "https://github.com/recharts/recharts",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/rlaope/deepseek-bot",
+      "sha256": "5dd696af3628821d3ad2181edebb5b1aba8d829f8dfcbedc5cf9d23eed137b17",
+      "url": "https://github.com/rlaope/deepseek-bot",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/rlaope/oh-my-hermes",
+      "sha256": "be80ae1bec07939fd6bf87931ff33e611ce0f1a8496ebde2892fb3167caf9144",
+      "url": "https://github.com/rlaope/oh-my-hermes",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/rtk-ai/rtk",
+      "sha256": "d07066251c23560c458603ccd2b483f61600ffb7fe7a41131e44140aa7513012",
+      "url": "https://github.com/rtk-ai/rtk",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/run-llama/llama_index",
+      "sha256": "e7f1aab302e1f0371ea52ef1ba46fdfbcbba35eefcc4e9468ce0485482d04d72",
+      "url": "https://github.com/run-llama/llama_index",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/shadcn-ui/ui",
+      "sha256": "a3b6067eebf224ed471bef5ab64022710091653a5354c98e6f4a9bbc579dd643",
+      "url": "https://github.com/shadcn-ui/ui",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/sibawono/wireddisplay",
+      "sha256": "e20ee8dcb6ab8018daaa2aebf289f7b46f73f5046639e0880f02576418e7a7f5",
+      "url": "https://github.com/sibawono/WiredDisplay",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/simplifaisoul/osiris",
+      "sha256": "aa8d9fa06a501373ae43073ee1f68237c67f9169868ea067521b11943b25d40d",
+      "url": "https://github.com/simplifaisoul/osiris",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/storybookjs/storybook",
+      "sha256": "77884e06cdb61b15c5d712b4110acee6424183269bd8efcfc7cb921a98872c93",
+      "url": "https://github.com/storybookjs/storybook",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/sybil-solutions/local-ai-app",
+      "sha256": "caa19405252d12b77b136818b5514b7b0730edefc06c08c488b4e7eaaad904b1",
+      "url": "https://github.com/sybil-solutions/local-ai-app",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/tailwindlabs/tailwindcss",
+      "sha256": "b2ebd97d3c8fae54f0fe4a009d40fd7ff9b99759cb919defe15a056a94396879",
+      "url": "https://github.com/tailwindlabs/tailwindcss",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/tashfeenahmed/freellmapi",
+      "sha256": "f9d54d6e051498a6f64367d2ad139b4acb2e5b0803775d98f6961b43fb658dcb",
+      "url": "https://github.com/tashfeenahmed/freellmapi",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/tracer-cloud/opensre",
+      "sha256": "09d670b9861b2003e47079605eab66ec32ec417a3be60d3d5945db82689c5652",
+      "url": "https://github.com/Tracer-Cloud/opensre",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/trycua/cua",
+      "sha256": "feacb1c4ff8cc40fe8968227f51c7d07eb067ef1b4030f12e1068ce0dfb00d28",
+      "url": "https://github.com/trycua/cua",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/tt-a1i/archify",
+      "sha256": "26de699d3e5c651e05d363a4e06a9e9b192f6eaa38e28f37c810ff0579a397e5",
+      "url": "https://github.com/tt-a1i/archify",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/unslothai/unsloth",
+      "sha256": "1970f2aab6a882fb2b18d8e3305081d5b50772de6f5a2dbddd25b94cbd4d6837",
+      "url": "https://github.com/unslothai/unsloth",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/vercel-labs/agent-browser",
+      "sha256": "401c6af5b51d16a5ed2fec534d784f6703daaf3bc552acfb102e4884b18cd6ad",
+      "url": "https://github.com/vercel-labs/agent-browser",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+    },
+    {
+      "key": "https://github.com/ynsmroztas/iisniper",
+      "sha256": "95334d46521dc577123567ad2659c7cd94d6cae90748ce2c9cec296fc9965286",
+      "url": "https://github.com/ynsmroztas/IISniper",
+      "kind": "unverified_source",
+      "coverage": "excluded",
+      "reason": "Exploit tooling not in scope."
+    },
+    {
+      "key": "https://gutenberg.org",
+      "sha256": "56605f852ea008ba0eed29f570f51c6c16cfb1451e9597c053ad69b71a3b8977",
+      "url": "https://gutenberg.org",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://haveibeenpwned.com",
+      "sha256": "4533c1ea5b3e025b7130671811338af4b569d839c771b11d80c9a11ac863be16",
+      "url": "https://haveibeenpwned.com",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://huggingface.co/collections/knowledgator/omnideberta-6b16979f305fbb0d598921eb",
+      "sha256": "fcfb84b46ad642e44d08634f3bbf7169a9f4d2f324cc0efe7005247d8c6af1c3",
+      "url": "https://huggingface.co/collections/knowledgator/omnideberta-6b16979f305fbb0d598921eb",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary snapshot or access still to be validated in this reconstruction."
+    },
+    {
+      "key": "https://huggingface.co/spaces/knowledgator/OmniDeBERTa",
+      "sha256": "70e6c80931df4951923434fc6201f4eb210340473baf06b1c4f7857974bb26fe",
+      "url": "https://huggingface.co/spaces/knowledgator/OmniDeBERTa",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary snapshot or access still to be validated in this reconstruction."
+    },
+    {
+      "key": "https://ilovepdf.com",
+      "sha256": "44c8ec4c4ac158e18725c14884641c8868df92f8f57aa3a75dfc55890c9128bf",
+      "url": "https://ilovepdf.com",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://jsonformatter.org",
+      "sha256": "8aeb66bf293afcc95a7944963b27c54c87061380085e0d457a6fc40480395bea",
+      "url": "https://jsonformatter.org",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://justwatch.com",
+      "sha256": "7b3b29877cb3e1ac976faa2a1e8a42aa8959a4a67d495ac6f738453683f9ce28",
+      "url": "https://justwatch.com",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://local.sybilsolutions.ai",
+      "sha256": "b5462925585b4f5a671aa10545e4385c6940434355d1eea2fd17668d062e0e97",
+      "url": "https://local.sybilsolutions.ai",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://lopack.web.app",
+      "sha256": "b411fe0025529b8d8db4595e66d7971a2735c9136fe5e585de49bc9494ccc7cd",
+      "url": "https://lopack.web.app",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://musicforprogramming.net",
+      "sha256": "e4782eccc16877a764f285d2e47922f8cbf39560eeb87c3330f044ac8bd1d681",
+      "url": "https://musicforprogramming.net",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://mynoise.net",
+      "sha256": "3ddde5275693d5db74361639e5057175cc0ee4b574919faea8273ba56529cf49",
+      "url": "https://mynoise.net",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://openculture.com",
+      "sha256": "90b63fde6bb447e467a95493584d01462b0c2e42637be250cc84011ff84e105d",
+      "url": "https://openculture.com",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://openlibrary.org",
+      "sha256": "a676f8038c53e3beb425cc5b44fa52c4cd489acd9948b1d2e0a19f749a1ae297",
+      "url": "https://openlibrary.org",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://openstax.org",
+      "sha256": "4bc8a7bba15cfb1c9709ea91b32bf4602186b38a828bb9589487868451b808d3",
+      "url": "https://openstax.org",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://orodruin.dev",
+      "sha256": "c431e21784841f8dbbb504f765bc00cf6199b3b1fdcade79548a715cc76ca341",
+      "url": "https://orodruin.dev",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://phind.com",
+      "sha256": "c07405df34aa6ea674e505c2d6062a6b66440e56b1c80278b903738d00f48c3c",
+      "url": "https://phind.com",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://photopea.com",
+      "sha256": "5ce53f8a6e3c9aecb9d5d75e1597f580b7153b2c129b9fb04f896da8e9538d2b",
+      "url": "https://photopea.com",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://privnote.com",
+      "sha256": "2aca408098d3d53d85ae301c54ad878c47611b24a8057709e859b12bc642b18b",
+      "url": "https://privnote.com",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://radio.garden",
+      "sha256": "5f38fbaf598bd08dedddd6bcaf4c9853885f245cb4a518f52226fb95641aee28",
+      "url": "https://radio.garden",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://raindrop.io",
+      "sha256": "96127608f5c82c35ed43c35bf36647c16c3aae1d6e610a926b7f9eaf8ad56608",
+      "url": "https://raindrop.io",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://ray.so",
+      "sha256": "570da38b84b86774173ddbd02de528724a8963f80c3754f478f00417174aebed",
+      "url": "https://ray.so",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://regex101.com",
+      "sha256": "7648438872c95a4365c450405ffad0cb94ab9e78a1292ce46793976ede414d06",
+      "url": "https://regex101.com",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://remove.bg",
+      "sha256": "8174716da89324428352098aec52501add3c504d8bfa30c267d72962908ee38e",
+      "url": "https://remove.bg",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://runfleet.app",
+      "sha256": "7029474814b0fb10b1df1fc5683027a757cbead1f1efdd5a94d80c7efa255f2d",
+      "url": "https://runfleet.app",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://sarthakai.substack.com/p/6-ways-to-use-jev-to-make-ai-agents",
+      "sha256": "dc554f59c1a992e6306c7eac9c14175bff663eb10c240b2db59c4b2725ec2fd8",
+      "url": "https://sarthakai.substack.com/p/6-ways-to-use-jev-to-make-ai-agents",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary snapshot or access still to be validated in this reconstruction."
+    },
+    {
+      "key": "https://scispace.com",
+      "sha256": "bf61ceb4a97e63dcb977351c1cf90c61b9df3303b44d57fbcee89122f21f7ae9",
+      "url": "https://scispace.com",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://semanticscholar.org",
+      "sha256": "60a7432ae612118457ac00784a392b952e9ac2bc8d8877e0e22c3c16f397a2aa",
+      "url": "https://semanticscholar.org",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://shots.so",
+      "sha256": "1d9e42e65b5153b90269ebee444cd8ba1181404dd7843de908759f0e8671adce",
+      "url": "https://shots.so",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://similarsites.com",
+      "sha256": "05460fddda42096e9e8f54859997a4ae5435cc6f845d485928dacc6898a38492",
+      "url": "https://similarsites.com",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://smallpdf.com",
+      "sha256": "07b9152b8d6b9c422d28040242088c99c3a55d674552b8db90967ec64d2eaf7c",
+      "url": "https://smallpdf.com",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://smartmockups.com",
+      "sha256": "e560883807919c46013e199bdd242b59a90acd44a35a13f269fde5d0aa761b9c",
+      "url": "https://smartmockups.com",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://squoosh.app",
+      "sha256": "8505cde88d7d53ef62766e8d07997933b337389795f5b56762e3fd6bc90d0012",
+      "url": "https://squoosh.app",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://summarize.tech",
+      "sha256": "1d7ba68685eb448b2f8746860c5f582c7e4e547d9ea69bb6759dd992318f1d03",
+      "url": "https://summarize.tech",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://temp-mail.org",
+      "sha256": "0ab9832a3200a605abad723b0ea54d21fe04f9b842184756a35a471b899316ba",
+      "url": "https://temp-mail.org",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://tineye.com",
+      "sha256": "4fbf32b1ec9840310be03c00619e005439e92ceb514e4f4f255be409c163b3ad",
+      "url": "https://tineye.com",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://tunefind.com",
+      "sha256": "d6d755faf51cc399dfe76b8fa4263803b7ff00cf0b6ef1a99d338f4534d4c9df",
+      "url": "https://tunefind.com",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://understand-anything.com/demo",
+      "sha256": "c0359bf862b4ede72f7c89c05602bf4e51b7dcb9355f5b9271b937f77bbe0750",
+      "url": "https://understand-anything.com/demo/",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary snapshot or access still to be validated in this reconstruction."
+    },
+    {
+      "key": "https://unlab.run",
+      "sha256": "f5f93c6f65f60811c0ad6cc704341992ac89b9746962b093d27813143a7e7431",
+      "url": "https://unlab.run",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://unpaywall.org",
+      "sha256": "be5392aec550dedde51cf01a295348d9e3c4d283bc7eed0838838591dbddab43",
+      "url": "https://unpaywall.org",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://unscreen.com",
+      "sha256": "951312903f68884c1ea09769af255abd857e4817e9581db2e1bf192498c1d122",
+      "url": "https://unscreen.com",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://unsloth.ai/docs/get-started/fine-tuning-llms-guide/gguf-training",
+      "sha256": "8b958b628ec040320a5cac64378527c81f40295ca6403d0c7d753e68ca1112a3",
+      "url": "https://unsloth.ai/docs/get-started/fine-tuning-llms-guide/gguf-training",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary snapshot or access still to be validated in this reconstruction."
+    },
+    {
+      "key": "https://vibe.gives",
+      "sha256": "297e4fd5d1c14aa9ffff8abcd031a49920f7f78f695698b5a0184a7aabb83454",
+      "url": "https://vibe.gives",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://virustotal.com",
+      "sha256": "90e79ec392c33e14e3c23784813141a43f7433f37bbf628c7e8b10f56abc79f9",
+      "url": "https://virustotal.com",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://well-kept-secrets.vercel.app",
+      "sha256": "51f8770a84d040b6f1c31798d2725d04765306c0993fa4871a0c5d6035724eac",
+      "url": "https://well-kept-secrets.vercel.app",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://wolframalpha.com",
+      "sha256": "0f398f3d13c07e8250239413afbe8939103b83db4ab0b45d01360347b80af2e5",
+      "url": "https://wolframalpha.com",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary source and usable integration boundary still to be verified."
+    },
+    {
+      "key": "https://www.freecodecamp.org/news/how-to-debug-cicd-pipelines-handbook",
+      "sha256": "3c7cd7b545db1c2d83f62006fddd2f8926d9c134c300ac97f3ffc9e0e5dfbae5",
+      "url": "https://www.freecodecamp.org/news/how-to-debug-cicd-pipelines-handbook",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary snapshot or access still to be validated in this reconstruction."
+    },
+    {
+      "key": "https://www.knowledgator.com/blog/omnideberta",
+      "sha256": "89cec4938d5f9e6cf1768e8e13a873846b70f1c48ff925cc91651d11e0b02f58",
+      "url": "https://www.knowledgator.com/blog/omnideberta",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary snapshot or access still to be validated in this reconstruction."
+    },
+    {
+      "key": "https://x.com/home",
+      "sha256": "f25a5b1255e5cc86a2cc327b5f2c310d02f00b9783904d41f96aca6da5a27aee",
+      "url": "https://x.com/home",
+      "kind": "unverified_source",
+      "coverage": "blocked",
+      "reason": "Primary snapshot or access still to be validated in this reconstruction."
+    }
+  ],
+  "ideas": [
+    {
+      "key": "scopewren",
+      "sha256": "2da628cab772d5153da8fbd03f5723d678cfde07f58b5865e045a21330db2672",
+      "kind": "unverified_idea",
+      "coverage": "blocked",
+      "reason": "No verified project permalink; no source or completed feature claimed."
+    },
+    {
+      "key": "knowledge-graph-command-center",
+      "sha256": "7670053e1ad104d8e739c18414ce8429bb5a83896d4b5c53dfa43b08a3fe85ec",
+      "kind": "unverified_idea",
+      "coverage": "blocked",
+      "reason": "User-provided design brief; no primary permalink."
+    },
+    {
+      "key": "three-tier-llm-evaluation",
+      "sha256": "d794aebd435277e977dda67647d1ecb3892b2877ae6d3b4b94164148b96b0026",
+      "kind": "unverified_idea",
+      "coverage": "blocked",
+      "reason": "User-provided brief; generic hashtag links are not primary sources."
+    }
+  ]
+}

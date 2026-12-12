@@ -1,0 +1,15 @@
+{
+  "schema": "atomic.github-continuity.v1",
+  "repository": "kostasuser01gr/Atomic-Chat",
+  "branch": "jarvis/p01-intelligence-core",
+  "reported_historical_checkpoint": 7,
+  "last_persisted_id": null,
+  "next_recovery": {
+    "cycle": 8,
+    "source": "https://docs.python.org/3/library/shutil.html",
+    "state": "regressed_after_restore"
+  },
+  "hold": "Cycle 7 integration and passing tests are not present or independently verified on this GitHub branch.",
+  "source_cycles_executed": 0,
+  "queue_sha256": "8e2dc619992eeafee1346fde515b20d6c6df629b354065b7ba77922503b79d23"
+}
