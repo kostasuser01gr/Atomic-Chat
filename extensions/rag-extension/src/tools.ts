@@ -29,7 +29,8 @@ export function getRAGTools(retrievalLimit: number): MCPTool[] {
         'When the question asks for several facts, pass one short, focused query per distinct fact in `queries` ' +
         '(for example ["capability probe timeout UTC time", "MiniLM vector dimension"]) instead of one combined query. ' +
         'Each passage has a `cite` label such as "[FINDINGS.md §13]": cite a passage by copying its `cite` label exactly. ' +
-        'Never cite file ids or passage ids. Omit file_ids to search every attached document.',
+        'Never cite file ids or passage ids. Omit file_ids to search every attached document. ' +
+        'A file selection that matches no attachment returns no passages.',
       inputSchema: {
         type: 'object',
         properties: {

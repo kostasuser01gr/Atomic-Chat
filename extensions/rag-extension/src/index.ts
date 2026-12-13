@@ -258,21 +258,20 @@ export default class RagExtension extends RAGExtension {
         }
       }
 
-      // One embedding request for every query; the listing names the cited
-      // files and resolves `file_ids` given as file names.
-      const [embeddings, files] = await Promise.all([
-        this.embedTexts(queries),
-        this.listSources(vec, scope, effectiveThreadId),
-      ])
-      if (queries.some((_, index) => !embeddings[index])) {
+      const files = await this.listSources(vec, scope, effectiveThreadId)
+      const filter = resolveFileFilter(args['file_ids'], files)
+      const fileIds = filter.fileIds
+      // Do not embed or call the backend when an explicit filter resolved to
+      // nothing. Some backends interpret an empty list as no restriction.
+      const canSearch = fileIds === undefined || fileIds.length > 0
+      const embeddings = canSearch ? await this.embedTexts(queries) : []
+      if (canSearch && queries.some((_, index) => !embeddings[index])) {
         return {
           error: 'Failed to compute embeddings',
           content: [{ type: 'text', text: 'Failed to compute embeddings' }],
         }
       }
 
-      const filter = resolveFileFilter(args['file_ids'], files)
-      const fileIds = filter.fileIds
       const search = (embedding: number[], queryText: string) =>
         scope === 'project' && vec.searchCollectionForProject
           ? vec.searchCollectionForProject(
@@ -293,11 +292,17 @@ export default class RagExtension extends RAGExtension {
               fileIds,
               queryText
             )
-      const perQuery = await Promise.all(
-        queries.map(
-          async (query, index) => (await search(embeddings[index], query)) ?? []
-        )
-      )
+      const selectedFiles = fileIds ? new Set(fileIds) : undefined
+      const perQuery = canSearch
+        ? await Promise.all(
+            queries.map(async (query, index) => {
+              const hits = (await search(embeddings[index], query)) ?? []
+              return selectedFiles
+                ? hits.filter((hit) => selectedFiles.has(hit.file_id))
+                : hits
+            })
+          )
+        : []
 
       const hits = mergeHits(queries, perQuery, topK)
       const { citations, sources } = buildCitations(

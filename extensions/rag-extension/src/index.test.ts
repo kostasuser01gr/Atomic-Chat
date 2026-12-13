@@ -286,7 +286,7 @@ describe('retrieve', () => {
     expect(payload).not.toHaveProperty('note')
   })
 
-  it('searches every document when no file_ids entry matches, and says so', async () => {
+  it('does not embed or search when no file_ids entry matches', async () => {
     seedFile(FILE_ID, 'FINDINGS.md', FINDINGS)
 
     const { payload } = await retrieve({
@@ -294,10 +294,12 @@ describe('retrieve', () => {
       file_ids: ['REPORT.md'],
     })
 
-    expect(db.searches.map((s) => s.fileIds)).toEqual([undefined])
-    expect(payload.citations[0].cite).toBe('[FINDINGS.md §7]')
+    expect(db.embedCalls).toEqual([])
+    expect(db.searches).toEqual([])
+    expect(payload.citations).toEqual([])
+    expect(payload.sources).toEqual([])
     expect(payload.note).toContain('["REPORT.md"] matched no attached document')
-    expect(payload.note).toContain('every document was searched')
+    expect(payload.note).toContain('no documents were searched')
   })
 
   it('keeps the matching file_ids and names the ones it ignored', async () => {
@@ -313,6 +315,51 @@ describe('retrieve', () => {
     expect(payload.note).toBe(
       'file_ids ["missing.md"] matched no attached document and were ignored.'
     )
+  })
+
+  it('does not widen the search for an explicitly empty file list', async () => {
+    seedFile(FILE_ID, 'FINDINGS.md', FINDINGS)
+    const { payload } = await retrieve({
+      query: 'MiniLM vector dimension',
+      file_ids: [],
+    })
+    expect(db.embedCalls).toEqual([])
+    expect(db.searches).toEqual([])
+    expect(payload.citations).toEqual([])
+  })
+
+  it('does not search selected files when their listing is unavailable', async () => {
+    seedFile(FILE_ID, 'FINDINGS.md', FINDINGS)
+    const listing = vi.spyOn(vectorDb, 'listAttachmentsForProject').mockRejectedValueOnce(
+      new Error('test listing unavailable')
+    )
+    try {
+      const { payload } = await retrieve({
+        query: 'MiniLM vector dimension',
+        file_ids: [FILE_ID],
+      })
+      expect(db.embedCalls).toEqual([])
+      expect(db.searches).toEqual([])
+      expect(payload.citations).toEqual([])
+      expect(payload.note).toContain('Could not verify')
+    } finally {
+      listing.mockRestore()
+    }
+  })
+
+  it('discards hits returned outside the selected files', async () => {
+    seedFile(FILE_ID, 'FINDINGS.md', FINDINGS)
+    seedFile(OTHER_FILE_ID, 'notes.md', ['MiniLM vector dimension is 768.'])
+    const foreignHit = { ...db.chunks.at(-1)!, score: 1 }
+    const search = vi.spyOn(vectorDb, 'searchCollectionForProject').mockResolvedValueOnce([foreignHit])
+    try {
+      const { payload } = await retrieve({ query: 'MiniLM vector dimension', file_ids: [FILE_ID] })
+      expect(search).toHaveBeenCalledTimes(1)
+      expect(payload.citations).toEqual([])
+      expect(payload.sources).toEqual([])
+    } finally {
+      search.mockRestore()
+    }
   })
 
   it('asks for a query when neither query nor queries is given', async () => {
