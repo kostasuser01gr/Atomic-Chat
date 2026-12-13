@@ -159,6 +159,34 @@ function useAttachmentContent(
   return state
 }
 
+function ImageAttachmentPreview({ src, name }: { src: string; name: string }) {
+  const [dimensions, setDimensions] = useState<{ width: number; height: number } | null>(null)
+
+  return (
+    <figure className="flex h-full flex-col items-center justify-center gap-2 overflow-auto bg-muted/20 p-4">
+      <img
+        src={src}
+        alt={name}
+        className="max-h-[70vh] max-w-full rounded-md object-contain"
+        onLoad={({ currentTarget: { naturalWidth: width, naturalHeight: height } }) => {
+          setDimensions(
+            Number.isSafeInteger(width) && width > 0 &&
+              Number.isSafeInteger(height) && height > 0
+              ? { width, height }
+              : null
+          )
+        }}
+        onError={() => setDimensions(null)}
+      />
+      {dimensions && (
+        <figcaption className="text-center text-xs tabular-nums text-muted-foreground" dir="ltr">
+          {dimensions.width} × {dimensions.height} px
+        </figcaption>
+      )}
+    </figure>
+  )
+}
+
 function AttachmentPreviewBody({
   source,
   kind,
@@ -203,15 +231,7 @@ function AttachmentPreviewBody({
   const { src, text, truncated } = state
 
   if (kind === 'image' && src) {
-    return (
-      <div className="flex h-full items-center justify-center overflow-auto bg-muted/20 p-4">
-        <img
-          src={src}
-          alt={source.name}
-          className="max-h-[70vh] max-w-full rounded-md object-contain"
-        />
-      </div>
-    )
+    return <ImageAttachmentPreview key={src} src={src} name={source.name} />
   }
   if (kind === 'video' && src) {
     // WebKitGTK answers from the GStreamer registry without building a

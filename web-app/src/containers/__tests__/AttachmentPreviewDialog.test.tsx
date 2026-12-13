@@ -87,6 +87,36 @@ describe('AttachmentPreviewDialog', () => {
     expect(screen.queryByText('attachmentPreview.open')).toBeNull()
   })
 
+  it('shows only decoded dimensions and clears them for a new or failed image', async () => {
+    const source = { name: 'photo.png', url: 'data:image/png;base64,AAAA' }
+    const { rerender } = render(
+      <AttachmentPreviewDialog source={source} onClose={vi.fn()} />
+    )
+    const image = await screen.findByRole('img', { name: source.name })
+    expect(screen.queryByText(/px$/)).toBeNull()
+    fireEvent.load(image)
+    expect(screen.queryByText(/px$/)).toBeNull()
+    Object.defineProperties(image, {
+      naturalWidth: { value: 1440 },
+      naturalHeight: { value: 900 },
+    })
+    fireEvent.load(image)
+    expect(screen.getByText('1440 × 900 px')).toBeInTheDocument()
+    fireEvent.error(image)
+    expect(screen.queryByText('1440 × 900 px')).toBeNull()
+    fireEvent.load(image)
+    expect(screen.getByText('1440 × 900 px')).toBeInTheDocument()
+
+    rerender(
+      <AttachmentPreviewDialog source={{ ...source, url: 'data:image/png;base64,BBBB' }} onClose={vi.fn()} />
+    )
+    expect(await screen.findByRole('img', { name: source.name })).toHaveAttribute(
+      'src', 'data:image/png;base64,BBBB'
+    )
+    expect(screen.queryByText('1440 × 900 px')).toBeNull()
+    expect(mocks.fileStat).not.toHaveBeenCalled()
+  })
+
   it('reads the head of a text file and says when it is cut', async () => {
     mocks.readFileHead.mockResolvedValue({
       bytes: encode('fn main() {}'),
