@@ -1,0 +1,3 @@
+# Cycle 43: keep headers visible in long chat tables
+
+Inspired by Univer's [frozen worksheet rows](https://docs.univer.ai/reference/facade/worksheet) ([pinned Apache-2.0 source](https://github.com/dream-num/univer/tree/fca281540fc243c354f3aacbb550c9b1aef823d1)). Atomic uses a bounded native scroll area and a sticky header on existing rendered Markdown tables with at least twelve body rows. Short tables are unchanged. Table content, the HTML table roles, the existing toolbar, the export path and the Markdown parser stay intact. No spreadsheet runtime, dependency, data copy, or workflow change. Chromium layout cases are written, not certified as executed in this cycle.

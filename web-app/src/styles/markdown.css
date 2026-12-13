@@ -45,6 +45,24 @@
     }
   }
 
+  /* Long response tables scroll within the message. Keep the labels attached
+     to that viewport, regardless of whether table controls use an outer div. */
+  :is(
+    [data-streamdown='table-wrapper'],
+    [data-streamdown='table-wrapper'] div,
+    div:has(> table[data-streamdown='table'], > table[data-streamdown='table-wrapper'])
+  ):has(> table > thead):has(> table > tbody > tr:nth-child(12)) {
+    max-block-size: min(26rem, 55dvh);
+    overflow: auto;
+
+    & > table > thead {
+      position: sticky;
+      inset-block-start: 0;
+      z-index: 1;
+      background: var(--color-background);
+    }
+  }
+
   /* Headings */
   :is(h1, h2, h3, h4, h5, h6) {
     font-weight: 600;
