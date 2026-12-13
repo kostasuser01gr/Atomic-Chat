@@ -746,10 +746,17 @@
       "sha256": "6413cfebe059566d3b00401309dad12cd0fd10759edf2058854b715daeda35b9",
       "url": "https://github.com/recharts/recharts",
       "kind": "verified_source",
-      "coverage": "ready_new",
-      "reason": "Pinned accessible chart guidance fits finished requests in Server Activity.",
+      "coverage": "persisted_runtime_pending",
+      "reason": "Accessible Server Activity outcome comparison retained; runtime tests pending.",
       "source_pin": "d46256531309a20da04bb90db276ad386dac4ba8",
-      "source_license": "MIT"
+      "source_license": "MIT",
+      "continuity": "persisted_runtime_pending",
+      "cycle": 31,
+      "functional_coverage": "partial",
+      "follow_up": {
+        "status": "blocked",
+        "reason": "Scoped to finished outcome comparison; real keyboard and runtime validation pending."
+      }
     },
     {
       "key": "https://github.com/rlaope/deepseek-bot",
