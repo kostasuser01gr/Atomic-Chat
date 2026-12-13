@@ -20,5 +20,9 @@
       "secureFolderReadOnly": "{{path}} — lecture seule",
       "secureOffline": "Aucun accès à Internet."
     }
+  },
+  "structuredResult": {
+    "title": "Résultat structuré",
+    "unavailable": "Ce résultat est trop volumineux ou ne peut pas être affiché."
   }
 }

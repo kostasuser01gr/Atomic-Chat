@@ -1,6 +1,7 @@
 import { useControllableState } from '@radix-ui/react-use-controllable-state'
 import { Collapsible, CollapsibleContent } from '@/components/ui/collapsible'
 import { cn } from '@/lib/utils'
+import { useTranslation } from '@/i18n/react-i18next-compat'
 import type { ToolUIPart } from 'ai'
 import type { ComponentProps, ReactNode } from 'react'
 import {
@@ -359,6 +360,44 @@ export type ToolOutputProps = ComponentProps<'div'> & {
   resolver: (input: string) => Promise<string>
 }
 
+const STRUCTURED_PREVIEW_LIMIT = 16_384
+
+function StructuredToolResult({ value }: { value: object }) {
+  const { t } = useTranslation()
+  const [open, setOpen] = useState(false)
+  const preview = useMemo(() => {
+    if (!open) return null
+    let budget = STRUCTURED_PREVIEW_LIMIT
+    try {
+      const json = JSON.stringify(value, (key, entry: unknown) => {
+        budget -= key.length + 1 + (typeof entry === 'string' ? entry.length : 0)
+        if (budget < 0) throw new RangeError()
+        return entry
+      }, 2)
+      return typeof json === 'string' && json.length <= STRUCTURED_PREVIEW_LIMIT
+        ? json
+        : null
+    } catch {
+      return null
+    }
+  }, [open, value])
+
+  return (
+    <details className="rounded-md border p-2" onToggle={(e) => setOpen(e.currentTarget.open)}>
+      <summary className="cursor-pointer text-xs">
+        {t('tools:structuredResult.title')}
+      </summary>
+      {open && (preview !== null ? (
+        <pre className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap break-words text-xs">{preview}</pre>
+      ) : (
+        <p className="mt-2 text-xs text-muted-foreground" role="status">
+          {t('tools:structuredResult.unavailable')}
+        </p>
+      ))}
+    </details>
+  )
+}
+
 export const ToolOutput = memo(
   ({ className, output, errorText, resolver, ...props }: ToolOutputProps) => {
     const Output = useMemo(() => {
@@ -394,6 +433,9 @@ export const ToolOutput = memo(
 
           const textItems = content.filter((item) => item.type === 'text')
           const imageItems = content.filter((item) => item.type === 'image')
+          const structured = 'structuredContent' in output
+            ? output.structuredContent
+            : undefined
 
           return (
             <div className="space-y-4">
@@ -421,6 +463,11 @@ export const ToolOutput = memo(
                   ))}
                 </div>
               )}
+              {structured != null &&
+                typeof structured === 'object' &&
+                !Array.isArray(structured) && (
+                  <StructuredToolResult value={structured} />
+                )}
             </div>
           )
         }
