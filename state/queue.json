@@ -899,9 +899,11 @@
       "key": "https://github.com/tailwindlabs/tailwindcss",
       "sha256": "b2ebd97d3c8fae54f0fe4a009d40fd7ff9b99759cb919defe15a056a94396879",
       "url": "https://github.com/tailwindlabs/tailwindcss",
-      "kind": "unverified_source",
-      "coverage": "blocked",
-      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+      "kind": "verified_source",
+      "coverage": "ready_new",
+      "reason": "Primary Tailwind max-width docs and pinned tests reviewed; constrain existing attachment chips to the available chat column.",
+      "source_commit": "4a74dde2ee972de7f58548ac6f8b626ffc19f002",
+      "source_license": "MIT"
     },
     {
       "key": "https://github.com/tashfeenahmed/freellmapi",
