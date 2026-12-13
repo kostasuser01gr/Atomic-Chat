@@ -696,9 +696,11 @@
       "key": "https://github.com/penpot/penpot",
       "sha256": "c0d4875dd605f77caf57f78d8bddc9a839734be99e675ce27c3151e4fab59d43",
       "url": "https://github.com/penpot/penpot",
-      "kind": "unverified_source",
-      "coverage": "blocked",
-      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+      "kind": "verified_source",
+      "coverage": "ready_new",
+      "reason": "Pinned Penpot token-import fixtures document the format for explicitly copying Atomic interface tokens.",
+      "source_pin": "31c139b49f349699cb838968c8504f0f6813a360",
+      "source_license": "MPL-2.0; original implementation, no Penpot code copied"
     },
     {
       "key": "https://github.com/pmndre/pine",
