@@ -54,6 +54,45 @@ describe('AgentApprovalInline', () => {
     expect(screen.getByText(/bug/)).toBeVisible()
   })
 
+  it('never treats composer or window shortcuts as consent', () => {
+    const resolveApproval = vi.fn()
+    render(
+      <>
+        <textarea aria-label="Message" />
+        <AgentApprovalInline
+          approval={approvalEvent}
+          approvalResolving={false}
+          resolveApproval={resolveApproval}
+        />
+      </>
+    )
+    const composer = screen.getByRole('textbox', { name: 'Message' })
+    composer.focus()
+    fireEvent.keyDown(composer, { key: 'Enter', ctrlKey: true })
+    fireEvent.keyDown(composer, { key: 'Enter', metaKey: true })
+    fireEvent.keyDown(window, { key: 'Enter', ctrlKey: true })
+    fireEvent.keyDown(composer, { key: 'Escape' })
+    expect(resolveApproval).not.toHaveBeenCalled()
+  })
+
+  it('does not focus the approval button when a request appears', () => {
+    const resolveApproval = vi.fn()
+    const { rerender } = render([<textarea aria-label="Message" key="composer" />])
+    const composer = screen.getByRole('textbox', { name: 'Message' })
+    composer.focus()
+    rerender([
+      <textarea aria-label="Message" key="composer" />,
+      <AgentApprovalInline
+        key="approval"
+        approval={approvalEvent}
+        approvalResolving={false}
+        resolveApproval={resolveApproval}
+      />,
+    ])
+    expect(document.activeElement).toBe(composer)
+    expect(resolveApproval).not.toHaveBeenCalled()
+  })
+
   it('hides Always allow when the request cannot be remembered', () => {
     render(
       <AgentApprovalInline

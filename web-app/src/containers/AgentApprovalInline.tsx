@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { IconShieldQuestion } from '@tabler/icons-react'
 import { Button } from '@/components/ui/button'
 import type {
@@ -45,21 +45,8 @@ export default function AgentApprovalInline({
   const preview = useMemo(() => boundedJson(approval.preview), [approval])
   const approvalCopy = agentApprovalSummary(approval, t)
 
-  // Keyboard affordance while the card is up, wherever focus sits (usually
-  // the composer textarea): Mod+Enter approves. Deliberately no Escape
-  // binding — Escape routinely dismisses unrelated overlays (menus, previews)
-  // and must never double as an unintended deny; denying is a click.
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (approvalResolving || event.defaultPrevented) return
-      if (event.key === 'Enter' && (event.metaKey || event.ctrlKey)) {
-        event.preventDefault()
-        void resolveApproval('allow_once')
-      }
-    }
-    window.addEventListener('keydown', onKeyDown)
-    return () => window.removeEventListener('keydown', onKeyDown)
-  }, [approvalResolving, resolveApproval])
+  // Composer shortcuts must not consent to tool access; only the
+  // focused review controls submit approval decisions.
 
   return (
     <div
@@ -140,15 +127,16 @@ export default function AgentApprovalInline({
         </div>
         <div className="flex flex-wrap items-center gap-2">
           <Button
+            type="button"
             size="sm"
             disabled={approvalResolving}
             onClick={() => void resolveApproval('allow_once')}
-            autoFocus
           >
             {t('agentApproval.approveOnce')}
           </Button>
           {approval.can_remember && (
             <Button
+              type="button"
               variant="outline"
               size="sm"
               disabled={approvalResolving}
@@ -158,6 +146,7 @@ export default function AgentApprovalInline({
             </Button>
           )}
           <Button
+            type="button"
             variant="ghost"
             size="sm"
             disabled={approvalResolving}
