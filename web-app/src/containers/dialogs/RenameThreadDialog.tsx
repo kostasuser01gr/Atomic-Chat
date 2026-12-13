@@ -66,23 +66,30 @@ export function RenameThreadDialog({
     }
   }
 
+  const nextTitle = title.trim()
+  const canRename = nextTitle.length > 0 && nextTitle !== plainTitleForRename.trim()
+
   const handleRename = () => {
-    if (title.trim()) {
-      onRename(thread.id, title.trim())
+    if (canRename) {
+      onRename(thread.id, nextTitle)
       setOpenSafe(false)
       onDropdownClose?.()
       toast.success(t('common:toast.renameThread.title'), {
         id: 'rename-thread',
-        description: t('common:toast.renameThread.description', { title }),
+        description: t('common:toast.renameThread.description', { title: nextTitle }),
       })
     }
   }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     e.stopPropagation()
-    if (e.key === 'Enter' && title.trim()) {
-      handleRename()
-    }
+    if (
+      e.key !== 'Enter' ||
+      e.nativeEvent.isComposing ||
+      e.nativeEvent.keyCode === 229
+    ) return
+    e.preventDefault()
+    handleRename()
   }
 
   return (
@@ -114,7 +121,7 @@ export function RenameThreadDialog({
               </Button>
             </DialogClose>
             <Button
-              disabled={!title.trim() || title.trim() === plainTitleForRename}
+              disabled={!canRename}
               onClick={handleRename}
               size="sm"
               className="w-full sm:w-auto"
