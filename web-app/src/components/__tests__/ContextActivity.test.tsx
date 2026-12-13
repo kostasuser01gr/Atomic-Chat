@@ -43,10 +43,42 @@ describe('ContextActivity', () => {
   })
 
   it('reads as a growth of unknown size when nothing is recorded for the thread', () => {
-    setActivity({ phase: 'compacting', threadId: 'another-thread' })
-    render(<ContextActivity threadId="t-1" />)
+    setActivity(
+      { phase: 'compacting', threadId: 'another-thread' },
+      { total: 800, processed: 400, cache: 0, time_ms: 10 }
+    )
+    const view = render(<ContextActivity threadId="t-1" />)
     expect(screen.getByText('Adding context…')).toBeVisible()
     expect(screen.queryByText('Compacting chat history…')).toBeNull()
+    expect(screen.queryByRole('progressbar')).toBeNull()
+
+    view.rerender(<ContextActivity threadId="another-thread" />)
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', '50')
+  })
+
+  it('does not attribute unscoped counts to a thread', () => {
+    setActivity(
+      { phase: 'expanding' },
+      { total: 800, processed: 400, cache: 0, time_ms: 10 }
+    )
+    render(<ContextActivity threadId="t-1" />)
+    expect(screen.getByText('Adding context…')).toBeVisible()
+    expect(screen.queryByRole('progressbar')).toBeNull()
+  })
+
+  it.each([
+    { total: Infinity, processed: 1 },
+    { total: 100, processed: NaN },
+    { total: 100, processed: -1 },
+    { total: 0, processed: 0 },
+  ])('does not display invalid counters: %j', (progress) => {
+    setActivity(
+      { phase: 'expanding', threadId: 't-1' },
+      { ...progress, cache: 0, time_ms: 10 }
+    )
+    render(<ContextActivity threadId="t-1" />)
+    expect(screen.getByText('Restarting the model…')).toBeVisible()
+    expect(screen.queryByRole('progressbar')).toBeNull()
   })
 
   it('shows the reading progress once the engine reports it', () => {

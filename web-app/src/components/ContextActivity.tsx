@@ -18,7 +18,13 @@ function formatTokens(tokens: number): string {
 function readingOf(
   progress: PromptProgress | undefined
 ): { done: number; total: number; percentage: number } | undefined {
-  if (!progress || !(progress.total > 0)) return undefined
+  if (
+    !progress ||
+    !Number.isFinite(progress.total) ||
+    !Number.isFinite(progress.processed) ||
+    progress.total <= 0 ||
+    progress.processed < 0
+  ) return undefined
   const done = Math.min(Math.max(progress.processed, 0), progress.total)
   return {
     done,
@@ -48,7 +54,13 @@ export function ContextActivity({ threadId }: { threadId?: string }) {
       ? stored
       : IDLE_CONTEXT_ACTIVITY
   const phase = activity.phase ?? 'expanding'
-  const reading = readingOf(promptProgress)
+  // The engine reports a global reading counter. Only associate it with a
+  // thread when the visible activity explicitly belongs to that thread.
+  // An unattributed phase may still show its generic progress-free label.
+  const canShowReading =
+    activity.phase !== null &&
+    (threadId === undefined || activity.threadId === threadId)
+  const reading = canShowReading ? readingOf(promptProgress) : undefined
 
   const title =
     phase === 'compacting'
