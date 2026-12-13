@@ -2,8 +2,13 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { toast } from 'sonner'
+import { copyToClipboard } from '@/lib/clipboard'
+import { serializeInterfaceTokens } from '@/lib/interface-design-tokens'
+import { ACCENT_COLORS, useInterfaceSettings } from '@/hooks/useInterfaceSettings'
 import { useTheme } from '@/hooks/useTheme'
 import { cn } from '@/lib/utils'
 import { useTranslation } from '@/i18n/react-i18next-compat'
@@ -27,6 +32,20 @@ export function ThemeSwitcher({
   ]
 
   const { setTheme, activeTheme } = useTheme()
+
+  const copyInterfaceTokens = async () => {
+    const { fontSize, accentColor } = useInterfaceSettings.getState()
+    const { isDark } = useTheme.getState()
+    const preset = ACCENT_COLORS.find((entry) => entry.value === accentColor)
+    const sidebar = preset?.sidebar[isDark ? 'dark' : 'light']
+    const data = sidebar ? serializeInterfaceTokens(fontSize, sidebar) : null
+
+    if (data && await copyToClipboard(data)) {
+      toast.success(t('common:interfaceTokensCopied'))
+    } else {
+      toast.error(t('common:interfaceTokensCopyFailed'))
+    }
+  }
 
   if (renderAsRadio) {
     return (
@@ -76,6 +95,10 @@ export function ThemeSwitcher({
             {item.label}
           </DropdownMenuItem>
         ))}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem onSelect={() => void copyInterfaceTokens()}>
+          {t('common:copyInterfaceTokens')}
+        </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   )
