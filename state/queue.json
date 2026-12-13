@@ -947,9 +947,11 @@
       "key": "https://github.com/tracer-cloud/opensre",
       "sha256": "09d670b9861b2003e47079605eab66ec32ec417a3be60d3d5945db82689c5652",
       "url": "https://github.com/Tracer-Cloud/opensre",
-      "kind": "unverified_source",
-      "coverage": "blocked",
-      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+      "kind": "verified_source",
+      "coverage": "ready_new",
+      "reason": "Primary README verified; adapt only the read-only local log triage pattern.",
+      "source_commit": "73d8f596dddae040cbfd2838548010174b28cf41",
+      "license": "Apache-2.0"
     },
     {
       "key": "https://github.com/trycua/cua",

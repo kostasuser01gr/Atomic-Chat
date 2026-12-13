@@ -1869,6 +1869,59 @@
         ]
       },
       "scope": "Existing local server logs view only; raw data stays available, no execution, log storage, ingestion, export, service, workflow or deployment change."
+    },
+    "49": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 49,
+      "source": "https://github.com/Tracer-Cloud/opensre",
+      "item": "Read-only severity triage for local API logs",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "1f1ebfbaeab1bb6f2b86a3e853610fb6c1012430",
+      "readback": {
+        "branch": "main",
+        "observed_head": "1f1ebfbaeab1bb6f2b86a3e853610fb6c1012430",
+        "artifacts": [
+          {
+            "path": "web-app/src/routes/local-api-server/logs.tsx",
+            "blob_sha": "5b65833c9e92b5f4dd23ef278e29ae5f86da8ac4",
+            "sha256": "4c544b8c6dae1e5ee959011a04584261c660ddca92d91eb7538f2e8c651f2236"
+          },
+          {
+            "path": "web-app/src/utils/localLogTriage.ts",
+            "blob_sha": "6e9d1797606a89bb426a378095980e7549d2c61d",
+            "sha256": "e620f3b5452331cfe6a25111b4b440b68e83bba4dfc131064eb2f15477404b8c"
+          },
+          {
+            "path": "web-app/src/utils/__tests__/localLogTriage.test.ts",
+            "blob_sha": "afd43bda115a78afa14a77868a4611190a56b18f",
+            "sha256": "302a16656018f17e7eed913528d8198968884c9356b6cabc030873c234e720a4"
+          },
+          {
+            "path": "web-app/src/locales/en/logs.json",
+            "blob_sha": "249de3e7d3affff8feb62743bf0cb248a4f39eb5",
+            "sha256": "bce689b92ca0d8557f644f0703af06f3b2aff3d8e97db05b423f83a78560df49"
+          },
+          {
+            "path": "web-app/src/locales/fr/logs.json",
+            "blob_sha": "6e5d025603693922f066d6a7d58e41391276fec7",
+            "sha256": "79120448ae639f845e88bb83be241aef13015439fa8443c86e4487a310515031"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-49-open-sre-local-log-triage.md",
+            "blob_sha": "e5f4b58e5edc052a173cd34f789f325227b94406",
+            "sha256": "54dfd28e413a21c45db29005dfdbbbf33013fe1c115d5012c07b2f1b845823df"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No eligible existing Vitest workflow on main; local and workflow changes not authorized.",
+        "files": [
+          "web-app/src/utils/__tests__/localLogTriage.test.ts"
+        ]
+      },
+      "scope": "Existing local server logs only; optional severity filter and raw counts, no diagnostics automation or log export."
     }
   }
 }
