@@ -1459,6 +1459,44 @@
         ]
       },
       "scope": "Existing citation index only; no new dependencies, permissions, storage, or tool calls."
+    },
+    "39": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 39,
+      "source": "https://github.com/tailwindlabs/tailwindcss",
+      "item": "Fit attachment cards to the available chat column",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "9885446e9ff2748e06a48f71a4f0a420b35b69d8",
+      "readback": {
+        "branch": "main",
+        "observed_head": "9885446e9ff2748e06a48f71a4f0a420b35b69d8",
+        "artifacts": [
+          {
+            "path": "web-app/src/containers/AttachmentChip.tsx",
+            "blob_sha": "230ee2ba1adb7b2c1f5d50c4b8a1715d3fcef18c",
+            "sha256": "5adaeb2f9866ae0e4d66c832257134617902561a571fa60486e28c188212591a"
+          },
+          {
+            "path": "web-app/src/containers/AttachmentChip.layout.test.tsx",
+            "blob_sha": "d168a48ae3cb400a3f3b20666bcad2208627ea8e",
+            "sha256": "93496c7815f2c084d602c49f3afa893fd5e470f260ed186cae2ebc8ea64590f5"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-39-attachment-sizing.md",
+            "blob_sha": "551fc20eb567314cbfd5cfdd3ed7e9cb7f006ae0",
+            "sha256": "baca30e4abae203de22223441c20f3193ea2218422ffab07b32957202400a94f"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No eligible existing Vitest Chromium layout workflow on main under GitHub-only, no workflow or deploy changes.",
+        "files": [
+          "web-app/src/containers/AttachmentChip.layout.test.tsx"
+        ]
+      },
+      "scope": "Shared attachment chip layout only; no new dependencies, permissions, storage, or tool calls."
     }
   }
 }
