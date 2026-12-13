@@ -1244,6 +1244,44 @@
         ]
       },
       "scope": "Two allowlisted appearance tokens and explicit clipboard copy; no import, deployment, settings changes, or package."
+    },
+    "34": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 34,
+      "source": "https://github.com/ag-ui-protocol/ag-ui",
+      "item": "Scope Atomic Chat context progress display to matching thread activity",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "d22c7f3f3145ea83cc0c5479cb0ff2534662f3b1",
+      "readback": {
+        "branch": "main",
+        "observed_head": "d22c7f3f3145ea83cc0c5479cb0ff2534662f3b1",
+        "artifacts": [
+          {
+            "path": "web-app/src/components/ContextActivity.tsx",
+            "blob_sha": "fddc8a2dfcf1be477a3a1fd4d673d16beddfe7f5",
+            "sha256": "4bc092c5f4761fcb08d93862caa6566106a7ae12f6abc5ead1d6157f43d51460"
+          },
+          {
+            "path": "web-app/src/components/__tests__/ContextActivity.test.tsx",
+            "blob_sha": "b09daeb06b7b4b071c84597d3ed02353f5259bb0",
+            "sha256": "1565f15e4ffaa9326ea2e9d13f2582c5a78e7f3f9a01ab6fb24e64bc34b9bba1"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-34-thread-context-progress.md",
+            "blob_sha": "7767d662a2257c99613ce916eec122a08f4d2d9b",
+            "sha256": "40b46ff29d99e8c23371ec12e53a191d9752f61e1fb9eebf1452b54b28966f76"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No eligible existing Vitest workflow on main under GitHub-only, no workflow or deploy changes.",
+        "files": [
+          "web-app/src/components/__tests__/ContextActivity.test.tsx"
+        ]
+      },
+      "scope": "Existing chat progress display only; no protocol, new telemetry, permissions, packages, or network."
     }
   }
 }

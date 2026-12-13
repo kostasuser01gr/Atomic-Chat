@@ -229,10 +229,17 @@
       "sha256": "10a12acb9645adccd105406974d04d1490f697a3a63c208e8a3c043dd0096eb0",
       "url": "https://github.com/ag-ui-protocol/ag-ui",
       "kind": "verified_source",
-      "coverage": "ready_new",
-      "reason": "Pinned AG-UI activity ownership guidance applies to existing thread context readouts.",
+      "coverage": "persisted_runtime_pending",
+      "reason": "Conversation-context counting guards retained; runtime tests pending.",
       "source_pin": "a22e1f3e0e8518701f8c40fe9c6e2494433ef021",
-      "source_license": "MIT"
+      "source_license": "MIT",
+      "continuity": "persisted_runtime_pending",
+      "cycle": 34,
+      "functional_coverage": "partial",
+      "follow_up": {
+        "status": "blocked",
+        "reason": "Scoped to existing context-progress display; per-run provenance and runtime tests not implemented/verified."
+      }
     },
     {
       "key": "https://github.com/alookai/alook",
