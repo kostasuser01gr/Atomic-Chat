@@ -99,6 +99,49 @@ describe('linkDocCitations', () => {
     })
   })
 
+  it('does not link a label shared by two different files, in either retrieval order', () => {
+    const otherFile = '11111111-2222-4333-8444-555555555555'
+    const other = chatRetrievePart({
+      ...readablePayload,
+      citations: [{
+        ...readablePayload.citations[0],
+        cite: '[findings.md §3]',
+        source: 'findings.md',
+        file_id: otherFile,
+      }],
+    })
+    const original = chatRetrievePart(readablePayload)
+    for (const parts of [[original, other, original], [other, original, other]]) {
+      const index = collectDocCitations(parts)
+      expect(linkDocCitations('[FINDINGS.md §3]', index, 'Document')).toBe(
+        '[FINDINGS.md §3]'
+      )
+      expect(linkDocCitations('[FINDINGS.md §7]', index, 'Document')).toBe(
+        `[FINDINGS.md §7](${hrefFor(6)})`
+      )
+      expect(index.byKey.has(`${otherFile}:2`)).toBe(true)
+      expect(index.byKey.has(`${FILE_ID}:2`)).toBe(true)
+    }
+  })
+
+  it('keeps repeated retrievals of the same passage linkable', () => {
+    const part = chatRetrievePart(readablePayload)
+    const index = collectDocCitations([part, part])
+    expect(linkDocCitations('[FINDINGS.md §3]', index, 'Document')).toBe(
+      `[FINDINGS.md §3](${hrefFor(2)})`
+    )
+  })
+
+  it('does not link ambiguous aliases from citation labels', () => {
+    const index = collectDocCitations([chatRetrievePart({
+      citations: [
+        { ...readablePayload.citations[0], source: 'first.md', cite: '[Source §1]' },
+        { ...readablePayload.citations[1], source: 'second.md', cite: '[Source §1]' },
+      ],
+    })])
+    expect(linkDocCitations('[Source §1]', index, 'Document')).toBe('[Source §1]')
+  })
+
   it('splits one bracket that cites several passages', () => {
     const index = collectDocCitations([chatRetrievePart(readablePayload)])
 

@@ -105,6 +105,20 @@ export function collectDocCitations(
   parts: readonly unknown[]
 ): DocCitationIndex {
   const index = emptyDocCitationIndex()
+  const ambiguousLabels = new Set<string>()
+  const registerLabel = (label: string, key: string) => {
+    if (ambiguousLabels.has(label)) return
+    const previous = index.byLabel.get(label)
+    if (previous !== undefined && previous !== key) {
+      // The reply contains only the readable label. Never guess which of
+      // two equally named passages the model was pointing to.
+      index.byLabel.delete(label)
+      ambiguousLabels.add(label)
+      return
+    }
+    index.byLabel.set(label, key)
+  }
+
   for (const payload of retrievePayloads(parts)) {
     const sources = new Map<string, JsonRecord>()
     for (const source of Array.isArray(payload.sources)
@@ -150,10 +164,10 @@ export function collectDocCitations(
         index.byKey.set(key, citation)
       }
       if (citation.source) {
-        index.byLabel.set(labelKey(citation.source, citation.passage), key)
+        registerLabel(labelKey(citation.source, citation.passage), key)
       }
       const cite = asString(entry.cite)?.match(/^\[(.+)\s*§\s*(\d+)\]$/)
-      if (cite) index.byLabel.set(labelKey(cite[1], Number(cite[2])), key)
+      if (cite) registerLabel(labelKey(cite[1], Number(cite[2])), key)
       const chunkId = asString(entry.id)
       if (chunkId) index.byChunkId.set(chunkId.toLowerCase(), key)
       if (!index.byFileId.has(fileId.toLowerCase())) {
@@ -187,7 +201,7 @@ export function docCitationKeyFromHref(href: string): string | null {
 
 /**
  * Links the citation labels and known UUIDs in `content`. A label nothing
- * retrieved (the model made it up or mistyped it) stays plain text.
+ * retrieved (or that names multiple passages) is not turned into a link.
  * `fallbackName` names a legacy citation whose output had no file name.
  */
 export function linkDocCitations(
