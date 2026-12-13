@@ -852,10 +852,11 @@
       "sha256": "d07066251c23560c458603ccd2b483f61600ffb7fe7a41131e44140aa7513012",
       "url": "https://github.com/rtk-ai/rtk",
       "kind": "verified_source",
-      "coverage": "ready_new",
-      "reason": "Pinned source verifies output compression with preserved original access; opt-in rendering of exact adjacent repeats in existing local server logs only.",
+      "coverage": "persisted_runtime_pending",
+      "reason": "Optional exact-adjacent log grouping retained on main; Vitest checks not run. No CLI, shell hooks or RTK runtime adopted.",
       "source_ref": "771733e79b5c1b654554a9344cabd14c75f32db1",
-      "license": "Apache-2.0"
+      "license": "Apache-2.0",
+      "functional_coverage": "partial"
     },
     {
       "key": "https://github.com/run-llama/llama_index",

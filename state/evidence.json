@@ -1816,6 +1816,59 @@
         ]
       },
       "scope": "Existing attachment image load only. No additional read, network/storage, image editing, model, install, workflow, or deployment."
+    },
+    "48": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 48,
+      "source": "https://github.com/rtk-ai/rtk",
+      "item": "Optionally collapse adjacent identical local API log lines",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "881a5bea089ec91e7e44c2b021f3a71470d136c3",
+      "readback": {
+        "branch": "main",
+        "observed_head": "881a5bea089ec91e7e44c2b021f3a71470d136c3",
+        "artifacts": [
+          {
+            "path": "web-app/src/routes/local-api-server/logs.tsx",
+            "blob_sha": "5f314296657c3efc256ad981e6e2dec178408e16",
+            "sha256": "e19d9acdf0c42e8f479f1ba486b7a32761cdf9981a034a97d455e6ce421b026a"
+          },
+          {
+            "path": "web-app/src/utils/compactLocalLogRows.ts",
+            "blob_sha": "c4b61886831ae4bd3e65d4839526cb262b46663b",
+            "sha256": "1dd102df59ea41ca4874e3cdf1ab1819e219cef63cc8ae87f7a17eb8042af262"
+          },
+          {
+            "path": "web-app/src/utils/__tests__/compactLocalLogRows.test.ts",
+            "blob_sha": "e048011c5cf7b431e3c33d2f8d228b44f23c2f98",
+            "sha256": "6b6085c23cb80c7a0b6c05170db42c570099d5118e5022bf1d0476214264fe02"
+          },
+          {
+            "path": "web-app/src/locales/en/logs.json",
+            "blob_sha": "d3ccf2070688f5e656ec01b62fe36ae50d65c331",
+            "sha256": "15c29cb0dd1df91ef521ab7dda50b5b3c981538fcf431da5b0ae43dce9f54a32"
+          },
+          {
+            "path": "web-app/src/locales/fr/logs.json",
+            "blob_sha": "7f8792cd27ad3eb0aeb3391a312b481b67ce59da",
+            "sha256": "b901440dd9b57700856e2711286973200ed978021f8b3c06ed65d6eb17543fe6"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-48-compact-local-logs.md",
+            "blob_sha": "4dca840e9285abc9709a0114dc779c62bbc4dd44",
+            "sha256": "a30ceddacd4afaa2b4d51dde58306d060b9ac79e1d7f223e43cdf9297b598347"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No eligible existing Vitest workflow on main; local and workflow changes not authorized.",
+        "files": [
+          "web-app/src/utils/__tests__/compactLocalLogRows.test.ts"
+        ]
+      },
+      "scope": "Existing local server logs view only; raw data stays available, no execution, log storage, ingestion, export, service, workflow or deployment change."
     }
   }
 }
