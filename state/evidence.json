@@ -1611,6 +1611,44 @@
         ]
       },
       "scope": "Existing image generation progress indicator only; no dependency, backend, permission, workflow or deployment changes."
+    },
+    "43": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 43,
+      "source": "https://github.com/dream-num/univer",
+      "item": "Frozen headers in long Markdown response tables",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "4b82e93458c64844154b78a785738a65fc934b3f",
+      "readback": {
+        "branch": "main",
+        "observed_head": "4b82e93458c64844154b78a785738a65fc934b3f",
+        "artifacts": [
+          {
+            "path": "web-app/src/styles/markdown.css",
+            "blob_sha": "95a08caebfea81061673b58b5f7a7a6c2c6f8fb5",
+            "sha256": "3bf11943a1d220be99e5ce18efb257140c2401ccda50346b89c4d527a066640e"
+          },
+          {
+            "path": "web-app/src/containers/RenderMarkdown.table.layout.test.tsx",
+            "blob_sha": "377ca220d5ca11c21f0c66e9592611711cbe6e54",
+            "sha256": "5906549d1f5ff60e52ee57e9a33f6e17cb5588a3b5a5a5f1bba97c5191dad2a4"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-43-sticky-table-headers.md",
+            "blob_sha": "eabf250809c402ef25ce536bff8fc8b19cfb9896",
+            "sha256": "ee6b0fc491b7029c7a877e485f3a2ef00dd789c212f003a02a12201e88d738fc"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No eligible existing Vitest Chromium layout workflow on main; no local execution or workflow changes authorized.",
+        "files": [
+          "web-app/src/containers/RenderMarkdown.table.layout.test.tsx"
+        ]
+      },
+      "scope": "Existing Markdown table styling only; no dependency, parser, export, storage, workflow or deployment changes."
     }
   }
 }
