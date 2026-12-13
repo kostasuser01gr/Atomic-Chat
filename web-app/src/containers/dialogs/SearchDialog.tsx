@@ -169,6 +169,14 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
   }, [selectedIndex])
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
+    // Voice/IME text confirmation is not a request to navigate.
+    if (e.nativeEvent.isComposing || e.nativeEvent.keyCode === 229) return
+
+    if (allItems.length === 0 && ['ArrowDown', 'ArrowUp', 'Enter'].includes(e.key)) {
+      e.preventDefault()
+      return
+    }
+
     if (e.key === 'ArrowDown') {
       e.preventDefault()
       setSelectedIndex((prev) => Math.min(prev + 1, allItems.length - 1))
@@ -215,10 +223,14 @@ export function SearchDialog({ open, onOpenChange }: SearchDialogProps) {
           <input
             ref={inputRef}
             type="text"
+            aria-label={t('common:searchChats')}
             placeholder={t('common:searchChats')}
             className="flex-1 h-12 px-3 bg-transparent placeholder:text-muted-foreground focus:outline-none"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              setSearchQuery(e.target.value)
+              setSelectedIndex(0)
+            }}
             onKeyDown={handleKeyDown}
           />
         </div>
