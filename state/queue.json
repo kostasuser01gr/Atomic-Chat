@@ -540,9 +540,11 @@
       "key": "https://github.com/langgenius/dify",
       "sha256": "97dcab4759c83fdbf316e4dd1dbc5aed7f8c7b752701c0203ebe3b525cf02cc7",
       "url": "https://github.com/langgenius/dify",
-      "kind": "unverified_source",
-      "coverage": "blocked",
-      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+      "kind": "verified_source",
+      "coverage": "ready_new",
+      "reason": "Pinned Dify license is Apache-derived with additional restrictions. Run-history docs verified; independently implement an existing read-only log filter without using Dify code.",
+      "source_ref": "1e17da8bd1b4d160431a9d9cee933c7acf0b91d5",
+      "license": "Dify Open Source License (Apache-2.0 with additional terms)"
     },
     {
       "key": "https://github.com/letta-ai/letta",
