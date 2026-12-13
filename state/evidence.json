@@ -1740,6 +1740,44 @@
         ]
       },
       "scope": "Existing in-memory activity display only; no service, API request, logs retention, permissions, workflow or deployment changes."
+    },
+    "46": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 46,
+      "source": "https://github.com/huggingface/smolagents",
+      "item": "Compute API throughput only from paired token and timing samples",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "91e832f5fa6c45ce272396cb8fd5c96a950af889",
+      "readback": {
+        "branch": "main",
+        "observed_head": "91e832f5fa6c45ce272396cb8fd5c96a950af889",
+        "artifacts": [
+          {
+            "path": "web-app/src/utils/apiServerStats.ts",
+            "blob_sha": "8be3f6f1a884b131c064b4174dd7647c5a7fa4dd",
+            "sha256": "f597fc942938c0869307b066bf486a25c4977de256d73212dfc91f51b5d6af91"
+          },
+          {
+            "path": "web-app/src/utils/__tests__/apiServerStats.test.ts",
+            "blob_sha": "bd7c136af9a1ecba3e0008cdbb2eda31a47eb6df",
+            "sha256": "19960908e42812311bd8bcdbbc761a34a369b32498cbf317e3a931da51194b0c"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-46-throughput-paired-samples.md",
+            "blob_sha": "5ab49d51301b65c9f3ebe41b46e634a67264c674",
+            "sha256": "dd8488b0edcdc1d44546c6d437eb0cbe35ed95af366399fa3ea175af3d3a6812"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No eligible existing Vitest workflow on main; local and workflow changes not authorized.",
+        "files": [
+          "web-app/src/utils/__tests__/apiServerStats.test.ts"
+        ]
+      },
+      "scope": "Existing dashboard aggregation only; no external agents, service, collection, storage, workflow or deployment changes."
     }
   }
 }
