@@ -1330,6 +1330,59 @@
         ]
       },
       "scope": "Existing attachment retrieval only; no dependency, new data, new permissions, or separate runtime."
+    },
+    "36": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 36,
+      "source": "https://github.com/letta-ai/letta",
+      "item": "Inspect assigned assistant instructions from the existing project chat composer",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "ee1892949c70130b005c5428e03d160024bc8c0d",
+      "readback": {
+        "branch": "main",
+        "observed_head": "ee1892949c70130b005c5428e03d160024bc8c0d",
+        "artifacts": [
+          {
+            "path": "web-app/src/components/ConversationHome.tsx",
+            "blob_sha": "1e3caf5182d585a2b08609044861f55480597c23",
+            "sha256": "dff4d242873ccb067f4f0e3e009eb14d386c4a9fa1bce94447b20c180a0cb3bd"
+          },
+          {
+            "path": "web-app/src/components/ProjectAssistantInstructions.tsx",
+            "blob_sha": "c09d75f3a42c4d85e7c8aa85941ed1323e398f1d",
+            "sha256": "2fbea71cf45119cd526c7279035eba97cd01272b772e476ac5691556e6ad058e"
+          },
+          {
+            "path": "web-app/src/components/__tests__/ProjectAssistantInstructions.test.tsx",
+            "blob_sha": "d1f128d2296513f3f9df3461a3b531c624c1d4c7",
+            "sha256": "209c79b89ac848678208aa36d91653ce0025ed83cab8e7f5a1554b3e9007056a"
+          },
+          {
+            "path": "web-app/src/locales/en/assistants.json",
+            "blob_sha": "46fa9cfdee1f44794c7c61fcb7db1ae4fe3c275d",
+            "sha256": "12c890c0b2d97ec0f77f93b4170fb165aafe2c83ac793154458bc6804bd7e5c4"
+          },
+          {
+            "path": "web-app/src/locales/fr/assistants.json",
+            "blob_sha": "e82ef32e2cd2775387a67dfe521db0fb6315699a",
+            "sha256": "e45f6ec9d8670b0c9f21aaf2a7d4027422c5beef40354bc8ed3daa483c83820d"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-36-project-assistant-context.md",
+            "blob_sha": "0493f77c218d78485f28dcc05522c231e18425e8",
+            "sha256": "d44b31102bcb5ebb729a41316ca1e375eaf9fa4a5cc81a6e645a6d3fdcb754c1"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No eligible existing Vitest workflow on main under GitHub-only, no workflow or deploy changes.",
+        "files": [
+          "web-app/src/components/__tests__/ProjectAssistantInstructions.test.tsx"
+        ]
+      },
+      "scope": "Project chat composer only; no new dependencies, permissions, memory storage, or prompt mutation."
     }
   }
 }

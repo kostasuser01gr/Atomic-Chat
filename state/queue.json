@@ -541,10 +541,12 @@
       "sha256": "7fe841355559703a02eb6fcda1ab91ecc0afbad7b3f8825a106c4ae7d29ae14b",
       "url": "https://github.com/letta-ai/letta",
       "kind": "verified_source",
-      "coverage": "ready_new",
-      "reason": "Primary Letta documentation reviewed; inspectable read-only project assistant instructions in the existing composer.",
+      "coverage": "persisted_runtime_pending",
+      "reason": "Read-only preview of the assigned assistant instructions in the project chat composer; no Letta runtime or new memory store. Runtime tests await an eligible workflow.",
       "source_commit": "8816d3a8516893bfdc0fa14bfb1235226012e295",
-      "source_license": "Apache-2.0"
+      "source_license": "Apache-2.0",
+      "functional_coverage": "partial",
+      "last_applied_cycle": 36
     },
     {
       "key": "https://github.com/lucide-icons/lucide",
