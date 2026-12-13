@@ -33,7 +33,13 @@ export const ImageJobProgress = memo(function ImageJobProgress({
   if (!job) return null
 
   const progress = job.progress
-  const percent = Math.round((progress?.fraction ?? 0) * 100)
+  const fraction = progress?.fraction
+  // Only present a numeric meter when the backend supplied a usable estimate.
+  // Reserve 100% for an explicit complete fraction, not rounding near the end.
+  const percent =
+    !stopping && typeof fraction === 'number' && fraction >= 0 && fraction <= 1
+      ? fraction === 1 ? 100 : Math.min(99, Math.round(fraction * 100))
+      : null
   const parts: string[] = []
 
   if (stopping) {
@@ -73,12 +79,14 @@ export const ImageJobProgress = memo(function ImageJobProgress({
 
   return (
     <div className="w-full space-y-1" data-testid="image-job-progress">
-      <Progress
-        aria-label={t('images:progress.label')}
-        value={percent}
-        className="h-1 bg-muted"
-        indicatorClassName={stopping ? 'bg-muted-foreground' : undefined}
-      />
+      {percent !== null && (
+        <Progress
+          aria-label={t('images:progress.label')}
+          value={percent}
+          className="h-1 bg-muted"
+          indicatorClassName="motion-reduce:transition-none"
+        />
+      )}
       <p
         className="truncate text-center text-[11px] leading-3 tabular-nums text-muted-foreground"
         aria-live="polite"

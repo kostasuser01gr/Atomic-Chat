@@ -82,7 +82,40 @@ describe('ImageJobProgress', () => {
       />
     )
     expect(screen.getByText('Queued · run 2 of 2')).toBeInTheDocument()
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
   })
+
+  it.each([
+    [0, '0'],
+    [0.999, '99'],
+    [1, '100'],
+  ] as const)('reports fraction %s as %s percent', (fraction, value) => {
+    withI18n(
+      <ImageJobProgress
+        job={makeJob({ state: 'generating', progress: { ...sampling, fraction } })}
+        runsTotal={1}
+        runsDone={0}
+        stopping={false}
+      />
+    )
+    expect(screen.getByRole('progressbar')).toHaveAttribute('aria-valuenow', value)
+  })
+
+  it.each([NaN, Infinity, -0.01, 1.01])(
+    'does not show a numeric meter for invalid fraction %s',
+    (fraction) => {
+      withI18n(
+        <ImageJobProgress
+          job={makeJob({ state: 'generating', progress: { ...sampling, fraction } })}
+          runsTotal={1}
+          runsDone={0}
+          stopping={false}
+        />
+      )
+      expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
+      expect(screen.getByText(/Step 12/)).toBeInTheDocument()
+    }
+  )
 
   it('says the renderer is being stopped after Stop, because that is what happens', () => {
     withI18n(
@@ -95,6 +128,7 @@ describe('ImageJobProgress', () => {
     )
     expect(screen.getByText(/Stopping the renderer/)).toBeInTheDocument()
     expect(screen.queryByText(/Step 12/)).not.toBeInTheDocument()
+    expect(screen.queryByRole('progressbar')).not.toBeInTheDocument()
   })
 
   it('renders nothing without a job', () => {
