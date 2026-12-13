@@ -1421,6 +1421,44 @@
         ]
       },
       "scope": "Existing inline approval UI only; no policy, permissions, dependencies or backend changes."
+    },
+    "38": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 38,
+      "source": "https://github.com/run-llama/llama_index",
+      "item": "Keep ambiguous document citations unlinked instead of opening the wrong source",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "92fa82fe9fa01498227bb60ccf4e895aa0737334",
+      "readback": {
+        "branch": "main",
+        "observed_head": "92fa82fe9fa01498227bb60ccf4e895aa0737334",
+        "artifacts": [
+          {
+            "path": "web-app/src/lib/doc-citations.ts",
+            "blob_sha": "16e5617c008502b0b0f459f545ff52e74b293876",
+            "sha256": "504200f4b64496dc692cb156a6c146fb60d8a6feab4d6120734f43c9fbe0e0bb"
+          },
+          {
+            "path": "web-app/src/lib/doc-citations.test.ts",
+            "blob_sha": "993a8caacfb827aabe5f0686f27159d87357446a",
+            "sha256": "cb0e0dda424f00a8a40d37605746ac6aa3ed4547f4992c57ddf895e57cdcce83"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-38-ambiguous-document-citations.md",
+            "blob_sha": "aedc473aa116e3f2526df943c9d505bd0fab34b3",
+            "sha256": "34d67059c9ee568728a41a5278ea7f1f32af37af894faa4a6e28dd3d5c2e6d4e"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No eligible existing Vitest workflow on main under GitHub-only, no workflow or deploy changes.",
+        "files": [
+          "web-app/src/lib/doc-citations.test.ts"
+        ]
+      },
+      "scope": "Existing citation index only; no new dependencies, permissions, storage, or tool calls."
     }
   }
 }

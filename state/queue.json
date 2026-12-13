@@ -839,10 +839,12 @@
       "sha256": "e7f1aab302e1f0371ea52ef1ba46fdfbcbba35eefcc4e9468ce0485482d04d72",
       "url": "https://github.com/run-llama/llama_index",
       "kind": "verified_source",
-      "coverage": "ready_new",
-      "reason": "Primary LlamaIndex CitationQueryEngine reviewed: preserve unambiguous source identity for inline chat citations.",
+      "coverage": "persisted_runtime_pending",
+      "reason": "Existing Chat citation indexing suppresses ambiguous links. No LlamaIndex library or second retrieval engine. Runtime tests await an eligible workflow.",
       "source_commit": "abf5e30743f8c2c46fce69c9a935091e10423fb9",
-      "source_license": "MIT"
+      "source_license": "MIT",
+      "functional_coverage": "partial",
+      "last_applied_cycle": 38
     },
     {
       "key": "https://github.com/shadcn-ui/ui",
