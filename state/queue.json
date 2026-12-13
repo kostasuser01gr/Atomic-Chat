@@ -609,9 +609,11 @@
       "key": "https://github.com/modelcontextprotocol/python-sdk",
       "sha256": "b275ec28fddd14c2c0674fab334689bc3766e24c04eecf2a3434e5265ed473d0",
       "url": "https://github.com/modelcontextprotocol/python-sdk",
-      "kind": "unverified_source",
-      "coverage": "blocked",
-      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+      "kind": "verified_source",
+      "coverage": "ready_new",
+      "reason": "Pinned MIT SDK documentation verified; eligible for read-only structured result disclosure in existing tool cards.",
+      "source_ref": "51a5962b1e246802a2cca54e8fdf81799c2a30fb",
+      "license": "MIT"
     },
     {
       "key": "https://github.com/modelscope/ultron",
