@@ -1185,6 +1185,65 @@
         ]
       },
       "scope": "Image and video gallery position only; no package, paging, playback, or permissions changes."
+    },
+    "33": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 33,
+      "source": "https://github.com/penpot/penpot",
+      "item": "Copy portable appearance tokens from the existing Theme menu",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "64da08327e889ad183b97dc318a88f2cac85631f",
+      "readback": {
+        "branch": "main",
+        "observed_head": "64da08327e889ad183b97dc318a88f2cac85631f",
+        "artifacts": [
+          {
+            "path": "web-app/src/containers/ThemeSwitcher.tsx",
+            "blob_sha": "dae34c1df82ae2d1049eb31feedffca4649f972c",
+            "sha256": "e449f58ff94936421a63bde1b6047ffd23b46d5761044a4a5c6fe7ca59139929"
+          },
+          {
+            "path": "web-app/src/locales/en/common.json",
+            "blob_sha": "09f505628cf42dc89e4e17d47c6c1998b617ea7d",
+            "sha256": "f1f806082f0f0e1605e9c5fd0995300777fa0957dc969a7f8f8ffbd6f7f677f7"
+          },
+          {
+            "path": "web-app/src/locales/fr/common.json",
+            "blob_sha": "17053f19feb2e5cb446b03b577460237ffc808e0",
+            "sha256": "d7dacb03a63e3e1ecabf7165d89b2c24e163ab59f6566ca10164561cf77a1e88"
+          },
+          {
+            "path": "web-app/src/lib/interface-design-tokens.ts",
+            "blob_sha": "943b56c604680fc70e3f344f32394700e9b38666",
+            "sha256": "4ed3770dca66079465b8be1ec73ea0223e5765b110d614ce97cf84add38464b9"
+          },
+          {
+            "path": "web-app/src/lib/__tests__/interface-design-tokens.test.ts",
+            "blob_sha": "69046b60a069cb9ac0b7e82e57ac38264f65e634",
+            "sha256": "7a22bf111460189c0c559abfb8e4db85486d5ab2c249aa8807b3f459e17d903f"
+          },
+          {
+            "path": "web-app/src/containers/__tests__/ThemeSwitcher.test.tsx",
+            "blob_sha": "3e6d6291e482fadd2f05f771862dbe04c5edcc4c",
+            "sha256": "648d8c44124322e9bac9ba7a306d638e4cbd54d167fef3f31f41aeb3e13127bc"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-33-appearance-token-interchange.md",
+            "blob_sha": "8a917ae5d5244332f3675c376be75803100858f5",
+            "sha256": "bb6e914c2a024acc298536b033b579d5ad0d89cd98d3f3991996fdebdb16c6c1"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No eligible existing Vitest workflow on main under GitHub-only, no workflow or deploy changes. Live Penpot import not run.",
+        "files": [
+          "web-app/src/lib/__tests__/interface-design-tokens.test.ts",
+          "web-app/src/containers/__tests__/ThemeSwitcher.test.tsx"
+        ]
+      },
+      "scope": "Two allowlisted appearance tokens and explicit clipboard copy; no import, deployment, settings changes, or package."
     }
   }
 }
