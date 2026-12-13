@@ -1282,6 +1282,54 @@
         ]
       },
       "scope": "Existing chat progress display only; no protocol, new telemetry, permissions, packages, or network."
+    },
+    "35": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 35,
+      "source": "https://github.com/deepset-ai/haystack",
+      "item": "Respect requested file restrictions in Atomic Chat retrieval",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "85e210028971328774037b723851eb9ac771b61f",
+      "readback": {
+        "branch": "main",
+        "observed_head": "85e210028971328774037b723851eb9ac771b61f",
+        "artifacts": [
+          {
+            "path": "extensions/rag-extension/src/retrieval.ts",
+            "blob_sha": "f464ce93a055b2fcdfabb32d281ccdb18f25fd2b",
+            "sha256": "23164030fdb384a527153022839a4eecebb76f19fbc732e96fe3d327bedc5731"
+          },
+          {
+            "path": "extensions/rag-extension/src/index.ts",
+            "blob_sha": "e40441f2bca52c6e49387d66f4258eeca0534660",
+            "sha256": "640e6645cfec406cdf4bbb1f7ee00b07c5a8708fa68bfcdfb518d0854bebc0ca"
+          },
+          {
+            "path": "extensions/rag-extension/src/index.test.ts",
+            "blob_sha": "862cfa8ba78128f72ee89f172131dae9be133456",
+            "sha256": "7b034c17b56eb68040f55a328e6df48f0b88099bd75590e7cc9cc8849186888a"
+          },
+          {
+            "path": "extensions/rag-extension/src/tools.ts",
+            "blob_sha": "b78e4cb94a178d01b6e323877b7644062b021ccc",
+            "sha256": "ba40fbdfc47f9619a5dc2342866dfa3e77da9af3d04868ac8375fa9e6674fc9f"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-35-retrieval-file-filter.md",
+            "blob_sha": "87f32ccf3a0d672a799a0f684ca914e70b996190",
+            "sha256": "0a730f9b31fe551ee2ba36056b2b393d6637b62a9c894b739ec13f63df801722"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No eligible existing Vitest workflow on main under GitHub-only, no workflow or deploy changes.",
+        "files": [
+          "extensions/rag-extension/src/index.test.ts"
+        ]
+      },
+      "scope": "Existing attachment retrieval only; no dependency, new data, new permissions, or separate runtime."
     }
   }
 }

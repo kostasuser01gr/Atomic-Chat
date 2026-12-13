@@ -393,10 +393,12 @@
       "sha256": "24347d54513baa04c136b04bf248cbdc94170d51b844d2d320e3a1ee7461055a",
       "url": "https://github.com/deepset-ai/haystack",
       "kind": "verified_source",
-      "coverage": "ready_new",
-      "reason": "Primary Haystack filter policy reviewed; implement bounded explicit attachment filtering in the existing Atomic retrieval tool.",
+      "coverage": "persisted_runtime_pending",
+      "reason": "Explicit attachment filter behavior is integrated; Haystack itself is not imported; runtime tests await an eligible workflow.",
       "source_commit": "ec258fcb9d152cf5cc2fd0e3ce19c053dfd8ec72",
-      "source_license": "Apache-2.0"
+      "source_license": "Apache-2.0",
+      "functional_coverage": "partial",
+      "last_applied_cycle": 35
     },
     {
       "key": "https://github.com/dequelabs/axe-core",
