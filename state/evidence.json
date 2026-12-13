@@ -1116,6 +1116,75 @@
         ]
       },
       "scope": "Existing Server Activity stats; no package, logs, storage, or permission changes."
+    },
+    "32": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 32,
+      "source": "https://github.com/davidjerleke/embla-carousel",
+      "item": "Live position announcement in the image and video galleries",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "60b02346aa04e051d0d4b2d4c9d19f739f7fdd8b",
+      "readback": {
+        "branch": "main",
+        "observed_head": "60b02346aa04e051d0d4b2d4c9d19f739f7fdd8b",
+        "artifacts": [
+          {
+            "path": "web-app/src/containers/images/ImageViewer.tsx",
+            "blob_sha": "60f23b59a0aec4f3d4c1193cb70ef90144b00ed9",
+            "sha256": "df739b8600cccfd0f4e82a243498b249ff5eed0323b1a4ef8ec1a5bf9bc2e3a5"
+          },
+          {
+            "path": "web-app/src/containers/videos/VideoViewer.tsx",
+            "blob_sha": "d177c9c6be329246480bdcd52b1ec426ac0be2c1",
+            "sha256": "a71ecab73729468e22f76207d448eb11af422bd8eb676cba1b41ef721779c937"
+          },
+          {
+            "path": "web-app/src/locales/en/images.json",
+            "blob_sha": "67ddcb2994786dbe0c7cb9667a04e5d2b1f1d1ae",
+            "sha256": "e01fde3085fca9d2779f6c4bb8fd89acc41a7ed0ee67a45c78947b9c993b205c"
+          },
+          {
+            "path": "web-app/src/locales/en/videos.json",
+            "blob_sha": "30244aa602635bfa5b5fadefd825637abc81a59c",
+            "sha256": "9a49d8d9a9d32be8877357d651bb286fe51a8b060e55ddff4556b52321c6ab41"
+          },
+          {
+            "path": "web-app/src/locales/fr/images.json",
+            "blob_sha": "be018811faf7f6dc7517acf46be7d21e61f38d17",
+            "sha256": "8fad306fecd8b679d965e2733bc58c9ca823861dcbfb0f417f8640ef2c3746f6"
+          },
+          {
+            "path": "web-app/src/locales/fr/videos.json",
+            "blob_sha": "be0f665f6873d6c041cde62635f72e14a2d20527",
+            "sha256": "b321b20bc6207c2df2048e06363e1d5500a41f028a02beaff6c5a1325e8e429d"
+          },
+          {
+            "path": "web-app/src/containers/images/__tests__/ImageViewer.test.tsx",
+            "blob_sha": "1fe5b81d66611897d8265a99088e3d5e6c6db36c",
+            "sha256": "0c89f5e1090600f5987732bd1bfbb5bfc67e55a5fd31384e710c1bd4057a65f6"
+          },
+          {
+            "path": "web-app/src/containers/videos/__tests__/VideoViewer.test.tsx",
+            "blob_sha": "3dc08894db1ace6ce970207b2d1f0341038ded56",
+            "sha256": "24633f6d0e4188fe6503da56d5f0c33be7a0748a3f750860947b1ca4b69b9c51"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-32-gallery-position-announcements.md",
+            "blob_sha": "d9f34f75376bdd60e7acf7938f06c118b6bb3dd7",
+            "sha256": "9a0ed97f41e79f0d65b89ed0c18c832d5676b7abe931f4962cec0a15042f7d6e"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No eligible existing Vitest workflow on main under GitHub-only, no workflow or deploy changes.",
+        "files": [
+          "web-app/src/containers/images/__tests__/ImageViewer.test.tsx",
+          "web-app/src/containers/videos/__tests__/VideoViewer.test.tsx"
+        ]
+      },
+      "scope": "Image and video gallery position only; no package, paging, playback, or permissions changes."
     }
   }
 }

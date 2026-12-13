@@ -367,10 +367,17 @@
       "sha256": "9aa7ef7104e7e32ae792934faa91501b49275d163be2df9ef25417f88a89bc55",
       "url": "https://github.com/davidjerleke/embla-carousel",
       "kind": "verified_source",
-      "coverage": "ready_new",
-      "reason": "Pinned Embla accessibility guidance fits position announcements in existing image and video galleries.",
+      "coverage": "persisted_runtime_pending",
+      "reason": "Polite position announcement retained in image and video viewers; runtime tests pending.",
       "source_pin": "0423b61463dd6f095d7aca810a49bbf194d6c291",
-      "source_license": "MIT"
+      "source_license": "MIT",
+      "continuity": "persisted_runtime_pending",
+      "cycle": 32,
+      "functional_coverage": "partial",
+      "follow_up": {
+        "status": "blocked",
+        "reason": "Scoped to gallery live-position announcement; runtime and assistive-technology validation pending."
+      }
     },
     {
       "key": "https://github.com/deepset-ai/haystack",
