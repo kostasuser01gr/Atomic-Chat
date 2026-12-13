@@ -6,5 +6,7 @@
   "export": "Exporter les journaux",
   "exported": "Journaux exportés",
   "showInFolder": "Afficher dans le dossier",
-  "exportFailed": "Impossible d'exporter les journaux"
+  "exportFailed": "Impossible d'exporter les journaux",
+  "compactRepeated": "Regrouper les lignes répétées",
+  "repeatCount": "{{count}} occurrences"
 }

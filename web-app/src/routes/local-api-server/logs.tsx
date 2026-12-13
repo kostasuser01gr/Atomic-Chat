@@ -1,8 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { route } from '@/constants/routes'
 
-import { useEffect, useState, useRef } from 'react'
+import { useEffect, useMemo, useState, useRef } from 'react'
 import { useServiceHub } from '@/hooks/useServiceHub'
+import { compactLocalLogRows } from '@/utils/compactLocalLogRows'
 import type { LogEntry } from '@/services/app/types'
 import { useTranslation } from '@/i18n/react-i18next-compat'
 
@@ -17,6 +18,8 @@ const LOG_EVENT_NAME = 'log://log'
 function LogsViewer() {
   const { t } = useTranslation()
   const [logs, setLogs] = useState<LogEntry[]>([])
+  const [compact, setCompact] = useState(false)
+  const rows = useMemo(() => compactLocalLogRows(logs, compact), [logs, compact])
   const logsContainerRef = useRef<HTMLDivElement>(null)
   const serviceHub = useServiceHub()
 
@@ -97,6 +100,10 @@ function LogsViewer() {
 
   return (
     <div className="flex flex-col h-full bg-background">
+      <label className="flex shrink-0 items-center gap-2 border-b px-3 py-2 text-sm">
+        <input type="checkbox" checked={compact} onChange={(event) => setCompact(event.currentTarget.checked)} />
+        {t('logs:compactRepeated')}
+      </label>
       <div className="flex-1 overflow-auto" ref={logsContainerRef}>
         <div className="font-mono p-2">
           {logs.length === 0 ? (
@@ -104,10 +111,10 @@ function LogsViewer() {
               {t('logs:noLogs')}
             </div>
           ) : (
-            logs.map((log, index) => (
+            rows.map(({ log, count, lastTimestamp }, index) => (
               <div key={index} className="mb-1 flex">
                 <span className="text-muted-foreground mr-2">
-                  [{formatTimestamp(log.timestamp)}]
+                  [{formatTimestamp(log.timestamp)}{count > 1 ? ` – ${formatTimestamp(lastTimestamp)}` : ''}]
                 </span>
                 <span
                   className={`mr-2 font-semibold ${getLogLevelColor(log.level)}`}
@@ -115,6 +122,7 @@ function LogsViewer() {
                   {log.level.toUpperCase()}
                 </span>
                 <span>{log.message}</span>
+                {count > 1 && <span className="ml-2 shrink-0 text-muted-foreground" aria-label={t('logs:repeatCount', { count })}>×{count}</span>}
               </div>
             ))
           )}

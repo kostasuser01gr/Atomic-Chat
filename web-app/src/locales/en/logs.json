@@ -6,5 +6,7 @@
   "export": "Export logs",
   "exported": "Logs exported",
   "showInFolder": "Show in folder",
-  "exportFailed": "Could not export logs"
+  "exportFailed": "Could not export logs",
+  "compactRepeated": "Collapse repeated lines",
+  "repeatCount": "{{count}} occurrences"
 }
