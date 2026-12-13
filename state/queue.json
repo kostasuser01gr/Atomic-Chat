@@ -948,10 +948,11 @@
       "sha256": "09d670b9861b2003e47079605eab66ec32ec417a3be60d3d5945db82689c5652",
       "url": "https://github.com/Tracer-Cloud/opensre",
       "kind": "verified_source",
-      "coverage": "ready_new",
-      "reason": "Primary README verified; adapt only the read-only local log triage pattern.",
-      "source_commit": "73d8f596dddae040cbfd2838548010174b28cf41",
-      "license": "Apache-2.0"
+      "coverage": "persisted_runtime_pending",
+      "reason": "Severity counts and filter retained on main; tests written but not run. No remote OpenSRE agent or telemetry.",
+      "license": "Apache-2.0",
+      "source_ref": "73d8f596dddae040cbfd2838548010174b28cf41",
+      "functional_coverage": "partial"
     },
     {
       "key": "https://github.com/trycua/cua",
