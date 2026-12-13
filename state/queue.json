@@ -1297,10 +1297,11 @@
       "sha256": "8505cde88d7d53ef62766e8d07997933b337389795f5b56762e3fd6bc90d0012",
       "url": "https://squoosh.app",
       "kind": "verified_source",
-      "coverage": "ready_new",
-      "reason": "Primary site and pinned upstream README confirm on-device image comparison; limited to existing Atomic image preview metadata.",
+      "coverage": "persisted_runtime_pending",
+      "reason": "Local dimensions in the existing image attachment preview retained on main; Vitest runtime checks not run. No Squoosh codecs or compression adopted.",
       "source_ref": "e8d35e0fb66eb16eff6fe8fc773eabcbb7128de3",
-      "license": "Apache-2.0"
+      "license": "Apache-2.0",
+      "functional_coverage": "partial"
     },
     {
       "key": "https://summarize.tech",

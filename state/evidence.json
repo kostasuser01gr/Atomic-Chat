@@ -1778,6 +1778,44 @@
         ]
       },
       "scope": "Existing dashboard aggregation only; no external agents, service, collection, storage, workflow or deployment changes."
+    },
+    "47": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 47,
+      "source": "https://squoosh.app",
+      "item": "Show intrinsic local dimensions in existing image attachment preview",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "8efa030367984884c96dff7969b9f9a14ca82e13",
+      "readback": {
+        "branch": "main",
+        "observed_head": "8efa030367984884c96dff7969b9f9a14ca82e13",
+        "artifacts": [
+          {
+            "path": "web-app/src/containers/AttachmentPreviewDialog.tsx",
+            "blob_sha": "cc9fbd47536a505d1c61628841cbcbea385e1c33",
+            "sha256": "f42abfcb31774204f84b0ed9a4374f3c93b960b5e754eb8dfea5757b6bdcf774"
+          },
+          {
+            "path": "web-app/src/containers/__tests__/AttachmentPreviewDialog.test.tsx",
+            "blob_sha": "98c9949f7e0fa839f38277348d306a2ad13930de",
+            "sha256": "4102548caccced83346e75d0071b39ae18005aad81ea0734939ea13da242c13f"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-47-image-preview-dimensions.md",
+            "blob_sha": "f96814a63798c6953bbc3b76a4e694e7a54b135d",
+            "sha256": "fd6d041c50707c4ea8b57f3b07347c03728d06f35a69d3a68506de3cd826d3d2"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No eligible existing Vitest workflow on main; local and workflow changes not authorized.",
+        "files": [
+          "web-app/src/containers/__tests__/AttachmentPreviewDialog.test.tsx"
+        ]
+      },
+      "scope": "Existing attachment image load only. No additional read, network/storage, image editing, model, install, workflow, or deployment."
     }
   }
 }
