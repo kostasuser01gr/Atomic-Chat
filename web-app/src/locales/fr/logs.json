@@ -8,5 +8,8 @@
   "showInFolder": "Afficher dans le dossier",
   "exportFailed": "Impossible d'exporter les journaux",
   "compactRepeated": "Regrouper les lignes répétées",
-  "repeatCount": "{{count}} occurrences"
+  "repeatCount": "{{count}} occurrences",
+  "problemsOnly": "Avertissements et erreurs uniquement",
+  "problemCounts": "Erreurs : {{errors}} · Avertissements : {{warnings}}",
+  "noProblems": "Aucun avertissement ni erreur dans les journaux chargés"
 }

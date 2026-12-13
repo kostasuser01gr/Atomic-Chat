@@ -8,5 +8,8 @@
   "showInFolder": "Show in folder",
   "exportFailed": "Could not export logs",
   "compactRepeated": "Collapse repeated lines",
-  "repeatCount": "{{count}} occurrences"
+  "repeatCount": "{{count}} occurrences",
+  "problemsOnly": "Only warnings and errors",
+  "problemCounts": "Errors: {{errors}} · Warnings: {{warnings}}",
+  "noProblems": "No warnings or errors in the loaded logs"
 }

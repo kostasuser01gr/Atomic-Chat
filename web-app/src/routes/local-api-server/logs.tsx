@@ -4,6 +4,7 @@ import { route } from '@/constants/routes'
 import { useEffect, useMemo, useState, useRef } from 'react'
 import { useServiceHub } from '@/hooks/useServiceHub'
 import { compactLocalLogRows } from '@/utils/compactLocalLogRows'
+import { triageLocalLogs } from '@/utils/localLogTriage'
 import type { LogEntry } from '@/services/app/types'
 import { useTranslation } from '@/i18n/react-i18next-compat'
 
@@ -19,7 +20,9 @@ function LogsViewer() {
   const { t } = useTranslation()
   const [logs, setLogs] = useState<LogEntry[]>([])
   const [compact, setCompact] = useState(false)
-  const rows = useMemo(() => compactLocalLogRows(logs, compact), [logs, compact])
+  const [problemsOnly, setProblemsOnly] = useState(false)
+  const triage = useMemo(() => triageLocalLogs(logs, problemsOnly), [logs, problemsOnly])
+  const rows = useMemo(() => compactLocalLogRows(triage.visible, compact), [triage, compact])
   const logsContainerRef = useRef<HTMLDivElement>(null)
   const serviceHub = useServiceHub()
 
@@ -104,11 +107,18 @@ function LogsViewer() {
         <input type="checkbox" checked={compact} onChange={(event) => setCompact(event.currentTarget.checked)} />
         {t('logs:compactRepeated')}
       </label>
+      <div className="flex shrink-0 flex-wrap items-center gap-3 border-b px-3 py-2 text-sm">
+        <label className="flex items-center gap-2">
+          <input type="checkbox" checked={problemsOnly} onChange={(event) => setProblemsOnly(event.currentTarget.checked)} />
+          {t('logs:problemsOnly')}
+        </label>
+        <span className="text-muted-foreground">{t('logs:problemCounts', { errors: triage.errors, warnings: triage.warnings })}</span>
+      </div>
       <div className="flex-1 overflow-auto" ref={logsContainerRef}>
         <div className="font-mono p-2">
-          {logs.length === 0 ? (
+          {rows.length === 0 ? (
             <div className="text-center text-muted-foreground py-8">
-              {t('logs:noLogs')}
+              {t(logs.length === 0 ? 'logs:noLogs' : 'logs:noProblems')}
             </div>
           ) : (
             rows.map(({ log, count, lastTimestamp }, index) => (
