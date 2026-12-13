@@ -524,9 +524,11 @@
       "key": "https://github.com/huggingface/smolagents",
       "sha256": "cce197194374b868aaf4070c8a523203192ec07e76da7d1cbfb2cb5d47b884f0",
       "url": "https://github.com/huggingface/smolagents",
-      "kind": "unverified_source",
-      "coverage": "blocked",
-      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+      "kind": "verified_source",
+      "coverage": "ready_new",
+      "reason": "Pinned Apache-2.0 monitoring source verified; adopt accounting distinction without any agent runtime.",
+      "source_ref": "cc4678498680a31d22755137c40b4d62e78c2ff1",
+      "license": "Apache-2.0"
     },
     {
       "key": "https://github.com/juliusbrussee/caveman",
