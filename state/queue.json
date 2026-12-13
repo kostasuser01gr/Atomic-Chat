@@ -359,9 +359,11 @@
       "key": "https://github.com/copilotkit/copilotkit",
       "sha256": "80c1e78b3cbb6701cdd9e0f13f8a8e7c74d717dd764a46408efab79083fd849a",
       "url": "https://github.com/CopilotKit/CopilotKit",
-      "kind": "unverified_source",
-      "coverage": "blocked",
-      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+      "kind": "verified_source",
+      "coverage": "ready_new",
+      "reason": "Primary CopilotKit human-in-the-loop documentation reviewed: require deliberate activation on the existing Atomic inline approval card.",
+      "source_commit": "3bddf3c9cc8e14227768e79598415335d41bb8b4",
+      "source_license": "MIT"
     },
     {
       "key": "https://github.com/d4vinci/scrapling",
