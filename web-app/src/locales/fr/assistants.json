@@ -14,6 +14,8 @@
   "description": "Description (optionnel)",
   "enterDescription": "Entrer la description",
   "instructions": "Instructions",
+  "projectInstructionsPreview": "Instructions de l’assistant du projet",
+  "projectInstructionsPreviewNote": "Instructions enregistrées pour l’assistant associé. Aperçu en lecture seule, sans le prompt final envoyé au modèle.",
   "enterInstructions": "Entrer les instructions",
   "predefinedParameters": "Paramètres prédéfinis",
   "parameters": "Paramètres",

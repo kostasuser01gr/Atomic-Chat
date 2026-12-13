@@ -1,5 +1,6 @@
 import type { ThreadFolder } from '@/services/projects/types'
 import type { ReactNode } from 'react'
+import { ProjectAssistantInstructions } from '@/components/ProjectAssistantInstructions'
 import { LazyAtomicLogo } from '@/components/LazyAtomicLogo'
 import ConversationHeader from '@/components/ConversationHeader'
 import { TaskWorkspacePicker } from '@/containers/TaskWorkspacePicker'
@@ -59,6 +60,12 @@ export function ConversationHome({
                 {project?.name ?? t('chat:description')}
               </h1>
             </div>
+            {project?.assistantId && !piAgent && (
+              <ProjectAssistantInstructions
+                projectId={project.id}
+                assistantId={project.assistantId}
+              />
+            )}
             {children}
           </div>
         </div>

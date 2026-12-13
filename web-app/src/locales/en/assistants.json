@@ -14,6 +14,8 @@
   "description": "Description (optional)",
   "enterDescription": "Enter description",
   "instructions": "System prompt",
+  "projectInstructionsPreview": "Project assistant instructions",
+  "projectInstructionsPreviewNote": "Saved instructions for the assigned assistant. Read-only preview; this is not the final prompt sent to a model.",
   "enterInstructions": "Enter system prompt",
   "predefinedParameters": "Predefined Parameters",
   "parameters": "Parameters",
