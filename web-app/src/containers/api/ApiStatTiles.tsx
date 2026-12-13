@@ -62,35 +62,72 @@ export function ApiStatTiles({ stats }: { stats: ApiServerStats }) {
         })
 
   return (
-    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
-      <ApiStatTile
-        label={t('api:stats.inFlight')}
-        value={formatCount(stats.inFlight)}
-      />
-      <ApiStatTile
-        label={t('api:stats.requests')}
-        value={formatCount(stats.windowRequests)}
-        sub={t('api:stats.window')}
-      />
-      <ApiStatTile
-        label={t('api:stats.completed')}
-        value={formatCount(stats.completed)}
-      />
-      <ApiStatTile
-        label={t('api:stats.errors')}
-        value={formatCount(stats.errors)}
-        sub={errorSub}
-      />
-      <ApiStatTile
-        label={t('api:stats.avgLatency')}
-        value={formatMs(stats.avgLatencyMs)}
-        sub={latencySub}
-      />
-      <ApiStatTile
-        label={t('api:stats.throughput')}
-        value={formatTokensPerSecond(stats.throughputTps)}
-        sub={throughputSub}
-      />
-    </div>
+    <>
+      <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 xl:grid-cols-6">
+        <ApiStatTile
+          label={t('api:stats.inFlight')}
+          value={formatCount(stats.inFlight)}
+        />
+        <ApiStatTile
+          label={t('api:stats.requests')}
+          value={formatCount(stats.windowRequests)}
+          sub={t('api:stats.window')}
+        />
+        <ApiStatTile
+          label={t('api:stats.completed')}
+          value={formatCount(stats.completed)}
+        />
+        <ApiStatTile
+          label={t('api:stats.errors')}
+          value={formatCount(stats.errors)}
+          sub={errorSub}
+        />
+        <ApiStatTile
+          label={t('api:stats.avgLatency')}
+          value={formatMs(stats.avgLatencyMs)}
+          sub={latencySub}
+        />
+        <ApiStatTile
+          label={t('api:stats.throughput')}
+          value={formatTokensPerSecond(stats.throughputTps)}
+          sub={throughputSub}
+        />
+      </div>
+      <ApiFinishedOutcome completed={stats.completed} errors={stats.errors} />
+    </>
+  )
+}
+
+/** Visual comparison of finished requests; text remains available without the bar. */
+function ApiFinishedOutcome({ completed, errors }: Pick<ApiServerStats, 'completed' | 'errors'>) {
+  const { t } = useTranslation()
+  const finished = completed + errors
+  if (finished === 0) return null
+
+  const successPercent = (completed / finished) * 100
+  const completedLabel = t('api:stats.completed')
+  const errorLabel = t('api:stats.errors')
+
+  return (
+    <details className="rounded-lg border border-border bg-card px-3 py-2 text-xs">
+      <summary className="cursor-pointer rounded-sm text-foreground focus-visible:outline-2 focus-visible:outline-ring">
+        {completedLabel} / {errorLabel} · {t('api:stats.window')}
+      </summary>
+      <div className="mt-2 flex h-2 overflow-hidden rounded-full bg-destructive" aria-hidden="true">
+        <span className="h-full shrink-0 bg-foreground" style={{ width: `${successPercent}%` }} />
+      </div>
+      <dl className="mt-2 flex flex-wrap gap-x-4 gap-y-1">
+        <div className="flex items-center gap-1">
+          <span className="size-2 rounded-full bg-foreground" aria-hidden="true" />
+          <dt>{completedLabel}</dt>
+          <dd className="tabular-nums">{formatCount(completed)}</dd>
+        </div>
+        <div className="flex items-center gap-1">
+          <span className="size-2 rounded-full bg-destructive" aria-hidden="true" />
+          <dt>{errorLabel}</dt>
+          <dd className="tabular-nums">{formatCount(errors)}</dd>
+        </div>
+      </dl>
+    </details>
   )
 }
