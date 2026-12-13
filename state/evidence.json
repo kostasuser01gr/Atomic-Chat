@@ -1383,6 +1383,44 @@
         ]
       },
       "scope": "Project chat composer only; no new dependencies, permissions, memory storage, or prompt mutation."
+    },
+    "37": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 37,
+      "source": "https://github.com/copilotkit/copilotkit",
+      "item": "Require deliberate activation on the existing agent approval card",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "7c282d563ab9bb57c09de426e8b4fdbc58e17505",
+      "readback": {
+        "branch": "main",
+        "observed_head": "7c282d563ab9bb57c09de426e8b4fdbc58e17505",
+        "artifacts": [
+          {
+            "path": "web-app/src/containers/AgentApprovalInline.tsx",
+            "blob_sha": "16d283b18c665d4a700b56d360d706ccd83d497f",
+            "sha256": "745d5dd8e028e8acba3b4151d455889a14095a839f46d75107463d807db6c045"
+          },
+          {
+            "path": "web-app/src/containers/__tests__/AgentApprovalInline.test.tsx",
+            "blob_sha": "224c0bc20acc59e4058fd4005bf78fae0df067cb",
+            "sha256": "aca401b078101177e001b60539f566ebc258be9ac4f409e90932df5d0b54ca54"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-37-explicit-inline-approval.md",
+            "blob_sha": "d96310a545789f3ab25cc400308260d5a3bbdb2f",
+            "sha256": "e7c59747501fb068b9efd7971c0e345c8a94f24b45d8b650465fc520bd97b033"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No eligible existing Vitest workflow on main under GitHub-only, no workflow or deploy changes.",
+        "files": [
+          "web-app/src/containers/__tests__/AgentApprovalInline.test.tsx"
+        ]
+      },
+      "scope": "Existing inline approval UI only; no policy, permissions, dependencies or backend changes."
     }
   }
 }

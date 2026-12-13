@@ -360,10 +360,12 @@
       "sha256": "80c1e78b3cbb6701cdd9e0f13f8a8e7c74d717dd764a46408efab79083fd849a",
       "url": "https://github.com/CopilotKit/CopilotKit",
       "kind": "verified_source",
-      "coverage": "ready_new",
-      "reason": "Primary CopilotKit human-in-the-loop documentation reviewed: require deliberate activation on the existing Atomic inline approval card.",
+      "coverage": "persisted_runtime_pending",
+      "reason": "Inline tool consent is explicit; removed window shortcuts and autofocus on approval. No CopilotKit dependency. Runtime tests await an eligible workflow.",
       "source_commit": "3bddf3c9cc8e14227768e79598415335d41bb8b4",
-      "source_license": "MIT"
+      "source_license": "MIT",
+      "functional_coverage": "partial",
+      "last_applied_cycle": 37
     },
     {
       "key": "https://github.com/d4vinci/scrapling",
