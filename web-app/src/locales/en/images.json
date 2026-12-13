@@ -309,6 +309,7 @@
     "delete": "Delete",
     "deleteCount": "Delete {{count}}",
     "previous": "Previous image",
+    "loadedPosition": "Image {{index}} of {{total}} loaded",
     "next": "Next image",
     "fullscreen": "View full size",
     "restore": "Restore these settings",

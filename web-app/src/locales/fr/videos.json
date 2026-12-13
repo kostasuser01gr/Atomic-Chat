@@ -128,6 +128,7 @@
     "delete": "Supprimer",
     "deleteCount": "Supprimer {{count}}",
     "previous": "Vidéo précédente",
+    "loadedPosition": "Vidéo {{index}} sur {{total}} chargées",
     "next": "Vidéo suivante",
     "restore": "Restaurer ces paramètres",
     "restoreAndLoad": "Restaurer les paramètres et changer de modèle",

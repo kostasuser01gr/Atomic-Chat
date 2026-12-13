@@ -15,7 +15,8 @@ import { seedServiceHub } from '@/test/service-hub'
 import type { ServiceHub } from '@/services'
 
 vi.mock('@/i18n/react-i18next-compat', () => ({
-  useTranslation: () => ({ t: (key: string) => key }),
+  useTranslation: () => ({ t: (key: string, values?: Record<string, unknown>) =>
+    key === 'images:viewer.loadedPosition' ? `${values?.index} / ${values?.total}` : key }),
 }))
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), info: vi.fn() }))
 vi.mock('sonner', () => ({ toast }))
@@ -270,7 +271,12 @@ describe('ImageViewer', () => {
   it('steps through the gallery with the arrow keys and opens delete with Delete', async () => {
     render(<Gallery />)
     await screen.findByTestId('image-viewer')
+    const position = screen.getByTestId('image-viewer-position')
+    expect(position).toHaveAttribute('role', 'status')
+    expect(position).toHaveTextContent('1 / 2')
     fireEvent.keyDown(document, { key: 'ArrowRight' })
+    expect(screen.getByTestId('image-viewer-position')).toBe(position)
+    expect(position).toHaveTextContent('2 / 2')
     expect(useImageGalleryStore.getState().selectedId).toBe('job-2-00')
     fireEvent.keyDown(document, { key: 'ArrowLeft' })
     expect(useImageGalleryStore.getState().selectedId).toBe('job-1-00')

@@ -76,6 +76,10 @@ export const ImageViewer = memo(function ImageViewer({
   const navigate = useNavigate()
   const serviceHub = useServiceHub()
   const step = useImageGalleryStore((state) => state.step)
+  const index = useImageGalleryStore((state) =>
+    state.items.findIndex((entry) => entry.id === item?.id)
+  )
+  const loadedCount = useImageGalleryStore((state) => state.items.length)
   const applyDraft = useImageForm((state) => state.applyDraft)
   const runs = useImageForm((state) => state.runs)
   const setSourceImage = useImageForm((state) => state.setSourceImage)
@@ -215,6 +219,11 @@ export const ImageViewer = memo(function ImageViewer({
       className="group/viewer @container flex min-w-0 flex-col gap-2 overflow-hidden px-6 pt-4 pb-2"
       data-testid="image-viewer"
     >
+      <p className="sr-only" role="status" aria-atomic="true" data-testid="image-viewer-position">
+        {index >= 0
+          ? t('images:viewer.loadedPosition', { index: index + 1, total: loadedCount })
+          : ''}
+      </p>
       {/* The frame's size comes from container units — the region's width
           and the pane's height cap — never from the intrinsic bitmap, so it
           is right from the first paint and stays put across a workflow route

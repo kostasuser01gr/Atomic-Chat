@@ -87,6 +87,10 @@ export const VideoViewer = memo(function VideoViewer({
   const { t } = useTranslation()
   const serviceHub = useServiceHub()
   const step = useVideoGalleryStore((state) => state.step)
+  const index = useVideoGalleryStore((state) =>
+    state.items.findIndex((entry) => entry.id === item?.id)
+  )
+  const loadedCount = useVideoGalleryStore((state) => state.items.length)
   const applyDraft = useVideoForm((state) => state.applyDraft)
   const selectedArtifactId = useVideoSetting(
     (state) => state.selectedArtifactId
@@ -281,6 +285,11 @@ export const VideoViewer = memo(function VideoViewer({
       className="group/viewer @container flex min-w-0 flex-col gap-2 overflow-hidden px-6 pt-4 pb-2"
       data-testid="video-viewer"
     >
+      <p className="sr-only" role="status" aria-atomic="true" data-testid="video-viewer-position">
+        {index >= 0
+          ? t('videos:viewer.loadedPosition', { index: index + 1, total: loadedCount })
+          : ''}
+      </p>
       {/* The frame owns the geometry: the clip's aspect at the region's
           width under the pane's height cap, the same way the image viewer
           sizes its bitmap. The region is as tall as the frame, and the

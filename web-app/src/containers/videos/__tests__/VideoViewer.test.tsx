@@ -21,7 +21,9 @@ vi.mock('@/i18n/react-i18next-compat', () => ({
     t: (key: string, values?: Record<string, unknown>) =>
       key === 'videos:viewer.details.framesValue'
         ? `${values?.frames} @ ${values?.fps} fps`
-        : key,
+        : key === 'videos:viewer.loadedPosition'
+          ? `${values?.index} / ${values?.total}`
+          : key,
   }),
 }))
 const toast = vi.hoisted(() => ({ success: vi.fn(), error: vi.fn(), info: vi.fn() }))
@@ -326,7 +328,12 @@ describe('VideoViewer', () => {
       </>
     )
     await screen.findByTestId('video-viewer')
+    const position = screen.getByTestId('video-viewer-position')
+    expect(position).toHaveAttribute('role', 'status')
+    expect(position).toHaveTextContent('1 / 2')
     fireEvent.keyDown(document, { key: 'ArrowRight' })
+    expect(screen.getByTestId('video-viewer-position')).toBe(position)
+    expect(position).toHaveTextContent('2 / 2')
     expect(useVideoGalleryStore.getState().selectedId).toBe('vjob-2')
     fireEvent.keyDown(document, { key: 'ArrowLeft' })
     expect(useVideoGalleryStore.getState().selectedId).toBe('vjob-1')
