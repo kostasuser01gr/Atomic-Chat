@@ -1697,6 +1697,49 @@
         ]
       },
       "scope": "Existing chat rendering and localization only; no connector, dependency, permissions, execution, storage, workflow or deployment changes."
+    },
+    "45": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 45,
+      "source": "https://github.com/langgenius/dify",
+      "item": "Error-only view for recent server overview activity",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "ec90e3bdf0efb99e0524e933cfb657ea86e24c2d",
+      "readback": {
+        "branch": "main",
+        "observed_head": "ec90e3bdf0efb99e0524e933cfb657ea86e24c2d",
+        "artifacts": [
+          {
+            "path": "web-app/src/containers/server/ServerActivityPanel.tsx",
+            "blob_sha": "1cd08f40bff510ee58ef93c0fa2b61de45d81cc7",
+            "sha256": "dc1a2c7dbced1332396e713ce1fcc344ff388f4780bf3d6db99eee6c929e4808"
+          },
+          {
+            "path": "web-app/src/utils/recentServerActivity.ts",
+            "blob_sha": "4a94939eea6e6f5b65a18c58d2d1955a7742a418",
+            "sha256": "19abbc22613e306557d83737669c8fdaa22227e7e799bad2220a0f2471091944"
+          },
+          {
+            "path": "web-app/src/utils/__tests__/recentServerActivity.test.ts",
+            "blob_sha": "48019728dd43f0ef3e1a36ea3b1cd91a83590c6a",
+            "sha256": "b0eca991da6cda83ffcf368460b343e15b2e0f965157c07f377d6f7172f51055"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-45-overview-errors.md",
+            "blob_sha": "da4a2464248d55f585b1f3a95de4dfcd295a1483",
+            "sha256": "da37c3957b9fafbb5b3469eeb3197ae1d24662253ed00b69674135f5abc45627"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No eligible existing Vitest workflow on main; local and workflow changes not authorized.",
+        "files": [
+          "web-app/src/utils/__tests__/recentServerActivity.test.ts"
+        ]
+      },
+      "scope": "Existing in-memory activity display only; no service, API request, logs retention, permissions, workflow or deployment changes."
     }
   }
 }
