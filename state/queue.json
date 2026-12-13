@@ -590,10 +590,12 @@
       "sha256": "e8a6ea38f92e425fb6b626b97cb8c97da0a06b406644ff43dfd75c3a3d1e884a",
       "url": "https://github.com/microsoft/playwright",
       "kind": "verified_source",
-      "coverage": "ready_new",
-      "reason": "Pinned Apache-2.0 source and official keyboard actions and locator docs; chat rename keyboard behavior fits the scope.",
+      "coverage": "persisted_runtime_pending",
+      "reason": "Applied Playwright keyboard testing patterns to the existing dialog and wrote Chromium regression checks. Runtime tests pending.",
       "source_commit": "dcbcc870499b8c4f05da35d9a52cc9c930cc5b7a",
-      "source_license": "Apache-2.0"
+      "source_license": "Apache-2.0",
+      "functional_coverage": "partial",
+      "last_applied_cycle": 41
     },
     {
       "key": "https://github.com/modelcontextprotocol/python-sdk",

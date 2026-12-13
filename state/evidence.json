@@ -1535,6 +1535,44 @@
         ]
       },
       "scope": "Existing chat search only; no Storybook install, permissions, workflow or deployment changes."
+    },
+    "41": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 41,
+      "source": "https://github.com/microsoft/playwright",
+      "item": "Keyboard and button rename validation parity",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "9f204070ebda6979200c99199977fe03f0da6daa",
+      "readback": {
+        "branch": "main",
+        "observed_head": "9f204070ebda6979200c99199977fe03f0da6daa",
+        "artifacts": [
+          {
+            "path": "web-app/src/containers/dialogs/RenameThreadDialog.tsx",
+            "blob_sha": "3f683a025a7096f256bc1a2b5d1a34696122498c",
+            "sha256": "7bae8a2be924c41031e31532f4d9705a857eb44833647fa5a00f3be7241bd10e"
+          },
+          {
+            "path": "web-app/src/containers/dialogs/RenameThreadDialog.layout.test.tsx",
+            "blob_sha": "06cb7c9c0f7325b9686e18777014b269bc423d62",
+            "sha256": "314e917718438baed04fa0d7c0781ae7b42e31b0cb4f21dcc5594c04d73b0eca"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-41-rename-keyboard-parity.md",
+            "blob_sha": "c20adaf536be83652ad30d04a6beca63c2eca7fe",
+            "sha256": "fe5292126210064ce55c7e2a8f570f20d1a217f1c3b1c30c4f14b992366ad3e6"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No eligible existing Vitest Chromium/Playwright workflow on main; no local execution or workflow changes authorized.",
+        "files": [
+          "web-app/src/containers/dialogs/RenameThreadDialog.layout.test.tsx"
+        ]
+      },
+      "scope": "Existing chat rename dialog only; existing Chromium suite; no dependency, permissions, workflow or deployment changes."
     }
   }
 }
