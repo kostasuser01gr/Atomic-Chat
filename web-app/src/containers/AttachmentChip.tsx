@@ -114,7 +114,7 @@ export const AttachmentChip = ({
               : undefined
           }
           className={cn(
-            'group/chip relative flex items-center gap-3 pl-2 py-1.5 rounded-2xl w-[220px] transition-colors',
+            'group/chip relative flex items-center gap-3 pl-2 py-1.5 rounded-2xl w-[220px] min-w-0 max-w-full transition-colors',
             showRemove ? 'pr-7' : 'pr-3',
             !hasError && 'bg-muted/50 hover:bg-muted',
             hasError && 'bg-destructive/10 hover:bg-destructive/15',
