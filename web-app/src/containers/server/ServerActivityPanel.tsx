@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { ChevronDown } from 'lucide-react'
 
@@ -8,6 +9,7 @@ import { useApiServerModelNotices } from '@/hooks/useApiServerModelNotices'
 import { useTranslation } from '@/i18n/react-i18next-compat'
 import type { ApiLogEntry } from '@/types/apiServerLog'
 import { formatTime } from '@/utils/apiServerStats'
+import { recentServerActivity } from '@/utils/recentServerActivity'
 
 /** How many of the latest rows Overview lists before pointing at Activity. */
 const LATEST = 8
@@ -35,7 +37,8 @@ export function ServerActivityPanel() {
   useApiServerLogFeed()
   useApiServerModelNotices()
   const entries = useApiServerLog((state) => state.entries)
-  const latest = entries.slice(0, LATEST)
+  const [errorsOnly, setErrorsOnly] = useState(false)
+  const latest = recentServerActivity(entries, errorsOnly, LATEST)
 
   return (
     <details className="sp-panel sp-activity">
@@ -43,6 +46,14 @@ export function ServerActivityPanel() {
         {t('api:overview.activityTitle')}
         <ChevronDown size={16} />
       </summary>
+      <label>
+        <input
+          type="checkbox"
+          checked={errorsOnly}
+          onChange={(event) => setErrorsOnly(event.currentTarget.checked)}
+        />
+        {t('api:log.filter.errors')}
+      </label>
       {latest.length > 0 ? (
         <ul>
           {latest.map((entry) => (
@@ -56,7 +67,7 @@ export function ServerActivityPanel() {
           ))}
         </ul>
       ) : (
-        <p>{t('api:overview.noActivity')}</p>
+        <p role="status">{t(errorsOnly && entries.length ? 'api:log.noMatches' : 'api:overview.noActivity')}</p>
       )}
       <div className="sp-actions">
         <Link to={route.api.activity} className="sp-button">
