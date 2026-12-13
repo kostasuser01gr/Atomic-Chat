@@ -1573,6 +1573,44 @@
         ]
       },
       "scope": "Existing chat rename dialog only; existing Chromium suite; no dependency, permissions, workflow or deployment changes."
+    },
+    "42": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 42,
+      "source": "https://github.com/magicuidesign/magicui",
+      "item": "Determinate image progress with valid measurements",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "520e32154e3d517a039495248c79d02252113a0e",
+      "readback": {
+        "branch": "main",
+        "observed_head": "520e32154e3d517a039495248c79d02252113a0e",
+        "artifacts": [
+          {
+            "path": "web-app/src/containers/images/ImageJobProgress.tsx",
+            "blob_sha": "4757c1e8b4c776daf928c617ab628c10ed6ecc14",
+            "sha256": "a7d06b82b007408ed73de568ad5b9a5e40d3c34b23151561dcf81c1133664b44"
+          },
+          {
+            "path": "web-app/src/containers/images/__tests__/ImageJobProgress.test.tsx",
+            "blob_sha": "1737530ddff54a0a662ab4e8b0f5f860fff0df72",
+            "sha256": "6e6cb39eb9c479bc9076a2f5d31022dbcfafd8febb4139ee7c93a1d4e8bf13da"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-42-trustworthy-image-progress.md",
+            "blob_sha": "6c5ad53a59e31e333f464addab5892fe34324692",
+            "sha256": "9020a6c59dfb7c53f8c8b94fdfee2c71e35e07e51a91eeb9869d67ee260a9c69"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No eligible existing Vitest workflow on main; no local execution or workflow changes authorized.",
+        "files": [
+          "web-app/src/containers/images/__tests__/ImageJobProgress.test.tsx"
+        ]
+      },
+      "scope": "Existing image generation progress indicator only; no dependency, backend, permission, workflow or deployment changes."
     }
   }
 }
