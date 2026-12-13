@@ -500,9 +500,12 @@
       "key": "https://github.com/goblinmine/homelab-diagram",
       "sha256": "913b6b91ec35cb5a0543762145a962b8a93f03e6b2951ef821c8651c88e37f4e",
       "url": "https://github.com/Goblinmine/homelab-diagram",
-      "kind": "unverified_source",
-      "coverage": "blocked",
-      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+      "kind": "verified_source",
+      "coverage": "persisted_runtime_pending",
+      "reason": "Configured bind scope labels retained on main; tests written but not run. No diagram runtime or scan.",
+      "source_ref": "3092f39a89cd74e458a9676f33b0089ef2f6ab44",
+      "license": "MIT",
+      "functional_coverage": "partial"
     },
     {
       "key": "https://github.com/google-labs-code/stitch-skills",

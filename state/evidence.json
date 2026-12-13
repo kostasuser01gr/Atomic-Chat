@@ -1922,6 +1922,59 @@
         ]
       },
       "scope": "Existing local server logs only; optional severity filter and raw counts, no diagnostics automation or log export."
+    },
+    "50": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 50,
+      "source": "https://github.com/Goblinmine/homelab-diagram",
+      "item": "Configured bind scope in local server settings",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "fbc74df505a3525b5d36bf1a745caab6f1adb7ce",
+      "readback": {
+        "branch": "main",
+        "observed_head": "fbc74df505a3525b5d36bf1a745caab6f1adb7ce",
+        "artifacts": [
+          {
+            "path": "web-app/src/containers/server/ServerConfiguration.tsx",
+            "blob_sha": "3cce0dd9c8cfbd461507cff82302a4c0ca9f9e0e",
+            "sha256": "6fef0a0c1238a28e3353765da7142b665508117df421b7be4ff749ed76244fb4"
+          },
+          {
+            "path": "web-app/src/utils/localServerBindScope.ts",
+            "blob_sha": "0e9289160865f3ba9374319b77f9bf3de791be5c",
+            "sha256": "c94226d597391b6a868f42b944dec822c4cd33c2115f3192c194eb6c8f840054"
+          },
+          {
+            "path": "web-app/src/utils/__tests__/localServerBindScope.test.ts",
+            "blob_sha": "c5b3c4e0767dabdf837f90cfb76645ce221fcfea",
+            "sha256": "51c9c009f4c15b2553fd7d542f8a77721c6a1fad71103f1b7aaea06a428b4cc4"
+          },
+          {
+            "path": "web-app/src/locales/en/settings.json",
+            "blob_sha": "2afc4ce8bf83f91baefcd9c78c9ad95c98792dfd",
+            "sha256": "3d34e27cd0196fcf3f193258a5254d05475c8d000eb41bc711aa15412b7d83f7"
+          },
+          {
+            "path": "web-app/src/locales/fr/settings.json",
+            "blob_sha": "cc0ba745b7ce03f803896f5ed7270d3f5c0225d6",
+            "sha256": "cacbb965002de140649e328a874ccffdbfa765eb03b43b3bda2779c80b8b10ac"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-50-local-server-bind-scope.md",
+            "blob_sha": "dad65b75f6352441b0540460dac6a01e33a124db",
+            "sha256": "c7b46aed65002d5cdff24bda86dfe18e8e9b221dc57266a0102b64d655e687d4"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No eligible existing Vitest workflow on main; local and workflow changes not authorized.",
+        "files": [
+          "web-app/src/utils/__tests__/localServerBindScope.test.ts"
+        ]
+      },
+      "scope": "Read-only saved and draft labels; no network discovery, mutation, credential disclosure or reachability claim."
     }
   }
 }
