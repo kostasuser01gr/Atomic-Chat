@@ -1497,6 +1497,44 @@
         ]
       },
       "scope": "Shared attachment chip layout only; no new dependencies, permissions, storage, or tool calls."
+    },
+    "40": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 40,
+      "source": "https://github.com/storybookjs/storybook",
+      "item": "Keyboard interaction states in chat search",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "12cd820d6e70ea60134ffbddc05d2c3ee7b54d98",
+      "readback": {
+        "branch": "main",
+        "observed_head": "12cd820d6e70ea60134ffbddc05d2c3ee7b54d98",
+        "artifacts": [
+          {
+            "path": "web-app/src/containers/dialogs/SearchDialog.tsx",
+            "blob_sha": "e020af5e6446b2145ddb2bb66f583be7088c3202",
+            "sha256": "3ebeacb16429da89c97419ff3b0226728ac68173372caf87392db1ed01d84d88"
+          },
+          {
+            "path": "web-app/src/containers/dialogs/SearchDialog.interaction.test.tsx",
+            "blob_sha": "10077597c4533f842b2ffd1a3a4e74e11dd23fb5",
+            "sha256": "03f49e0184cdc51e63077cf2955f0c66e525a5f4d2e966db9f60bcbc40766ff3"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-40-chat-search-interactions.md",
+            "blob_sha": "f14ae484da404c7f1407b74835c343d0e8821466",
+            "sha256": "bcf8f30498a65c32f4341b4832b377eac2da6b8102d953383c9c89cf2092335c"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No eligible existing Vitest workflow on main; no local execution or workflow changes authorized.",
+        "files": [
+          "web-app/src/containers/dialogs/SearchDialog.interaction.test.tsx"
+        ]
+      },
+      "scope": "Existing chat search only; no Storybook install, permissions, workflow or deployment changes."
     }
   }
 }

@@ -884,10 +884,12 @@
       "sha256": "77884e06cdb61b15c5d712b4110acee6424183269bd8efcfc7cb921a98872c93",
       "url": "https://github.com/storybookjs/storybook",
       "kind": "verified_source",
-      "coverage": "ready_new",
-      "reason": "Pinned MIT source and official interaction-testing docs; existing chat search keyboard behavior fits the scope.",
+      "coverage": "persisted_runtime_pending",
+      "reason": "Applied named interaction states in Atomic's existing chat search and wrote regression cases. Storybook is a reference, not a dependency. Runtime tests pending.",
       "source_commit": "bc7d455d2121a96594db31a73c950554725c711e",
-      "source_license": "MIT"
+      "source_license": "MIT",
+      "functional_coverage": "partial",
+      "last_applied_cycle": 40
     },
     {
       "key": "https://github.com/sybil-solutions/local-ai-app",
