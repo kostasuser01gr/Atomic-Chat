@@ -446,9 +446,11 @@
       "key": "https://github.com/dream-num/univer",
       "sha256": "d148e3d2c2843c2bb453066debf88fb43e2e78a99dd9482cf231a968172d1f3d",
       "url": "https://github.com/dream-num/univer",
-      "kind": "unverified_source",
-      "coverage": "blocked",
-      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+      "kind": "verified_source",
+      "coverage": "ready_new",
+      "reason": "Pinned Apache-2.0 source and official frozen row and viewport docs; applicable to existing long chat tables.",
+      "source_commit": "fca281540fc243c354f3aacbb550c9b1aef823d1",
+      "source_license": "Apache-2.0"
     },
     {
       "key": "https://github.com/emilkowalski/sonner",
