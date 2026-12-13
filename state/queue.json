@@ -573,9 +573,11 @@
       "key": "https://github.com/magicuidesign/magicui",
       "sha256": "c3d90e583057ceb46a6e523936a2a3feefb5013e709816a285c01c8ea6c3976b",
       "url": "https://github.com/magicuidesign/magicui",
-      "kind": "unverified_source",
-      "coverage": "blocked",
-      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+      "kind": "verified_source",
+      "coverage": "ready_new",
+      "reason": "Pinned MIT source and official percentage gauge docs; bounded actual progress suits Atomic Chat image generation.",
+      "source_commit": "56da040f33c58a697d7c39bff9ea1d5eb50646d3",
+      "source_license": "MIT"
     },
     {
       "key": "https://github.com/microsoft/autogen",
