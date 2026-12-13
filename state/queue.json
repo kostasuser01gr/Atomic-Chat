@@ -366,9 +366,11 @@
       "key": "https://github.com/davidjerleke/embla-carousel",
       "sha256": "9aa7ef7104e7e32ae792934faa91501b49275d163be2df9ef25417f88a89bc55",
       "url": "https://github.com/davidjerleke/embla-carousel",
-      "kind": "unverified_source",
-      "coverage": "blocked",
-      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+      "kind": "verified_source",
+      "coverage": "ready_new",
+      "reason": "Pinned Embla accessibility guidance fits position announcements in existing image and video galleries.",
+      "source_pin": "0423b61463dd6f095d7aca810a49bbf194d6c291",
+      "source_license": "MIT"
     },
     {
       "key": "https://github.com/deepset-ai/haystack",
