@@ -540,9 +540,11 @@
       "key": "https://github.com/letta-ai/letta",
       "sha256": "7fe841355559703a02eb6fcda1ab91ecc0afbad7b3f8825a106c4ae7d29ae14b",
       "url": "https://github.com/letta-ai/letta",
-      "kind": "unverified_source",
-      "coverage": "blocked",
-      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+      "kind": "verified_source",
+      "coverage": "ready_new",
+      "reason": "Primary Letta documentation reviewed; inspectable read-only project assistant instructions in the existing composer.",
+      "source_commit": "8816d3a8516893bfdc0fa14bfb1235226012e295",
+      "source_license": "Apache-2.0"
     },
     {
       "key": "https://github.com/lucide-icons/lucide",
