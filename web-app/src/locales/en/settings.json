@@ -885,7 +885,14 @@
     "restarting": "Applying changes…",
     "restartFailed": "Changes saved, but the server did not come back. Start it from the sidebar.",
     "discard": "Discard",
-    "save": "Save changes"
+    "save": "Save changes",
+    "bindMapTitle": "Configured network scope",
+    "bindSaved": "Saved configuration",
+    "bindDraft": "Unsaved draft",
+    "bindLoopback": "Local loopback only",
+    "bindAllInterfaces": "All IPv4 interfaces; check which devices can reach this machine",
+    "bindUnknown": "Unknown bind setting",
+    "bindMapLimit": "This describes settings only. It does not test the current listener, firewall, tunnel or external access."
   },
   "serverKey": {
     "label": "API key",

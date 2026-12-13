@@ -8,6 +8,7 @@ import { useLocalApiServerControl } from '@/hooks/useLocalApiServerControl'
 import { restartLocalApiServer } from '@/hooks/useRemoteAccess'
 import { useServiceHub } from '@/hooks/useServiceHub'
 import { useTranslation } from '@/i18n/react-i18next-compat'
+import { localServerBindScope } from '@/utils/localServerBindScope'
 import { generateLocalApiKey } from '@/lib/localApiKey'
 import { queuedCapture } from '@/lib/telemetry-queue'
 
@@ -176,6 +177,18 @@ export function ServerConfiguration() {
     <>
       <section className="sp-panel">
         <SetupGuideHint path="endpoint" hint={0} />
+        <details className="mb-3 rounded-md border p-3 text-sm">
+          <summary className="cursor-pointer font-medium">{t('settings:serverConfig.bindMapTitle')}</summary>
+          <dl className="mt-2">
+            <dt>{t('settings:serverConfig.bindSaved')}</dt>
+            <dd>{t('settings:serverConfig.' + localServerBindScope(stored.host))}</dd>
+            {draft.host !== stored.host && <>
+              <dt>{t('settings:serverConfig.bindDraft')}</dt>
+              <dd>{t('settings:serverConfig.' + localServerBindScope(draft.host))}</dd>
+            </>}
+          </dl>
+          <p className="mt-2 text-muted-foreground">{t('settings:serverConfig.bindMapLimit')}</p>
+        </details>
         <ServerField label={t('settings:serverConfig.host')}>
           <ServerSelect
             label={t('settings:serverConfig.host')}

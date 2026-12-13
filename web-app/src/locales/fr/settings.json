@@ -888,7 +888,14 @@
     "restarting": "Application des modifications…",
     "restartFailed": "Modifications enregistrées, mais le serveur n'a pas redémarré. Démarrez-le depuis la barre latérale.",
     "discard": "Abandonner",
-    "save": "Enregistrer les modifications"
+    "save": "Enregistrer les modifications",
+    "bindMapTitle": "Portée réseau configurée",
+    "bindSaved": "Configuration enregistrée",
+    "bindDraft": "Brouillon non enregistré",
+    "bindLoopback": "Boucle locale uniquement",
+    "bindAllInterfaces": "Toutes les interfaces IPv4 ; vérifiez quels appareils peuvent joindre cette machine",
+    "bindUnknown": "Paramètre d’écoute inconnu",
+    "bindMapLimit": "Ce panneau décrit les réglages. Il ne teste ni l’écoute actuelle, ni le pare-feu, ni le tunnel, ni l’accès externe."
   },
   "serverKey": {
     "label": "Clé API",
