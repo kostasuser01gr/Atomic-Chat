@@ -838,9 +838,11 @@
       "key": "https://github.com/run-llama/llama_index",
       "sha256": "e7f1aab302e1f0371ea52ef1ba46fdfbcbba35eefcc4e9468ce0485482d04d72",
       "url": "https://github.com/run-llama/llama_index",
-      "kind": "unverified_source",
-      "coverage": "blocked",
-      "reason": "Pinned source and eligible implementation scope not yet verified in this reconstruction."
+      "kind": "verified_source",
+      "coverage": "ready_new",
+      "reason": "Primary LlamaIndex CitationQueryEngine reviewed: preserve unambiguous source identity for inline chat citations.",
+      "source_commit": "abf5e30743f8c2c46fce69c9a935091e10423fb9",
+      "source_license": "MIT"
     },
     {
       "key": "https://github.com/shadcn-ui/ui",
