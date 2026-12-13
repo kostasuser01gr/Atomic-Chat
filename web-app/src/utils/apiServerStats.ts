@@ -43,6 +43,7 @@ export function computeApiServerStats(
   const cutoff = now - windowMs
   let latencySum = 0
   let latencyCount = 0
+  let timedCompletionTokens = 0
 
   for (const entry of entries) {
     if (entry.kind !== 'request') continue
@@ -57,24 +58,26 @@ export function computeApiServerStats(
 
     if (request.status === 'completed') {
       stats.completed += 1
-      if (typeof request.durationMs === 'number') {
-        latencySum += request.durationMs
+      const { durationMs, ttftMs, completionTokens } = request
+      const usableDuration =
+        typeof durationMs === 'number' && Number.isFinite(durationMs) && durationMs >= 0
+      if (usableDuration) {
+        latencySum += durationMs
         latencyCount += 1
-        stats.maxLatencyMs = Math.max(
-          stats.maxLatencyMs ?? 0,
-          request.durationMs
-        )
+        stats.maxLatencyMs = Math.max(stats.maxLatencyMs ?? 0, durationMs)
       }
-      if (request.completionTokens) {
-        stats.windowCompletionTokens += request.completionTokens
-        // Generation time excludes the wait for the first token; falling back
-        // to the whole duration when TTFT is unknown keeps the rate honest
-        // rather than optimistic.
-        const generation =
-          typeof request.durationMs === 'number'
-            ? Math.max(request.durationMs - (request.ttftMs ?? 0), 1)
-            : 0
-        stats.windowGenerationMs += generation
+      if (
+        typeof completionTokens === 'number' &&
+        Number.isSafeInteger(completionTokens) &&
+        completionTokens > 0
+      ) {
+        stats.windowCompletionTokens += completionTokens
+        if (!usableDuration || durationMs <= 0) continue
+        // Missing TTFT can use the whole duration; inconsistent measurements
+        // cannot supply either half of the throughput sample.
+        if (ttftMs !== undefined && (!Number.isFinite(ttftMs) || ttftMs < 0 || ttftMs >= durationMs)) continue
+        timedCompletionTokens += completionTokens
+        stats.windowGenerationMs += durationMs - (ttftMs ?? 0)
       }
     } else if (request.status === 'error') {
       stats.errors += 1
@@ -88,11 +91,11 @@ export function computeApiServerStats(
   if (latencyCount > 0) {
     stats.avgLatencyMs = latencySum / latencyCount
   }
-  if (stats.windowCompletionTokens > 0 && stats.windowGenerationMs > 0) {
+  if (timedCompletionTokens > 0 && stats.windowGenerationMs > 0) {
     // A window aggregate, not a mean of per-request rates: short replies must
     // not skew it the way averaging tok/s would.
     stats.throughputTps =
-      stats.windowCompletionTokens / (stats.windowGenerationMs / 1000)
+      timedCompletionTokens / (stats.windowGenerationMs / 1000)
   }
   return stats
 }

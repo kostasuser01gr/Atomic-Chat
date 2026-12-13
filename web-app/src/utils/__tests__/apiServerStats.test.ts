@@ -128,6 +128,29 @@ describe('computeApiServerStats', () => {
     expect(result.throughputTps).toBeCloseTo(901 / 10.01, 3)
   })
 
+  it('does not count untimed requests in the throughput numerator', () => {
+    const result = stats([
+      request({ completionTokens: 50, durationMs: 2000 }),
+      request({ completionTokens: 900, durationMs: undefined }),
+    ])
+    expect(result.windowCompletionTokens).toBe(950)
+    expect(result.windowGenerationMs).toBe(2000)
+    expect(result.throughputTps).toBe(25)
+  })
+
+  it('does not manufacture a rate from zero or inconsistent timing', () => {
+    const result = stats([
+      request({ completionTokens: 5, durationMs: 0 }),
+      request({ completionTokens: 3, durationMs: 1, ttftMs: 1 }),
+      request({ completionTokens: 2, durationMs: NaN }),
+      request({ completionTokens: -1, durationMs: -5 }),
+    ])
+    expect(result.windowCompletionTokens).toBe(10)
+    expect(result.avgLatencyMs).toBe(0.5)
+    expect(result.windowGenerationMs).toBe(0)
+    expect(result.throughputTps).toBeNull()
+  })
+
   it('leaves throughput null when no tokens were generated', () => {
     expect(stats([request({ durationMs: 1000 })]).throughputTps).toBeNull()
   })
