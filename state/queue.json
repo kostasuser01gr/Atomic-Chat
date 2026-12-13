@@ -610,10 +610,11 @@
       "sha256": "b275ec28fddd14c2c0674fab334689bc3766e24c04eecf2a3434e5265ed473d0",
       "url": "https://github.com/modelcontextprotocol/python-sdk",
       "kind": "verified_source",
-      "coverage": "ready_new",
-      "reason": "Pinned MIT SDK documentation verified; eligible for read-only structured result disclosure in existing tool cards.",
+      "coverage": "persisted_runtime_pending",
+      "reason": "Structured result disclosure retained in main; Vitest runtime checks and actual connector transport parity not verified.",
       "source_ref": "51a5962b1e246802a2cca54e8fdf81799c2a30fb",
-      "license": "MIT"
+      "license": "MIT",
+      "functional_coverage": "partial"
     },
     {
       "key": "https://github.com/modelscope/ultron",

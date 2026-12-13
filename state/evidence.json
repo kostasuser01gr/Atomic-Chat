@@ -1649,6 +1649,54 @@
         ]
       },
       "scope": "Existing Markdown table styling only; no dependency, parser, export, storage, workflow or deployment changes."
+    },
+    "44": {
+      "schema": "atomic.github-implementation-receipt.v1",
+      "cycle": 44,
+      "source": "https://github.com/modelcontextprotocol/python-sdk",
+      "item": "Read-only MCP structured result disclosure alongside readable chat tool output",
+      "status": "persisted_runtime_pending",
+      "verified_persisted": false,
+      "code_commit": "1d1735a66e2169ba59a51f843ba3c8ed080746cc",
+      "readback": {
+        "branch": "main",
+        "observed_head": "1d1735a66e2169ba59a51f843ba3c8ed080746cc",
+        "artifacts": [
+          {
+            "path": "web-app/src/components/ai-elements/tools/tool.tsx",
+            "blob_sha": "4b05685048f5d9467b3c0a41ec708f8325004ae5",
+            "sha256": "ed9d4392b122d96b5735dcbd0ebdc925f689e1156722c6ca031d8b701893f390"
+          },
+          {
+            "path": "web-app/src/components/ai-elements/tools/tool-output.test.tsx",
+            "blob_sha": "44dd004d665b0054345f6c9036547249a3124c34",
+            "sha256": "fb26d30d2b19fa8a3c7f2a539eeb91494fde11b77c0d9cb82d6e54c27cfa9109"
+          },
+          {
+            "path": "docs/jarvis/source-control/cycle-44-mcp-structured-results.md",
+            "blob_sha": "870b2df3e38a0f3f3708e6dcaa0a0fb75161f17b",
+            "sha256": "591031625d743be9c6ba42f3830422380b9ed4ab12ab38ec220a1d10eff3598a"
+          },
+          {
+            "path": "web-app/src/locales/en/tools.json",
+            "blob_sha": "2988defdfc5d20e93c172c3eed1da412785685df",
+            "sha256": "c78f58670ec2deb3de91841c300c870510ac1186f6fded851d139264a8f5996e"
+          },
+          {
+            "path": "web-app/src/locales/fr/tools.json",
+            "blob_sha": "b1f33e3c77e3f69fa8dcc9bbb6e60d27df2b2b23",
+            "sha256": "830c0dbeb25b1beb25a7e58fd86160399d0d14d6405bf76024789842d19d97f4"
+          }
+        ]
+      },
+      "runtime_tests": {
+        "status": "NOT_RUN",
+        "reason": "No eligible existing Vitest workflow on main; local and workflow changes not authorized.",
+        "files": [
+          "web-app/src/components/ai-elements/tools/tool-output.test.tsx"
+        ]
+      },
+      "scope": "Existing chat rendering and localization only; no connector, dependency, permissions, execution, storage, workflow or deployment changes."
     }
   }
 }
